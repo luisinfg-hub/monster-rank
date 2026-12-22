@@ -442,6 +442,8 @@
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -639,7 +641,35 @@
         showToast(`Bem-vindo, ${user.displayName || 'Competidor'}!`, 'success');
       } catch (err) {
         console.error('Erro no login Google:', err);
-        showToast('Não foi possível abrir o login do Google neste navegador/preview.', 'error');
+
+        // Se o navegador bloquear a janela pop-up, tenta automaticamente
+        // o fluxo por redirecionamento, que não depende de uma nova janela.
+        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/popup-closed-by-user') {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (redirectErr) {
+            console.error('Erro no redirecionamento Google:', redirectErr);
+            showToast(`Erro no Google: ${redirectErr?.code || redirectErr?.message || 'desconhecido'}`, 'error');
+            return;
+          }
+        }
+
+        showToast(`Erro no login Google: ${err?.code || err?.message || 'desconhecido'}`, 'error');
+      }
+    }
+
+    // Se o login foi concluído por redirecionamento, processa o retorno do Google.
+    async function handleRedirectLoginResult() {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          await saveUserProfile(result.user);
+          showToast(`Bem-vindo, ${result.user.displayName || 'Competidor'}!`, 'success');
+        }
+      } catch (err) {
+        console.error('Erro ao finalizar login Google:', err);
+        showToast(`Erro no login Google: ${err?.code || err?.message || 'desconhecido'}`, 'error');
       }
     }
 
@@ -1061,6 +1091,8 @@
     });
 
     // Observar mudanças de autenticação
+    handleRedirectLoginResult();
+
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       updateUserUI(user);
