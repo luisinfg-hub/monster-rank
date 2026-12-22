@@ -523,6 +523,8 @@
 
     let currentUser = null;
     let selectedYear = '2026';
+    let leaderboardExpanded = false;
+    let flavorRankingExpanded = false;
     let allEntries = [];
     let allProfiles = {};
     let unsubscribeEntries = null;
@@ -989,7 +991,9 @@
       }
 
       const maxCount = ranking[0].count || 1;
-      container.innerHTML = ranking.map((user, idx) => {
+      const visibleRanking = leaderboardExpanded ? ranking : ranking.slice(0, 5);
+
+      container.innerHTML = visibleRanking.map((user, idx) => {
         const pct = Math.max(4, Math.round((user.count / maxCount) * 100));
         const isMe = currentUser && user.uid === currentUser.uid;
         const avatar = user.photo || getAvatarFallback(user.name);
@@ -1017,7 +1021,6 @@
                 <p class="text-[11px] text-gray-400 mt-0.5 truncate">
                   Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span>
                 </p>
-                <!-- Barra de progresso em relação ao líder -->
                 <div class="w-full h-2 bg-[#1c1c20] rounded-full mt-2 overflow-hidden">
                   <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, #39ff14 0%, #80ff00 100%);"></div>
                 </div>
@@ -1026,6 +1029,18 @@
           </div>
         `;
       }).join('');
+
+      if (ranking.length > 5) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'w-full mt-3 px-4 py-2.5 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-xs font-bold text-gray-300 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition';
+        button.textContent = leaderboardExpanded ? 'Mostrar menos' : `Ver todos (${ranking.length})`;
+        button.addEventListener('click', () => {
+          leaderboardExpanded = !leaderboardExpanded;
+          renderLeaderboard(ranking);
+        });
+        container.appendChild(button);
+      }
     }
 
     function renderFlavorRanking(globalFlavorCount) {
@@ -1034,17 +1049,26 @@
       if (!container) return;
       if (period) period.textContent = selectedYear;
 
+      // Mostra apenas sabores que já tiveram lançamentos no ano selecionado.
       const ranked = FLAVORS.map((flavor, index) => ({
         ...flavor,
         count: globalFlavorCount[flavor.name] || 0,
         order: index
-      })).sort((a, b) => b.count - a.count || a.order - b.order);
+      }))
+        .filter(flavor => flavor.count > 0)
+        .sort((a, b) => b.count - a.count || a.order - b.order);
+
+      if (ranked.length === 0) {
+        container.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">Nenhum sabor registrado em ${selectedYear} ainda.</p>`;
+        return;
+      }
 
       const maxCount = ranked[0]?.count || 1;
+      const visibleRanking = flavorRankingExpanded ? ranked : ranked.slice(0, 5);
 
-      container.innerHTML = ranked.map((flavor, idx) => {
-        const pct = flavor.count > 0 ? Math.max(4, Math.round((flavor.count / maxCount) * 100)) : 0;
-        const positionColor = idx === 0 && flavor.count > 0 ? '#fbbf24' : idx === 1 && flavor.count > 0 ? '#d1d5db' : idx === 2 && flavor.count > 0 ? '#d97706' : '#6b7280';
+      container.innerHTML = visibleRanking.map((flavor, idx) => {
+        const pct = Math.max(4, Math.round((flavor.count / maxCount) * 100));
+        const positionColor = idx === 0 ? '#fbbf24' : idx === 1 ? '#d1d5db' : idx === 2 ? '#d97706' : '#6b7280';
         return `
           <div class="bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5">
             <div class="flex items-center gap-3">
@@ -1063,6 +1087,18 @@
           </div>
         `;
       }).join('');
+
+      if (ranked.length > 5) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'w-full mt-3 px-4 py-2.5 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-xs font-bold text-gray-300 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition';
+        button.textContent = flavorRankingExpanded ? 'Mostrar menos' : `Ver todos (${ranked.length})`;
+        button.addEventListener('click', () => {
+          flavorRankingExpanded = !flavorRankingExpanded;
+          renderFlavorRanking(globalFlavorCount);
+        });
+        container.appendChild(button);
+      }
     }
 
     function renderFeed(yearEntries) {
