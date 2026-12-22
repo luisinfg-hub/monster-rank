@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monster Rank</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Rajdhani (esportivo/gamer) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            monster: {
+              bg: '#0b0b0c',
+              card: '#141416',
+              cardHover: '#1c1c20',
+              border: '#26262b',
+              neon: '#39ff14',
+              lime: '#80ff00',
+              gold: '#fbbf24',
+              silver: '#d1d5db',
+              bronze: '#d97706'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilo global dark esportivo */
+    body {
+      background-color: #0b0b0c;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(57, 255, 20, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(128, 255, 0, 0.05) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Brilho neon sutil */
+    .neon-glow {
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.25), 0 0 6px rgba(57, 255, 20, 0.15);
+    }
+    .neon-glow-strong {
+      box-shadow: 0 0 28px rgba(57, 255, 20, 0.45), 0 0 10px rgba(128, 255, 0, 0.3);
+    }
+    .neon-text {
+      text-shadow: 0 0 14px rgba(57, 255, 20, 0.45);
+    }
+
+    /* Botão +1 Monster com efeito tátil */
+    .btn-monster-plus {
+      background: linear-gradient(135deg, #39ff14 0%, #80ff00 100%);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-monster-plus:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 0 32px rgba(57, 255, 20, 0.55);
+    }
+    .btn-monster-plus:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0b0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2b32;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #39ff14;
+    }
+
+    /* Animação suave */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.28s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
+
+  <!-- Container de Notificações (Toast) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
+
+  <!-- Modal de Confirmação de Exclusão -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white">Apagar registro?</h3>
+      </div>
+      <p id="confirm-modal-text" class="text-sm text-gray-400 mb-6">
+        Tem certeza que deseja remover esta lata do ranking? Essa ação não pode ser desfeita.
+      </p>
+      <div class="flex gap-3 justify-end">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-[#1f1f24] hover:bg-[#2a2a32] text-gray-200 transition">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-500 text-white transition">
+          Apagar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Registro Rápido (+1 Monster) -->
+  <div id="register-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl p-6 max-w-md w-full shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-7 rounded-sm bg-[#39ff14] neon-glow inline-block"></span>
+          <h3 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Registrar Lata</h3>
+        </div>
+        <button id="close-register-modal" class="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-[#202026] transition" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="register-form" class="space-y-4">
+        <!-- Seleção de Sabor -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Escolha o Sabor</label>
+          <div id="flavor-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Preenchido via JS -->
+          </div>
+          <input type="hidden" id="selected-flavor" value="Original Green" />
+        </div>
+
+        <!-- Data do Registro -->
+        <div>
+          <label for="entry-date" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Data</label>
+          <input
+            type="date"
+            id="entry-date"
+            required
+            class="w-full bg-[#0b0b0c] border border-[#26262b] focus:border-[#39ff14] focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white"
+          />
+        </div>
+
+        <!-- Observação Opcional -->
+        <div>
+          <label for="entry-note" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Observação (opcional)</label>
+          <input
+            type="text"
+            id="entry-note"
+            maxlength="80"
+            placeholder="Ex: Geladão no churrasco / Pós-treino"
+            class="w-full bg-[#0b0b0c] border border-[#26262b] focus:border-[#39ff14] focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-gray-600"
+          />
+        </div>
+
+        <!-- Botão de Confirmar -->
+        <button
+          type="submit"
+          id="submit-entry-btn"
+          class="w-full btn-monster-plus text-black font-display font-bold text-xl tracking-wider uppercase py-3.5 rounded-2xl flex items-center justify-center gap-2 mt-2"
+        >
+          <span>CONFIRMAR +1 MONSTER</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="sticky top-0 z-30 bg-[#0b0b0c]/85 backdrop-blur-md border-b border-[#1f1f24]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5">
+        <!-- Logo original Monster Energy -->
+        <div class="w-10 h-10 rounded-xl bg-[#0b0b0c] border border-[#39ff14]/40 flex items-center justify-center neon-glow shrink-0 overflow-hidden p-0.5">
+          <img
+            src="image_c26da7.png"
+            onerror="this.src='https://placehold.co/80x80/0b0b0c/39ff14?text=M'"
+            alt="Monster Energy"
+            class="w-full h-full object-contain rounded-lg"
+          />
+        </div>
+        <div class="leading-tight">
+          <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wider text-white uppercase">
+            MONSTER <span class="text-[#39ff14] neon-text">RANK</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Controles do Cabeçalho: Seletor de Ano + Perfil -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Seletor de Ano -->
+        <div class="relative">
+          <select
+            id="year-selector"
+            aria-label="Selecionar ano"
+            class="appearance-none bg-[#141416] border border-[#26262b] hover:border-[#39ff14]/60 text-white font-display font-bold text-base sm:text-lg tracking-wider pl-3 pr-8 py-1.5 rounded-xl focus:outline-none focus:border-[#39ff14] cursor-pointer transition"
+          >
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+          <svg class="w-4 h-4 text-[#39ff14] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+
+        <!-- Botão de Logout (visível quando logado) -->
+        <button
+          id="header-logout-btn"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141416] border border-[#26262b] hover:border-red-500/50 hover:text-red-400 text-gray-300 transition"
+          title="Sair da conta"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span class="hidden sm:inline">Sair</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-6xl mx-auto px-4 py-6 pb-20 space-y-6">
+
+    <!-- Tela de Login (mostrada se não estiver logado com Google/conta) -->
+    <section id="auth-banner" class="bg-[#141416] border border-[#26262b] rounded-3xl p-6 sm:p-10 flex flex-col items-center text-center gap-5 relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#39ff14]/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-[#80ff00]/10 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col items-center gap-3">
+        <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-[#0b0b0c] border border-[#39ff14]/40 p-2 neon-glow flex items-center justify-center overflow-hidden">
+          <img
+            src="image_c26da7.png"
+            onerror="this.src='https://placehold.co/160x160/0b0b0c/39ff14?text=M'"
+            alt="Monster Energy Logo"
+            class="w-full h-full object-contain rounded-2xl"
+          />
+        </div>
+        <h2 class="font-display text-4xl sm:text-5xl font-bold text-white uppercase tracking-wider mt-1">
+          MONSTER <span class="text-[#39ff14] neon-text">RANK</span>
+        </h2>
+        <p class="font-display text-lg sm:text-2xl font-semibold tracking-wide text-[#39ff14] uppercase">
+          BMA - Bebedores de Monster Anonimos
+        </p>
+        <p class="text-sm text-gray-400 max-w-md">
+          Temporada <span id="banner-year" class="text-white font-semibold">2026</span> • Entre com sua conta do Google para registrar cada lata aberta em tempo real e acompanhar o ranking.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto justify-center relative z-10 mt-1">
+        <button
+          id="google-login-btn"
+          class="flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-900 font-semibold px-6 py-3.5 rounded-2xl shadow-lg transition active:scale-95 w-full sm:w-auto"
+        >
+          <!-- Logo Google SVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          </svg>
+          <span>Entrar com Google</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Card de Destaque do Usuário Logado + Botão +1 Monster -->
+    <section id="user-hero-card" class="hidden bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+      <div class="absolute -left-16 -bottom-16 w-52 h-52 rounded-full bg-[#39ff14]/8 blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
+        <!-- Info do Usuário -->
+        <div class="flex items-center gap-4 w-full md:w-auto">
+          <div class="relative shrink-0">
+            <img
+              id="user-avatar"
+              src="https://placehold.co/96x96/1c1c20/39ff14?text=M"
+              alt="Foto do perfil"
+              class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#39ff14] neon-glow"
+            />
+            <span id="user-rank-badge" class="absolute -bottom-2 -right-2 bg-[#39ff14] text-black font-display font-bold text-xs px-2 py-0.5 rounded-lg shadow">
+              #--
+            </span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-[#39ff14]">Competidor Ativo</p>
+            <h2 id="user-name" class="text-xl sm:text-2xl font-bold text-white truncate">Carregando...</h2>
+            <p id="user-email" class="text-xs text-gray-400 truncate"></p>
+            <div class="flex items-center gap-3 mt-1.5 text-xs text-gray-300">
+              <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14] text-sm">0</strong></span>
+              <span class="text-gray-600">•</span>
+              <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botão Gigante +1 Monster -->
+        <button
+          id="open-register-btn"
+          class="btn-monster-plus w-full md:w-auto px-8 py-4 sm:py-5 rounded-2xl text-black font-display font-bold text-2xl tracking-wider uppercase flex items-center justify-center gap-3 cursor-pointer shrink-0"
+        >
+          <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center text-2xl leading-none font-sans font-extrabold">+</span>
+          <span>1 MONSTER</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Estatísticas da Competição -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Total de Latas -->
+      <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-[#39ff14]/10 border border-[#39ff14]/25 flex items-center justify-center text-[#39ff14] shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Latas da Família</p>
+          <p class="font-display text-3xl font-bold text-white leading-tight mt-0.5">
+            <span id="stat-total-cans">0</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Litros Consumidos -->
+      <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 6.9-6.5 11.25a6.5 6.5 0 0013 0C18.5 10.15 12 3.25 12 3.25z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Litros Estimados</p>
+          <p class="font-display text-3xl font-bold text-white leading-tight mt-0.5">
+            <span id="stat-total-liters">0,0</span> <span class="text-lg text-gray-400">L</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Sabor Favorito da Família -->
+      <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Sabor + Bebido</p>
+          <p id="stat-top-flavor" class="font-display text-2xl font-bold text-white leading-tight mt-0.5 truncate">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grade Principal: Ranking (Esquerda) e Feed Recente (Direita) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Coluna Ranking & Pódio -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Pódio Top 3 -->
+        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-6 rounded-sm bg-[#39ff14]"></span>
+              <h2 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Pódio <span id="podium-year">2026</span></h2>
+            </div>
+            <span class="text-xs text-gray-400 font-medium">Top 3 da Família</span>
+          </div>
+
+          <div id="podium-container" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-4 min-h-[210px]">
+            <!-- Renderizado via JS -->
+          </div>
+        </section>
+
+        <!-- Tabela / Lista Completa do Ranking -->
+        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-6 rounded-sm bg-[#80ff00]"></span>
+              <h2 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Ranking Geral</h2>
+            </div>
+            <span id="participants-count" class="text-xs px-2.5 py-1 rounded-full bg-[#1f1f24] text-gray-300 font-semibold">
+              0 competidores
+            </span>
+          </div>
+
+          <div id="leaderboard-list" class="space-y-3">
+            <!-- Renderizado via JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Coluna Feed Recente -->
+      <div class="lg:col-span-1">
+        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6 h-full flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-6 rounded-sm bg-[#39ff14]"></span>
+              <h2 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Feed Recente</h2>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-[#39ff14] animate-pulse" title="Atualização em tempo real"></span>
+          </div>
+
+          <div id="feed-list" class="space-y-3 overflow-y-auto max-h-[600px] pr-1 flex-1">
+            <!-- Renderizado via JS -->
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-[#1f1f24] py-6 text-center text-xs text-gray-500">
+    <p>Monster Rank • Beba com moderação ⚡ (1 lata padrão = 473ml)</p>
+  </footer>
+
+  <!-- Script Principal (ES Module com Firebase) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithCustomToken,
+      signInAnonymously,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DO FIREBASE (AMBIENTE)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'monster-rank-default';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "DEMO_KEY",
+          authDomain: "demo.firebaseapp.com",
+          projectId: "demo-project"
+        };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // =========================================================================
+    // 2. CONSTANTES E ESTADO DA APLICAÇÃO
+    // =========================================================================
+    const FLAVORS = [
+      { name: 'Original Green', color: '#39ff14', short: 'Original' },
+      { name: 'Zero Ultra / Branco', color: '#e5e7eb', short: 'Zero Ultra' },
+      { name: 'Mango Loco', color: '#38bdf8', short: 'Mango Loco' },
+      { name: 'Ultra Paradise', color: '#86efac', short: 'Paradise' },
+      { name: 'Pacific Punch', color: '#f87171', short: 'Pacific Punch' },
+      { name: 'Ultra Violet', color: '#c084fc', short: 'Ultra Violet' },
+      { name: 'Pipeline Punch', color: '#fb7185', short: 'Pipeline' },
+      { name: 'Assault', color: '#ef4444', short: 'Assault' },
+      { name: 'Outro', color: '#9ca3af', short: 'Outro' }
+    ];
+
+    let currentUser = null;
+    let selectedYear = '2026';
+    let allEntries = [];
+    let allProfiles = {};
+    let unsubscribeEntries = null;
+    let unsubscribeProfiles = null;
+    let pendingDeleteId = null;
+
+    // =========================================================================
+    // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const borderColor = type === 'error' ? 'border-red-500/60' : type === 'info' ? 'border-cyan-400/60' : 'border-[#39ff14]/60';
+      const dotColor = type === 'error' ? 'bg-red-500' : type === 'info' ? 'bg-cyan-400' : 'bg-[#39ff14]';
+      el.className = `pointer-events-auto bg-[#141416]/95 backdrop-blur border ${borderColor} text-white text-sm px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 animate-in`;
+      el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0"></span><span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatRelativeDate(entry) {
+      const today = getTodayISO();
+      let datePart = entry.date || today;
+      if (datePart === today) {
+        datePart = 'hoje';
+      } else {
+        const [y, m, d] = datePart.split('-');
+        if (y && m && d) datePart = `${d}/${m}`;
+      }
+      if (entry.createdAt) {
+        const dt = new Date(entry.createdAt);
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        return `${datePart} às ${hh}:${mm}`;
+      }
+      return datePart;
+    }
+
+    function getFlavorColor(flavorName) {
+      const found = FLAVORS.find(f => f.name === flavorName);
+      return found ? found.color : '#39ff14';
+    }
+
+    function getAvatarFallback(name) {
+      const letter = (name || 'M').trim().charAt(0).toUpperCase();
+      return `https://placehold.co/96x96/1c1c20/39ff14?text=${encodeURIComponent(letter)}`;
+    }
+
+    // Modal de confirmação
+    function openConfirmModal(entryId, flavor) {
+      pendingDeleteId = entryId;
+      document.getElementById('confirm-modal-text').textContent =
+        `Tem certeza que deseja remover o registro de "${flavor}"? Essa ação não pode ser desfeita.`;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. SELETOR DE SABORES NO MODAL
+    // =========================================================================
+    function renderFlavorButtons() {
+      const grid = document.getElementById('flavor-grid');
+      const hiddenInput = document.getElementById('selected-flavor');
+      grid.innerHTML = '';
+
+      FLAVORS.forEach(flavor => {
+        const isSelected = hiddenInput.value === flavor.name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition ${
+          isSelected
+            ? 'bg-[#39ff14]/15 border-[#39ff14] text-white'
+            : 'bg-[#0b0b0c] border-[#26262b] text-gray-300 hover:border-gray-500'
+        }`;
+        btn.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${flavor.color}"></span>
+          <span class="truncate">${escapeHtml(flavor.short)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          hiddenInput.value = flavor.name;
+          renderFlavorButtons();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function openRegisterModal() {
+      if (!currentUser) {
+        showToast('Faça login com o Google para registrar uma lata!', 'info');
+        return;
+      }
+      document.getElementById('entry-date').value = getTodayISO();
+      document.getElementById('entry-note').value = '';
+      renderFlavorButtons();
+      const modal = document.getElementById('register-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRegisterModal() {
+      const modal = document.getElementById('register-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 5. AUTENTICAÇÃO (GOOGLE + TOKEN DO AMBIENTE)
+    // =========================================================================
+    async function initAuth() {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.warn('Auth inicial:', err.message);
+      }
+    }
+
+    async function handleGoogleLogin() {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        await saveUserProfile(user);
+        showToast(`Bem-vindo, ${user.displayName || 'Competidor'}!`, 'success');
+      } catch (err) {
+        console.error('Erro no login Google:', err);
+        showToast('Não foi possível abrir o login do Google neste navegador/preview.', 'error');
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await signOut(auth);
+        showToast('Você saiu da sua conta.', 'info');
+      } catch (err) {
+        console.error('Erro ao sair:', err);
+      }
+    }
+
+    async function saveUserProfile(user) {
+      if (!user) return;
+      try {
+        const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', user.uid);
+        await setDoc(profileRef, {
+          uid: user.uid,
+          displayName: user.displayName || 'Primo Competidor',
+          email: user.email || '',
+          photoURL: user.photoURL || '',
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Erro ao salvar perfil:', err);
+      }
+    }
+
+    function updateUserUI(user) {
+      const authBanner = document.getElementById('auth-banner');
+      const heroCard = document.getElementById('user-hero-card');
+      const logoutBtn = document.getElementById('header-logout-btn');
+
+      if (user) {
+        const isAnon = user.isAnonymous;
+        if (isAnon) {
+          authBanner.classList.remove('hidden');
+        } else {
+          authBanner.classList.add('hidden');
+        }
+        heroCard.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        logoutBtn.classList.add('flex');
+
+        const displayName = user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
+        document.getElementById('user-name').textContent = displayName;
+        document.getElementById('user-email').textContent = user.email || (isAnon ? 'Entre com Google para usar sua foto e nome' : '');
+        const avatarEl = document.getElementById('user-avatar');
+        avatarEl.src = user.photoURL || getAvatarFallback(displayName);
+        avatarEl.onerror = () => { avatarEl.src = getAvatarFallback(displayName); };
+      } else {
+        authBanner.classList.remove('hidden');
+        heroCard.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        logoutBtn.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 6. FIRESTORE: LEITURA EM TEMPO REAL (REGRAS ESTRITAS)
+    // =========================================================================
+    function subscribeToData() {
+      if (!currentUser) return;
+
+      if (unsubscribeEntries) unsubscribeEntries();
+      if (unsubscribeProfiles) unsubscribeProfiles();
+
+      // Profiles públicos
+      const profilesCol = collection(db, 'artifacts', appId, 'public', 'data', 'profiles');
+      unsubscribeProfiles = onSnapshot(
+        profilesCol,
+        (snapshot) => {
+          const map = {};
+          snapshot.forEach(d => {
+            map[d.id] = d.data();
+          });
+          allProfiles = map;
+          renderAll();
+        },
+        (error) => {
+          console.error('Erro ao ouvir perfis:', error);
+        }
+      );
+
+      // Entradas (latas) públicas
+      const entriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'entries');
+      unsubscribeEntries = onSnapshot(
+        entriesCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach(d => {
+            list.push({ id: d.id, ...d.data() });
+          });
+          allEntries = list;
+          renderAll();
+        },
+        (error) => {
+          console.error('Erro ao ouvir registros:', error);
+          showToast('Erro ao sincronizar ranking em tempo real.', 'error');
+        }
+      );
+    }
+
+    // Adicionar novo registro
+    async function addMonsterEntry(flavor, dateStr, note) {
+      if (!currentUser) {
+        showToast('Você precisa estar conectado para registrar.', 'error');
+        return;
+      }
+      const year = (dateStr || getTodayISO()).slice(0, 4);
+      const displayName = currentUser.displayName || (currentUser.isAnonymous ? 'Convidado' : 'Competidor');
+      const entriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'entries');
+
+      try {
+        await addDoc(entriesCol, {
+          uid: currentUser.uid,
+          userName: displayName,
+          userPhoto: currentUser.photoURL || '',
+          flavor,
+          date: dateStr || getTodayISO(),
+          year,
+          note: note.trim(),
+          createdAt: Date.now()
+        });
+        await saveUserProfile(currentUser);
+        showToast(`+1 ${flavor} registrado! ⚡`, 'success');
+        if (year !== selectedYear) {
+          selectedYear = year;
+          document.getElementById('year-selector').value = year;
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Erro ao registrar lata:', err);
+        showToast('Erro ao salvar no banco de dados.', 'error');
+      }
+    }
+
+    // Excluir registro próprio
+    async function deleteEntry(entryId) {
+      if (!currentUser || !entryId) return;
+      try {
+        const entryRef = doc(db, 'artifacts', appId, 'public', 'data', 'entries', entryId);
+        await deleteDoc(entryRef);
+        showToast('Registro apagado com sucesso.', 'info');
+      } catch (err) {
+        console.error('Erro ao apagar:', err);
+        showToast('Não foi possível apagar o registro.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 7. CÁLCULO E RENDERIZAÇÃO DO DASHBOARD
+    // =========================================================================
+    function renderAll() {
+      // Atualizar labels do ano
+      document.getElementById('banner-year').textContent = selectedYear;
+      document.getElementById('user-year-label').textContent = selectedYear;
+      document.getElementById('podium-year').textContent = selectedYear;
+
+      // Filtrar entradas pelo ano selecionado
+      const yearEntries = allEntries
+        .filter(e => String(e.year || (e.date || '').slice(0, 4)) === String(selectedYear))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      // Agrupar por usuário e sabor
+      const userStats = {};
+      const globalFlavorCount = {};
+
+      yearEntries.forEach(entry => {
+        const uid = entry.uid;
+        if (!uid) return;
+        const prof = allProfiles[uid] || {};
+        if (!userStats[uid]) {
+          userStats[uid] = {
+            uid,
+            name: prof.displayName || entry.userName || 'Competidor',
+            photo: prof.photoURL || entry.userPhoto || '',
+            count: 0,
+            flavors: {}
+          };
+        }
+        userStats[uid].count += 1;
+        const f = entry.flavor || 'Original Green';
+        userStats[uid].flavors[f] = (userStats[uid].flavors[f] || 0) + 1;
+        globalFlavorCount[f] = (globalFlavorCount[f] || 0) + 1;
+      });
+
+      // Ordenar ranking decrescente
+      const ranking = Object.values(userStats)
+        .map(u => {
+          const fav = Object.entries(u.flavors).sort((a, b) => b[1] - a[1])[0];
+          return {
+            ...u,
+            favoriteFlavor: fav ? fav[0] : '—'
+          };
+        })
+        .sort((a, b) => b.count - a.count);
+
+      // Estatísticas gerais
+      const totalCans = yearEntries.length;
+      const totalLiters = (totalCans * 0.473).toFixed(1).replace('.', ',');
+      const topFlavorEntry = Object.entries(globalFlavorCount).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById('stat-total-cans').textContent = totalCans;
+      document.getElementById('stat-total-liters').textContent = totalLiters;
+      document.getElementById('stat-top-flavor').textContent = topFlavorEntry ? topFlavorEntry[0] : '—';
+      document.getElementById('participants-count').textContent =
+        `${ranking.length} ${ranking.length === 1 ? 'competidor' : 'competidores'}`;
+
+      // Atualizar dados do card do usuário logado
+      if (currentUser) {
+        const myIndex = ranking.findIndex(r => r.uid === currentUser.uid);
+        const myStats = myIndex >= 0 ? ranking[myIndex] : null;
+        document.getElementById('user-total-cans').textContent = myStats ? myStats.count : 0;
+        document.getElementById('user-fav-flavor').textContent = myStats ? myStats.favoriteFlavor : '—';
+        document.getElementById('user-rank-badge').textContent = myIndex >= 0 ? `#${myIndex + 1}` : '#--';
+      }
+
+      renderPodium(ranking);
+      renderLeaderboard(ranking);
+      renderFeed(yearEntries);
+    }
+
+    function renderPodium(ranking) {
+      const container = document.getElementById('podium-container');
+      if (ranking.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-3 text-center py-10 text-gray-500 text-sm">
+            Nenhuma lata registrada em ${selectedYear} ainda.<br/>
+            <span class="text-[#39ff14]">Clique em +1 MONSTER para estrear o pódio!</span>
+          </div>
+        `;
+        return;
+      }
+
+      const first = ranking[0] || null;
+      const second = ranking[1] || null;
+      const third = ranking[2] || null;
+
+      // Ordem visual: 2º (esquerda), 1º (centro mais alto), 3º (direita)
+      const slots = [
+        { data: second, pos: 2, height: 'h-24 sm:h-28', color: '#d1d5db', border: 'border-gray-400', label: '2º' },
+        { data: first, pos: 1, height: 'h-32 sm:h-40', color: '#fbbf24', border: 'border-amber-400', label: '1º' },
+        { data: third, pos: 3, height: 'h-20 sm:h-24', color: '#d97706', border: 'border-amber-700', label: '3º' }
+      ];
+
+      container.innerHTML = slots.map(slot => {
+        if (!slot.data) {
+          return `
+            <div class="flex flex-col items-center justify-end opacity-40">
+              <div class="w-12 h-12 rounded-full bg-[#1f1f24] border border-dashed border-gray-600 mb-2 flex items-center justify-center text-gray-500 text-sm font-bold">${slot.label}</div>
+              <div class="w-full ${slot.height} rounded-t-2xl bg-[#1a1a1f] border border-b-0 border-[#26262b] flex items-center justify-center text-xs text-gray-500">Vago</div>
+            </div>
+          `;
+        }
+        const avatar = slot.data.photo || getAvatarFallback(slot.data.name);
+        return `
+          <div class="flex flex-col items-center justify-end">
+            <div class="relative mb-2">
+              <img
+                src="${escapeHtml(avatar)}"
+                onerror="this.src='${getAvatarFallback(slot.data.name)}'"
+                alt="${escapeHtml(slot.data.name)}"
+                class="${slot.pos === 1 ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-16 sm:h-16'} rounded-full object-cover border-2 ${slot.border} shadow-lg"
+              />
+              <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-black" style="background:${slot.color}">
+                ${slot.label}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-white truncate max-w-full px-1 mt-1 text-center">${escapeHtml(slot.data.name)}</p>
+            <div class="w-full ${slot.height} mt-2 rounded-t-2xl border border-b-0 flex flex-col items-center justify-center px-1"
+                 style="background: linear-gradient(180deg, ${slot.color}22 0%, #141416 100%); border-color: ${slot.color}55;">
+              <span class="font-display text-2xl sm:text-4xl font-bold leading-none" style="color:${slot.color}">${slot.data.count}</span>
+              <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mt-0.5">${slot.data.count === 1 ? 'lata' : 'latas'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLeaderboard(ranking) {
+      const container = document.getElementById('leaderboard-list');
+      if (ranking.length === 0) {
+        container.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">Aguardando o primeiro competidor de ${selectedYear}...</p>`;
+        return;
+      }
+
+      const maxCount = ranking[0].count || 1;
+      container.innerHTML = ranking.map((user, idx) => {
+        const pct = Math.max(4, Math.round((user.count / maxCount) * 100));
+        const isMe = currentUser && user.uid === currentUser.uid;
+        const avatar = user.photo || getAvatarFallback(user.name);
+        const posColor = idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-gray-300' : idx === 2 ? 'text-amber-600' : 'text-gray-500';
+
+        return `
+          <div class="bg-[#0b0b0c] border ${isMe ? 'border-[#39ff14]/60' : 'border-[#26262b]'} rounded-2xl p-3.5 sm:p-4 transition hover:border-[#39ff14]/40">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-xl sm:text-2xl font-bold w-8 text-center shrink-0 ${posColor}">#${idx + 1}</span>
+              <img
+                src="${escapeHtml(avatar)}"
+                onerror="this.src='${getAvatarFallback(user.name)}'"
+                alt="${escapeHtml(user.name)}"
+                class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border border-[#26262b] shrink-0"
+              />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-semibold text-sm sm:text-base text-white truncate">
+                    ${escapeHtml(user.name)} ${isMe ? '<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>' : ''}
+                  </p>
+                  <p class="font-display text-xl sm:text-2xl font-bold text-[#39ff14] shrink-0 leading-none">
+                    ${user.count} <span class="text-xs text-gray-400 font-sans font-normal">${user.count === 1 ? 'lata' : 'latas'}</span>
+                  </p>
+                </div>
+                <p class="text-[11px] text-gray-400 mt-0.5 truncate">
+                  Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span>
+                </p>
+                <!-- Barra de progresso em relação ao líder -->
+                <div class="w-full h-2 bg-[#1c1c20] rounded-full mt-2 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, #39ff14 0%, #80ff00 100%);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFeed(yearEntries) {
+      const container = document.getElementById('feed-list');
+      if (yearEntries.length === 0) {
+        container.innerHTML = `<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
+        return;
+      }
+
+      container.innerHTML = yearEntries.slice(0, 40).map(entry => {
+        const isOwner = currentUser && entry.uid === currentUser.uid;
+        const prof = allProfiles[entry.uid] || {};
+        const name = prof.displayName || entry.userName || 'Competidor';
+        const avatar = prof.photoURL || entry.userPhoto || getAvatarFallback(name);
+        const fColor = getFlavorColor(entry.flavor);
+
+        return `
+          <div class="bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3 flex items-start gap-3 group">
+            <img
+              src="${escapeHtml(avatar)}"
+              onerror="this.src='${getAvatarFallback(name)}'"
+              alt="${escapeHtml(name)}"
+              class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5"
+            />
+            <div class="flex-1 min-w-0">
+              <p class="text-xs sm:text-sm text-gray-300 leading-snug">
+                <strong class="text-white">${escapeHtml(name)}</strong> bebeu 1
+                <span class="font-semibold" style="color:${fColor}">${escapeHtml(entry.flavor || 'Monster')}</span>
+              </p>
+              ${entry.note ? `<p class="text-xs text-gray-400 italic mt-1 break-words">"${escapeHtml(entry.note)}"</p>` : ''}
+              <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
+            </div>
+            ${isOwner ? `
+              <button
+                data-delete-id="${escapeHtml(entry.id)}"
+                data-delete-flavor="${escapeHtml(entry.flavor || 'Monster')}"
+                class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
+                title="Apagar meu registro"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Bind eventos de exclusão
+      container.querySelectorAll('.delete-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfirmModal(btn.dataset.deleteId, btn.dataset.deleteFlavor);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. EVENTOS E INICIALIZAÇÃO
+    // =========================================================================
+    document.getElementById('google-login-btn').addEventListener('click', handleGoogleLogin);
+    document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
+    document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
+    document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
+    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+      if (pendingDeleteId) {
+        const id = pendingDeleteId;
+        closeConfirmModal();
+        await deleteEntry(id);
+      }
+    });
+
+    document.getElementById('year-selector').addEventListener('change', (e) => {
+      selectedYear = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const flavor = document.getElementById('selected-flavor').value;
+      const dateStr = document.getElementById('entry-date').value;
+      const note = document.getElementById('entry-note').value;
+      closeRegisterModal();
+      await addMonsterEntry(flavor, dateStr, note);
+    });
+
+    // Fechar modais clicando no fundo
+    document.getElementById('register-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'register-modal') closeRegisterModal();
+    });
+    document.getElementById('confirm-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirm-modal') closeConfirmModal();
+    });
+
+    // Observar mudanças de autenticação
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      updateUserUI(user);
+      if (user) {
+        subscribeToData();
+      } else {
+        allEntries = [];
+        allProfiles = {};
+        renderAll();
+      }
+    });
+
+    // Iniciar
+    renderFlavorButtons();
+    renderAll();
+    initAuth();
+  </script>
+</body>
+</html>
