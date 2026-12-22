@@ -442,8 +442,6 @@
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
-      signInWithCustomToken,
-      signInAnonymously,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -460,14 +458,16 @@
     // =========================================================================
     // 1. CONFIGURAÇÃO DO FIREBASE (AMBIENTE)
     // =========================================================================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'monster-rank-default';
-    const firebaseConfig = typeof __firebase_config !== 'undefined'
-      ? JSON.parse(__firebase_config)
-      : {
-          apiKey: "DEMO_KEY",
-          authDomain: "demo.firebaseapp.com",
-          projectId: "demo-project"
-        };
+    const appId = 'monster-rank';
+    const firebaseConfig = {
+      apiKey: "AIzaSyAWAh09NVloMt6lp9TTql3NDpmStni4oE",
+      authDomain: "mil-monsters.firebaseapp.com",
+      projectId: "mil-monsters",
+      storageBucket: "mil-monsters.firebasestorage.app",
+      messagingSenderId: "691743040051",
+      appId: "1:691743040051:web:81f6c4a08638f0fced3946",
+      measurementId: "G-F6JDSCPEM3"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -626,15 +626,9 @@
     // 5. AUTENTICAÇÃO (GOOGLE + TOKEN DO AMBIENTE)
     // =========================================================================
     async function initAuth() {
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-      } catch (err) {
-        console.warn('Auth inicial:', err.message);
-      }
+      // Sem login anônimo: o usuário entra somente quando clicar
+      // em "Entrar com Google".
+      return;
     }
 
     async function handleGoogleLogin() {
