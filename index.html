@@ -1539,20 +1539,19 @@
         showToast('Faça login com o Google para registrar uma lata!', 'info');
         return;
       }
-      document.getElementById('mobile-open-register-btn')?.classList.add('hidden');
-      document.getElementById('mobile-open-register-btn')?.classList.remove('flex');
+      const mobileLaunchBtn = document.getElementById('mobile-open-register-btn');
+      mobileLaunchBtn?.classList.add('hidden');
+      mobileLaunchBtn?.classList.remove('flex');
 
-        showToast('Faça login com o Google para registrar uma lata!', 'info');
-        return;
-      }
       document.getElementById('entry-date').value = getTodayISO();
       document.getElementById('entry-note').value = '';
-      document.getElementById('selected-brand').value='Monster';
-      document.getElementById('selected-flavor').value='Original Green';
-      document.getElementById('selected-size').value='473';
-      registrationBrand='Monster';
-      registrationSizeMl=473;
+      document.getElementById('selected-brand').value = 'Monster';
+      document.getElementById('selected-flavor').value = 'Original Green';
+      document.getElementById('selected-size').value = '473';
+      registrationBrand = 'Monster';
+      registrationSizeMl = 473;
       setRegistrationBrand('Monster');
+
       const modal = document.getElementById('register-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
