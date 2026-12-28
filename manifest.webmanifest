@@ -13,14 +13,14 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/assets/monster-rank-icon-real-192.png",
-      "sizes": "192x192",
+      "src": "/assets/monster-rank-icon-real.png",
+      "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/monster-rank-icon-real-192.png",
-      "sizes": "192x192",
+      "src": "/assets/monster-rank-icon-real.png",
+      "sizes": "96x96",
       "type": "image/png",
       "purpose": "maskable"
     }
