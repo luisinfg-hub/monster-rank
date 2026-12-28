@@ -297,6 +297,21 @@
 
     @media (max-width:640px){ .profile-section{padding:16px;border-radius:22px;} .comparison-row{grid-template-columns:30px 76px minmax(0,1fr) auto;gap:8px;padding:10px;} .comparison-label{font-size:11px;} .comparison-value{font-size:17px;} #achievement-unlock-container{left:16px;right:16px;bottom:16px;width:auto;} .achievement-unlock-media{width:62px;height:62px;} }
 
+
+    /* movimento: curto, sem quique */
+    .achievement-shards,.achievement-crack{display:none!important}
+    .achievement-reveal-card,.achievement-reveal-card.instant{animation:surge .32s cubic-bezier(.2,.8,.2,1) both!important}
+    @keyframes surge{from{opacity:0;transform:translateY(14px)}}
+    @keyframes sobe{from{opacity:0;transform:translateY(100%)}}
+    #register-modal.flex>*,#confirm-modal.flex>*{animation:surge .26s cubic-bezier(.2,.8,.2,1)}
+    @media(max-width:639px){#register-modal.flex>*{animation-name:sobe}}
+    #submit-entry-btn{background:var(--sabor,#39ff14)!important;transition:background .2s}
+    #register-modal>*{border-top-color:var(--sabor,#26262b)!important;transition:transform .2s}
+    .fx{position:fixed;z-index:100;pointer-events:none}
+    .reacoes{display:flex;gap:4px;margin-top:6px}
+    .reacoes button{border:1px solid #26262b;border-radius:99px;padding:2px 8px;font-size:12px}
+    .reacoes button[aria-pressed=true]{border-color:#39ff14;background:#39ff1420}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -718,7 +733,9 @@
       addDoc,
       setDoc,
       deleteDoc,
-      onSnapshot
+      onSnapshot,
+      updateDoc,
+      deleteField
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
@@ -834,6 +851,7 @@
       } catch (_) {}
     }
 
+    let achTimer;
     function showNextAchievementUnlock() {
       const next = achievementUnlockQueue.shift();
       if (!next) { achievementUnlockRunning = false; return; }
@@ -841,239 +859,9 @@
       openAchievementReveal(next, true);
       playAchievementChime();
       if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
-      setTimeout(() => {
-        closeAchievementReveal();
-        setTimeout(showNextAchievementUnlock, 260);
-      }, 5200);
+      clearTimeout(achTimer);
+      achTimer = setTimeout(closeAchievementReveal, 5200);
     }
-
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatRelativeDate(entry) {
-      const today = getTodayISO();
-      let datePart = entry.date || today;
-      if (datePart === today) {
-        datePart = 'hoje';
-      } else {
-        const [y, m, d] = datePart.split('-');
-        if (y && m && d) datePart = `${d}/${m}`;
-      }
-      if (entry.createdAt) {
-        const dt = new Date(entry.createdAt);
-        const hh = String(dt.getHours()).padStart(2, '0');
-        const mm = String(dt.getMinutes()).padStart(2, '0');
-        return `${datePart} às ${hh}:${mm}`;
-      }
-      return datePart;
-    }
-
-    function getFlavorColor(flavorName) {
-      const found = FLAVORS.find(f => f.name === flavorName);
-      return found ? found.color : '#39ff14';
-    }
-
-    function getAvatarFallback(name) {
-      const letter = (name || 'M').trim().charAt(0).toUpperCase();
-      return `https://placehold.co/96x96/1c1c20/39ff14?text=${encodeURIComponent(letter)}`;
-    }
-
-    const CAN_PRICE = 10;
-    const CAN_LITERS = 0.473;
-
-    function formatBRL(value) {
-      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0);
-    }
-
-    function formatDateFull(value) {
-      if (!value) return '—';
-      const [y, m, d] = String(value).split('-');
-      return y && m && d ? `${d}/${m}/${y}` : String(value);
-    }
-
-    function getProfileStats(uid) {
-      const entries = allEntries.filter(entry => entry.uid === uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const byFlavor = {};
-      const byYear = {};
-      entries.forEach(entry => {
-        const flavor = entry.flavor || 'Original Green';
-        const year = String(entry.year || (entry.date || '').slice(0, 4) || '—');
-        byFlavor[flavor] = (byFlavor[flavor] || 0) + 1;
-        byYear[year] = (byYear[year] || 0) + 1;
-      });
-      const favorite = Object.entries(byFlavor).sort((a, b) => b[1] - a[1])[0];
-      const total = entries.length;
-      return {
-        entries, total,
-        liters: total * CAN_LITERS,
-        spent: total * CAN_PRICE,
-        favoriteFlavor: favorite ? favorite[0] : '—',
-        favoriteCount: favorite ? favorite[1] : 0,
-        byFlavor, byYear,
-        currentYearCount: entries.filter(e => String(e.year || (e.date || '').slice(0, 4)) === String(selectedYear)).length
-      };
-    }
-
-    const COMPARISONS = [
-      { value: 20, label: '1 podrão do Silvio', emoji: '🌭' },
-      { value: 25, label: '2 booster de Pokémon', emoji: '🃏' },
-      { value: 30, label: '1 kg de filé de frango', emoji: '🍗' },
-      { value: 35, label: '1 coquinha gelada + hamburgão', emoji: '🥤' },
-      { value: 40, label: 'meia entrada no cinema', emoji: '🎬' },
-      { value: 50, label: '2 cartelas de ovo', emoji: '🥚' },
-      { value: 60, label: 'camiseta do Ben 10', emoji: '👕' },
-      { value: 70, label: 'caderno do Harry Potter', emoji: '📓' },
-      { value: 80, label: 'fone de ouvido da Hello Kitty', emoji: '🎧' },
-      { value: 100, label: 'rodízio do bom', emoji: '🍽️' },
-      { value: 120, label: 'tênis falsificado da Adidas', emoji: '👟' },
-      { value: 150, label: '1 martelo e 5 pregos', emoji: '🔨' },
-      { value: 200, label: '2 entradas Hopi Hari', emoji: '🎢' },
-      { value: 250, label: '1 pista Ataque do Tubarão Hot Wheels', emoji: '🦈' },
-      { value: 300, label: '1 calça jeans para adolescente', emoji: '👖' },
-      { value: 350, label: '1 smartwatch Xiaomi', emoji: '⌚' },
-      { value: 400, label: '1 kg de Wagyu', emoji: '🥩' },
-      { value: 500, label: 'GTA VI', emoji: '🎮' },
-      { value: 600, label: 'tinta Suvinil de 20L', emoji: '🎨' },
-      { value: 700, label: 'Xbox 360 usado', emoji: '🎮' },
-      { value: 800, label: 'kit disco de freio Fiat Argo', emoji: '🚗' },
-      { value: 1000, label: 'aluguel de kitnet', emoji: '🏠' },
-      { value: 1200, label: '2 aulas de tênis profissional', emoji: '🎾' },
-      { value: 1500, label: '1 notebook da Xuxa usado', emoji: '💻' },
-      { value: 2000, label: 'iPhone 15 usado', emoji: '📱' },
-      { value: 2500, label: '30 m² de porcelanato', emoji: '🧱' },
-      { value: 3000, label: 'Xbox Series S usado', emoji: '🎮' },
-      { value: 4000, label: 'RTX 4060', emoji: '🖥️' },
-      { value: 5000, label: '1 viagem para Fernando de Noronha', emoji: '🏝️' },
-      { value: 6000, label: 'Moto CG 125 2006 usada — 860 mil km rodados', emoji: '🏍️' },
-      { value: 7500, label: 'guarda-roupas planejado', emoji: '🗄️' },
-      { value: 10000, label: 'Fiat Uno 2002', emoji: '🚗' }
-    ];
-
-    const ACHIEVEMENTS = [
-      { id:'a01', name:'Primeira Lata', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🥫', description:'O começo de uma história que provavelmente não precisava começar.', asset:'achievement-01.webp', check: ctx => ctx.total >= 1 },
-      { id:'a02', name:'Entrou no Ritmo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'⚡', description:'Já deixou de ser curiosidade e virou hábito.', asset:'achievement-02.webp', check: ctx => ctx.total >= 10 },
-      { id:'a03', name:'Sem Medo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🟢', description:'A latinha já faz parte da rotina.', asset:'achievement-03.webp', check: ctx => ctx.total >= 25 },
-      { id:'a04', name:'Aquecendo os Motores', category:'Consumo', rarity:'Raro', rarityColor:'#38bdf8', icon:'🔥', description:'Cinquenta. Ainda dá tempo de parar. Talvez.', check: ctx => ctx.total >= 50 },
-      { id:'a05', name:'Já Era', category:'Consumo', rarity:'Épico', rarityColor:'#c084fc', icon:'💀', description:'Você oficialmente perdeu a conta faz tempo.', check: ctx => ctx.total >= 100 },
-      { id:'a06', name:'Sem Salvação', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'☠️', description:'Nesse ponto, o mercado já conhece seu CPF.', check: ctx => ctx.total >= 250 },
-      { id:'a07', name:'Lenda do Monster', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Seu nome merece ficar gravado na lata.', check: ctx => ctx.total >= 500 },
-      { id:'a08', name:'Você É Monster', category:'Consumo', rarity:'Mítico', rarityColor:'#ef4444', icon:'💚', description:'Não é mais consumo. É identidade.', check: ctx => ctx.total >= 1000 },
-      { id:'a09', name:'Colecionador', category:'Coleção', rarity:'Comum', rarityColor:'#9ca3af', icon:'🎨', description:'Você não bebe Monster. Você explora o catálogo.', check: ctx => Object.keys(ctx.byFlavor).length >= 5 },
-      { id:'a10', name:'Explorador de Sabores', category:'Coleção', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌈', description:'Já provou coisa suficiente para ter opinião sobre tudo.', check: ctx => Object.keys(ctx.byFlavor).length >= 10 },
-      { id:'a12', name:'Original Lover', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🍏', description:'O clássico nunca sai de moda.', check: ctx => (ctx.byFlavor['Original Green'] || 0) >= 25 },
-      { id:'a13', name:'Mango Master', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🥭', description:'Manga virou estilo de vida.', check: ctx => (ctx.byFlavor['Mango Loco'] || 0) >= 25 },
-      { id:'a14', name:'White Hunter', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'⚪', description:'O branco venceu de novo.', check: ctx => (ctx.byFlavor['Ultra White'] || 0) >= 25 },
-      { id:'a15', name:'Strawberry Fan', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🍓', description:'Você e morango já têm uma história séria.', check: ctx => (ctx.byFlavor['Ultra Strawberry Dreams'] || 0) >= 25 },
-      { id:'a16', name:'Sete Dias', category:'Frequência', rarity:'Comum', rarityColor:'#9ca3af', icon:'📅', description:'Uma semana inteira deixando rastros no ranking.', check: ctx => new Set(ctx.entries.map(e => e.date).filter(Boolean)).size >= 7 },
-      { id:'a17', name:'Constância', category:'Frequência', rarity:'Raro', rarityColor:'#38bdf8', icon:'📆', description:'Não importa o mês. A latinha aparece.', check: ctx => new Set(ctx.entries.map(e => e.date).filter(Boolean)).size >= 30 },
-      { id:'a18', name:'Ano de Monster', category:'Frequência', rarity:'Lendário', rarityColor:'#fbbf24', icon:'🗓️', description:'Janeiro a dezembro. Sem intervalo.', check: ctx => Object.values(ctx.monthsByYear).some(set => set.size === 12) },
-      { id:'a19', name:'Subiu no Pódio', category:'Ranking', rarity:'Raro', rarityColor:'#38bdf8', icon:'🥉', description:'Finalmente alguém vai ter que te respeitar.', check: ctx => ctx.selectedRank && ctx.selectedRank <= 3 },
-      { id:'a20', name:'Quase Rei', category:'Ranking', rarity:'Épico', rarityColor:'#c084fc', icon:'🥈', description:'Faltou pouco. Bem pouco.', check: ctx => ctx.selectedRank === 2 },
-      { id:'a21', name:'Rei do Ranking', category:'Ranking', rarity:'Épico', rarityColor:'#c084fc', icon:'🥇', description:'O trono é seu.', check: ctx => ctx.selectedRank === 1 },
-      { id:'a22', name:'Bi-Campeão', category:'Ranking', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Um título pode ser sorte. Dois já são currículo.', check: ctx => ctx.firstPlaceYears >= 2 },
-      { id:'a23', name:'Primeiros R$ 100', category:'Dinheiro', rarity:'Comum', rarityColor:'#9ca3af', icon:'💸', description:'Parabéns. Já dava para comprar um monte de coisa.', check: ctx => ctx.spent >= 100 },
-      { id:'a24', name:'Queimador de Dinheiro', category:'Dinheiro', rarity:'Épico', rarityColor:'#c084fc', icon:'💰', description:'Mil reais evaporaram em latinhas.', check: ctx => ctx.spent >= 1000 },
-      { id:'a25', name:'Eu Poderia Ter Comprado um Uno', category:'Dinheiro', rarity:'Lendário', rarityColor:'#fbbf24', icon:'🚗', description:'Você bebeu um Fiat Uno 2002 inteiro.', check: ctx => ctx.spent >= 10000 },
-      { id:'a26', name:'Sem Freio', category:'Frequência', rarity:'Épico', rarityColor:'#c084fc', icon:'📈', description:'O mês mal começou e você já resolveu acelerar.', check: ctx => Object.values(ctx.byMonth).some(count => count >= 10) },
-      { id:'a27', name:'Coruja', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌙', description:'Você não estava dormindo. A Monster agradece.', check: ctx => ctx.entries.some(e => { if (!e.createdAt) return false; const h = new Date(e.createdAt).getHours(); return h >= 0 && h < 5; }) },
-      { id:'a28', name:'Monster em Família', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'👨‍👩‍👧‍👦', description:'O caos foi organizado em família.', check: ctx => Object.values(ctx.uniqueUsersByDate).some(set => set.size >= 3 && set.has(ctx.uid)) },
-      { id:'a29', name:'Coleção de Troféus', category:'Meta', rarity:'Épico', rarityColor:'#c084fc', icon:'🏆', description:'Você começou a montar seu inventário.', check: ctx => ctx.baseUnlockedCount >= 10 },
-      { id:'a30', name:'Monstro Final', category:'Meta', rarity:'Mítico', rarityColor:'#ef4444', icon:'💀', description:'Poucos chegam até aqui. Você chegou.', check: ctx => ctx.baseUnlockedCount >= 20 }
-    ];
-
-    function getYearRanking(year) {
-      const counts = {};
-      allEntries.forEach(e => {
-        if (String(e.year || (e.date || '').slice(0,4)) !== String(year) || !e.uid) return;
-        counts[e.uid] = (counts[e.uid] || 0) + 1;
-      });
-      return Object.entries(counts).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([uid,count], idx) => ({ uid, count, rank: idx + 1 }));
-    }
-
-    function buildAchievementContext(uid, stats) {
-      const monthsByYear = {};
-      const byMonth = {};
-      const uniqueUsersByDate = {};
-      stats.entries.forEach(e => {
-        const date = e.date || '';
-        const ym = date ? date.slice(0,7) : '';
-        const year = date ? date.slice(0,4) : '';
-        const month = date ? date.slice(5,7) : '';
-        if (ym) byMonth[ym] = (byMonth[ym] || 0) + 1;
-        if (year && month) {
-          monthsByYear[year] ||= new Set();
-          monthsByYear[year].add(month);
-        }
-      });
-      allEntries.forEach(e => {
-        if (!e.date) return;
-        uniqueUsersByDate[e.date] ||= new Set();
-        if (e.uid) uniqueUsersByDate[e.date].add(e.uid);
-      });
-      const yearlyFirsts = new Set();
-      for (const year of [...new Set(allEntries.map(e => String(e.year || (e.date || '').slice(0,4))).filter(Boolean))]) {
-        const top = getYearRanking(year)[0];
-        if (top && top.uid === uid) yearlyFirsts.add(year);
-      }
-      const selectedRank = getYearRanking(selectedYear).find(x => x.uid === uid)?.rank || null;
-      return {
-        ...stats,
-        uid,
-        selectedRank,
-        firstPlaceYears: yearlyFirsts.size,
-        monthsByYear,
-        byMonth,
-        uniqueUsersByDate,
-        baseUnlockedCount: 0
-      };
-    }
-
-    function getAchievementStates(uid, stats) {
-      const ctx = buildAchievementContext(uid, stats);
-      ctx.baseUnlockedCount = ACHIEVEMENTS.filter(a => a.id !== 'a29' && a.id !== 'a30').filter(a => a.check(ctx)).length;
-      return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
-    }
-
-    const ACHIEVEMENT_GOALS = {
-      a01:'Registrar 1 Monster', a02:'Chegar a 10 latas', a03:'Chegar a 25 latas', a04:'Chegar a 50 latas',
-      a05:'Chegar a 100 latas', a06:'Chegar a 250 latas', a07:'Chegar a 500 latas', a08:'Chegar a 1.000 latas',
-      a09:'Registrar 5 sabores diferentes', a10:'Registrar 10 sabores diferentes', a12:'Registrar 25 Original Green',
-      a13:'Registrar 25 Mango Loco', a14:'Registrar 25 Ultra White', a15:'Registrar 25 Strawberry Dreams',
-      a16:'Registrar Monster em 7 dias diferentes', a17:'Registrar Monster em 30 dias diferentes', a18:'Registrar Monster em todos os meses do ano',
-      a19:'Entrar no Top 3', a20:'Terminar o ano em 2º lugar', a21:'Terminar o ano em 1º lugar', a22:'Terminar 2 anos em 1º lugar',
-      a23:'Gastar R$ 100', a24:'Gastar R$ 1.000', a25:'Gastar R$ 10.000', a26:'Registrar 10 Monster em um único mês',
-      a27:'Registrar uma lata entre 00h e 05h', a28:'3 pessoas registrarem no mesmo dia', a29:'Desbloquear 10 conquistas', a30:'Desbloquear 20 conquistas'
-    };
-    function getAchievementGoal(id){ return ACHIEVEMENT_GOALS[id] || 'Desbloqueio especial'; }
-
-    function renderAchievementCard(a) {
-      const locked = !a.unlocked;
-      const art = a.asset
-        ? `<img class="achievement-art ${locked ? 'opacity-35 grayscale' : ''}" src="${escapeHtml(a.asset)}" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
-        : `<div class="achievement-placeholder ${locked ? 'grayscale' : ''}">${a.icon}</div>`;
-      return `<article class="achievement-card ${locked ? 'locked' : 'is-unlocked'}" data-achievement-id="${escapeHtml(a.id)}" tabindex="0" aria-label="${escapeHtml(a.name)}">
-        <span class="achievement-state ${locked ? 'text-gray-400' : 'text-[#39ff14]'}">${locked ? '🔒 BLOQUEADA' : '✓ DESBLOQUEADA'}</span>
-        ${art}
-        <div class="achievement-info">
-          <div class="flex items-center justify-between gap-2"><span class="achievement-rarity" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[9px] text-gray-600 uppercase tracking-wider">${escapeHtml(a.category)}</span></div>
-          <h5 class="font-display text-lg font-bold text-white leading-tight mt-1">${escapeHtml(a.name)}</h5>
-          <div class="text-[10px] text-gray-600 mt-1 uppercase tracking-wider font-bold">Clique para ver</div>
-        </div>
-        <div class="achievement-hover-panel">
-          <p class="text-[10px] uppercase tracking-[.16em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</p>
-          <p class="text-xs text-white font-semibold mt-1 leading-snug">${escapeHtml(a.description)}</p>
-          <p class="text-[10px] text-gray-500 mt-2 leading-snug"><strong class="text-gray-300">Meta:</strong> ${escapeHtml(getAchievementGoal(a.id))}</p>
-        </div>
-      </article>`;
-    }
-
-    function achievementSeenKey(uid, id){ return `monster_rank_achievement_seen_${uid}_${id}`; }
-
     function openAchievementReveal(a, animate=true){
       const modal=document.getElementById('achievement-reveal-modal');
       const stage=document.getElementById('achievement-reveal-stage');
@@ -1108,6 +896,8 @@
 
     function closeAchievementReveal(){
       const modal=document.getElementById('achievement-reveal-modal');
+      clearTimeout(achTimer);
+      if(achievementUnlockRunning) achTimer=setTimeout(showNextAchievementUnlock,260);
       if(!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex');
       document.getElementById('achievement-reveal-stage')?.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
     }
@@ -1544,6 +1334,7 @@
         });
         await saveUserProfile(currentUser);
         showToast(`+1 ${flavor} registrado! ⚡`, 'success');
+        celebrar(flavor);
         if (year !== selectedYear) {
           selectedYear = year;
           document.getElementById('year-selector').value = year;
@@ -1889,6 +1680,180 @@
     // =========================================================================
     // 8. EVENTOS E INICIALIZAÇÃO
     // =========================================================================
+
+    // ===== animações e sistemas novos =====
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const EASE = 'cubic-bezier(.2,.8,.2,1)';
+    const anima = (el, k, o) => { if (el && !calmo) return el.animate(k, { duration: 450, easing: EASE, fill: 'backwards', ...o }); };
+
+    function contar(el, de, ate) {
+      if (calmo || de === ate) return;
+      const t0 = performance.now();
+      const passo = t => {
+        const p = Math.max(0, Math.min(1, (t - t0) / 500));
+        el.textContent = Math.round(de + (ate - de) * p);
+        if (p < 1) requestAnimationFrame(passo);
+      };
+      el.textContent = de;
+      requestAnimationFrame(passo);
+    }
+
+    // ranking: linhas deslizam e barras crescem a partir do valor anterior
+    const antes = new Map();
+    let minhaPos = null;
+    const baseRank = renderLeaderboard;
+    renderLeaderboard = function (ranking) {
+      const box = document.getElementById('leaderboard-list');
+      const linhas = () => [...box.querySelectorAll('[data-profile-uid]')].map(b => [b.dataset.profileUid, b.closest('#leaderboard-list > div')]);
+      const tops = new Map(linhas().map(([id, el]) => [id, el.getBoundingClientRect().top - box.getBoundingClientRect().top]));
+      baseRank(ranking);
+      linhas().forEach(([id, el]) => {
+        const barra = el.querySelector('[style*="width:"]');
+        const w = barra.style.width;
+        const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        if (tops.has(id) && tops.get(id) !== top) anima(el, [{ transform: `translateY(${tops.get(id) - top}px)` }, { transform: 'none' }]);
+        if (antes.get(id) !== w) anima(barra, [{ width: antes.get(id) || '0%' }, { width: w }], { duration: 600 });
+        antes.set(id, w);
+      });
+      rivalidade(ranking);
+    };
+
+    function rivalidade(ranking) {
+      let el = document.getElementById('rival');
+      if (!el) {
+        el = document.createElement('p');
+        el.id = 'rival';
+        el.className = 'text-xs text-gray-400 mt-1';
+        document.getElementById('user-name').parentElement.appendChild(el);
+      }
+      const i = ranking.findIndex(u => u.uid === currentUser?.uid);
+      if (i < 0) { el.textContent = ''; return; }
+      const alvo = ranking[i - 1];
+      const falta = alvo ? alvo.count - ranking[i].count + 1 : 0;
+      el.textContent = alvo ? `Falta${falta > 1 ? 'm' : ''} ${falta} lata${falta > 1 ? 's' : ''} pra passar ${alvo.name}` : 'Você tá na liderança';
+      if (minhaPos?.ano === selectedYear && i > minhaPos.i && alvo) showToast(`${alvo.name} te passou no ranking!`, 'info');
+      minhaPos = { ano: selectedYear, i };
+    }
+
+    // pódio: sobe uma vez (3º, 2º, 1º); depois só os números contam
+    const totais = new Map();
+    let podioEntrou = false;
+    const basePodio = renderPodium;
+    renderPodium = function (ranking) {
+      basePodio(ranking);
+      if (!ranking.length) return;
+      const cols = [...document.getElementById('podium-container').children];
+      cols.forEach((col, i) => {
+        const id = col.querySelector('[data-profile-uid]')?.dataset.profileUid;
+        const num = col.querySelector('span.font-display');
+        if (!id || !num) return;
+        const n = Number(num.textContent);
+        contar(num, totais.get(id) ?? 0, n);
+        totais.set(id, n);
+        if (!podioEntrou) anima(col.lastElementChild, [{ transform: 'scaleY(0)', transformOrigin: 'bottom' }, { transform: 'scaleY(1)', transformOrigin: 'bottom' }], { delay: [120, 240, 0][i] });
+      });
+      podioEntrou = true;
+    };
+
+    // feed: cor do sabor e reações
+    const baseFeed = renderFeed;
+    renderFeed = function (lista) {
+      baseFeed(lista);
+      if (!lista.length) return;
+      [...document.querySelectorAll('img.mt-0\\.5')].forEach((img, i) => {
+        const card = img.parentElement, e = lista[i];
+        if (!e) return;
+        card.style.borderLeft = `3px solid ${getFlavorColor(e.flavor)}`;
+        const r = e.reactions || {};
+        const barra = document.createElement('div');
+        barra.className = 'reacoes';
+        ['🔥', '😂', '🤢'].forEach(emoji => {
+          const meu = r[currentUser?.uid] === emoji;
+          const qtd = Object.values(r).filter(v => v === emoji).length;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = qtd ? `${emoji} ${qtd}` : emoji;
+          b.setAttribute('aria-pressed', meu);
+          b.onclick = async () => {
+            if (!currentUser) return;
+            try {
+              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'entries', e.id), { [`reactions.${currentUser.uid}`]: meu ? deleteField() : emoji });
+            } catch (err) { console.error(err); showToast('O banco não deixou salvar a reação.', 'error'); }
+          };
+          barra.appendChild(b);
+        });
+        card.children[1].appendChild(barra);
+      });
+    };
+
+    // cor do sabor no modal
+    const baseSabores = renderFlavorButtons;
+    renderFlavorButtons = function () {
+      baseSabores();
+      document.getElementById('register-modal').style.setProperty('--sabor', getFlavorColor(document.getElementById('selected-flavor').value));
+    };
+
+    // repetir último sabor
+    const rep = document.createElement('button');
+    rep.type = 'button';
+    rep.className = 'profile-action-btn';
+    rep.textContent = 'Repetir última';
+    document.getElementById('open-register-btn').after(rep);
+    rep.onclick = async () => {
+      const ultima = allEntries.filter(e => e.uid === currentUser?.uid).sort((a, b) => b.createdAt - a.createdAt)[0];
+      if (!ultima) return openRegisterModal();
+      rep.disabled = true;
+      ligarSom();
+      await addMonsterEntry(ultima.flavor, getTodayISO(), '');
+      rep.disabled = false;
+    };
+
+    // lata caindo, "tss", bolhas e +1
+    let som;
+    function ligarSom() { try { som ||= new AudioContext(); som.resume(); } catch {} }
+    document.getElementById('register-form').addEventListener('submit', ligarSom);
+    function tss() {
+      if (!som) return;
+      const buf = som.createBuffer(1, som.sampleRate * .35, som.sampleRate), d = buf.getChannelData(0);
+      d.forEach((_, i) => d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3) * .18);
+      const src = som.createBufferSource(), f = som.createBiquadFilter();
+      f.type = 'highpass'; f.frequency.value = 4000; src.buffer = buf;
+      src.connect(f).connect(som.destination); src.start();
+    }
+    function fx(tag, css, k, o) {
+      const el = document.createElement(tag);
+      el.className = 'fx'; el.style.cssText = css;
+      document.body.appendChild(el);
+      const a = anima(el, k, { fill: 'both', ...o });
+      if (a) a.onfinish = () => el.remove(); else el.remove();
+      return el;
+    }
+    function celebrar(sabor) {
+      tss();
+      const cor = getFlavorColor(sabor);
+      const lata = fx('img', 'left:calc(50% - 45px);top:38%;width:90px', [
+        { opacity: 0, transform: 'translateY(-80px)' }, { opacity: 1, transform: 'none', offset: .35 },
+        { opacity: 1, transform: 'none', offset: .75 }, { opacity: 0, transform: 'translateY(12px)' }], { duration: 1100 });
+      lata.src = 'monster-can.webp';
+      for (let i = 0; i < 14; i++) {
+        const s = 4 + Math.random() * 7;
+        fx('span', `left:${50 + (Math.random() - .5) * 26}%;top:52%;width:${s}px;height:${s}px;border-radius:50%;border:1px solid ${cor}`,
+          [{ opacity: .9, transform: 'none' }, { opacity: 0, transform: `translateY(${-90 - Math.random() * 120}px)` }],
+          { duration: 700 + Math.random() * 500, delay: 250 + Math.random() * 200 });
+      }
+      const alvo = document.getElementById('user-total-cans').getBoundingClientRect();
+      fx('b', `left:50%;top:45%;font-size:28px;color:${cor}`,
+        [{ opacity: 1, transform: 'none' }, { opacity: .2, transform: `translate(${alvo.left - innerWidth / 2}px,${alvo.top - innerHeight * .45}px) scale(.5)` }],
+        { duration: 700, delay: 600 }).textContent = '+1';
+    }
+
+    // arrastar o modal de registro pra baixo fecha
+    const painel = document.getElementById('register-modal').firstElementChild;
+    let y0 = null, dy = 0;
+    painel.addEventListener('touchstart', e => { dy = 0; y0 = painel.scrollTop === 0 && innerWidth < 640 ? e.touches[0].clientY : null; }, { passive: true });
+    painel.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); painel.style.transform = `translateY(${dy}px)`; }, { passive: true });
+    painel.addEventListener('touchend', () => { painel.style.transform = ''; if (y0 !== null && dy > 110) closeRegisterModal(); y0 = null; });
+
     document.getElementById('google-login-btn').addEventListener('click', handleGoogleLogin);
     document.getElementById('open-profile-btn').addEventListener('click', () => {
       if (currentUser) openProfileHub(currentUser.uid);
