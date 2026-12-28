@@ -305,6 +305,31 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
     }
+  
+    /* Feed compacto e destacado */
+    .feed-sticky { align-self: start; }
+    .feed-column-panel { max-height: calc(100vh - 6.5rem); }
+    .feed-scroll {
+      max-height: calc(100vh - 12.5rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    @media (min-width: 1024px) { .feed-sticky { position: sticky; top: 5.5rem; } }
+    .feed-card-compact {
+      transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s cubic-bezier(.2,.8,.2,1), background-color .22s cubic-bezier(.2,.8,.2,1);
+    }
+    .feed-card-compact:hover { transform: translateY(-1px); border-color: #33343b; background-color: #101013; }
+    .feed-event-card { border-color: rgba(57,255,20,.18); background: radial-gradient(circle at 15% 10%, rgba(57,255,20,.08), transparent 45%), #0b0b0c; }
+    .brand-toggle-btn { transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s cubic-bezier(.2,.8,.2,1), background-color .22s cubic-bezier(.2,.8,.2,1); }
+    .brand-toggle-btn.active { border-color: #39ff14; background: rgba(57,255,20,.12); color: #fff; box-shadow: 0 0 14px rgba(57,255,20,.08); }
+    .brand-toggle-btn.redbull.active { border-color: #ef233c; background: rgba(239,35,60,.10); }
+    .redbull-size-btn.active { border-color: #ef233c; background: rgba(239,35,60,.10); color: #fff; }
+    @media (prefers-reduced-motion: reduce) {
+      .feed-card-compact, .brand-toggle-btn { transition: none !important; }
+      .feed-card-compact:hover { transform: none !important; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -388,14 +413,34 @@
       </div>
 
       <form id="register-form" class="space-y-4">
-        <!-- Seleção de Sabor -->
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Escolha o Sabor</label>
-          <div id="flavor-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <!-- Preenchido via JS -->
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">O que você bebeu?</label>
+          <div id="brand-toggle" class="grid grid-cols-2 gap-2">
+            <button id="brand-monster-btn" type="button" class="brand-toggle-btn active rounded-xl border border-[#39ff14] bg-[#39ff14]/10 px-3 py-2.5 text-sm font-bold text-white">MONSTER</button>
+            <button id="brand-redbull-btn" type="button" class="brand-toggle-btn redbull rounded-xl border border-[#26262b] bg-[#0b0b0c] px-3 py-2.5 text-sm font-bold text-gray-300">RED BULL · TRAIÇÃO</button>
           </div>
-          <input type="hidden" id="selected-flavor" value="Original Green" />
         </div>
+
+        <div id="monster-selector-wrap">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Escolha o Sabor</label>
+          <div id="flavor-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div id="redbull-selector-wrap" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Escolha o Red Bull</label>
+            <div id="redbull-flavor-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Tamanho da lata</label>
+            <div id="redbull-size-grid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+          <p class="text-[11px] text-gray-500">A Red Bull informa tamanhos comuns de 250 ml, 355 ml e 473 ml no Brasil. citeturn587542search2turn587542search0</p>
+        </div>
+
+        <input type="hidden" id="selected-brand" value="Monster" />
+        <input type="hidden" id="selected-flavor" value="Original Green" />
+        <input type="hidden" id="selected-size" value="473" />
 
         <!-- Data do Registro -->
         <div>
@@ -683,8 +728,8 @@
       </div>
 
       <!-- Coluna Feed Recente -->
-      <div class="lg:col-span-1">
-        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6 h-full flex flex-col">
+      <div class="lg:col-span-1 feed-sticky">
+        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-4 sm:p-5 feed-column-panel flex flex-col overflow-hidden">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-6 rounded-sm bg-[#39ff14]"></span>
@@ -693,7 +738,7 @@
             <span class="w-2 h-2 rounded-full bg-[#39ff14] animate-pulse" title="Atualização em tempo real"></span>
           </div>
 
-          <div id="feed-list" class="space-y-3 overflow-y-auto max-h-[600px] pr-1 flex-1">
+          <div id="feed-list" class="feed-scroll space-y-2 pr-1 flex-1">
             <!-- Renderizado via JS -->
           </div>
         </section>
@@ -727,6 +772,7 @@
       setDoc,
       updateDoc,
       deleteDoc,
+      deleteField,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -777,6 +823,29 @@
       { name: 'Low Carb', color: '#94a3b8', short: 'Low Carb' }
     ];
 
+
+    // Catálogo brasileiro atual. O site oficial lista as linhas base e Editions abaixo. 
+    const REDBULL_FLAVORS = [
+      { name:'Energy Drink', short:'Original', color:'#2563eb' },
+      { name:'Sugarfree', short:'Sugarfree', color:'#60a5fa' },
+      { name:'Zero', short:'Zero', color:'#94a3b8' },
+      { name:'Carnaval Edition', short:'Carnaval', color:'#f97316' },
+      { name:'Tropical Edition', short:'Tropical', color:'#facc15' },
+      { name:'Melancia Edition', short:'Melancia', color:'#ef4444' },
+      { name:'Melão Edition', short:'Melão', color:'#84cc16' },
+      { name:'Pêssego Edition', short:'Pêssego', color:'#fb923c' },
+      { name:'Cereja Edition', short:'Cereja', color:'#dc2626' },
+      { name:'Carnaval Edition Sugarfree', short:'Carnaval SF', color:'#fb7185' },
+      { name:'White Edition Sugarfree', short:'White SF', color:'#e5e7eb' },
+      { name:'Maçã Edition Sugarfree', short:'Maçã SF', color:'#a3e635' },
+      { name:'Nectarina Edition Sugarfree', short:'Nectarina SF', color:'#f59e0b' },
+      { name:'Ice Edition Sugarfree', short:'Ice SF', color:'#67e8f9' },
+      { name:'Amora Edition Sugarfree', short:'Amora SF', color:'#db2777' },
+      { name:'Pomelo Edition Sugarfree', short:'Pomelo SF', color:'#fde047' },
+      { name:'Pitaya Edition', short:'Pitaya*', color:'#22c55e', retailExtra:true }
+    ];
+    const REDBULL_SIZES = [250, 355, 473];
+
     let currentUser = null;
     let selectedYear = '2026';
     let leaderboardExpanded = false;
@@ -794,6 +863,9 @@
     let profileChartTooltipTimer = null;
     let achievementUnlockTimer = null;
     let lastReactionAction = null;
+    let registrationBrand = 'Monster';
+    let registrationSizeMl = 473;
+    let achievementFeedEvents = [];
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -887,28 +959,38 @@
       return y && m && d ? `${d}/${m}/${y}` : String(value);
     }
 
+    function isMonsterEntry(entry) { return !entry.brand || entry.brand === 'Monster'; }
+    function getEntryLiters(entry) {
+      const size = Number(entry.sizeMl);
+      if (Number.isFinite(size) && size > 0) return size / 1000;
+      return 0.473;
+    }
     function getProfileStats(uid) {
-      const entries = allEntries.filter(entry => entry.uid === uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const byFlavor = {};
-      const byYear = {};
-      entries.forEach(entry => {
-        const flavor = entry.flavor || 'Original Green';
-        const year = String(entry.year || (entry.date || '').slice(0, 4) || '—');
-        byFlavor[flavor] = (byFlavor[flavor] || 0) + 1;
-        byYear[year] = (byYear[year] || 0) + 1;
+      const entries = allEntries.filter(e=>e.uid===uid).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      const byFlavor={}, byYear={};
+      entries.forEach(entry=>{
+        const brand=entry.brand||'Monster';
+        const flavor=entry.flavor||'Original Green';
+        const key=brand==='Monster'?flavor:`Red Bull • ${flavor}`;
+        const year=String(entry.year||(entry.date||'').slice(0,4)||'—');
+        byFlavor[key]=(byFlavor[key]||0)+1;
+        byYear[year]=(byYear[year]||0)+1;
       });
-      const favorite = Object.entries(byFlavor).sort((a, b) => b[1] - a[1])[0];
-      const total = entries.length;
+      const favorite=Object.entries(byFlavor).sort((a,b)=>b[1]-a[1])[0];
+      const monsterEntries=entries.filter(isMonsterEntry);
       return {
-        entries, total,
-        liters: total * CAN_LITERS,
-        spent: total * CAN_PRICE,
-        favoriteFlavor: favorite ? favorite[0] : '—',
-        favoriteCount: favorite ? favorite[1] : 0,
+        entries, monsterEntries,
+        total:entries.length,
+        liters:entries.reduce((s,e)=>s+getEntryLiters(e),0),
+        spent:entries.length*CAN_PRICE,
+        monsterSpent:monsterEntries.length*CAN_PRICE,
+        favoriteFlavor:favorite?favorite[0]:'—',
+        favoriteCount:favorite?favorite[1]:0,
         byFlavor, byYear,
-        currentYearCount: entries.filter(e => String(e.year || (e.date || '').slice(0, 4)) === String(selectedYear)).length
+        currentYearCount:entries.filter(e=>String(e.year||(e.date||'').slice(0,4))===String(selectedYear)).length
       };
     }
+
 
     const COMPARISONS = [
       { value: 20, label: '1 podrão do Silvio', emoji: '🌭' },
@@ -987,42 +1069,28 @@
     }
 
     function buildAchievementContext(uid, stats) {
-      const monthsByYear = {};
-      const byMonth = {};
-      const uniqueUsersByDate = {};
-      stats.entries.forEach(e => {
-        const date = e.date || '';
-        const ym = date ? date.slice(0,7) : '';
-        const year = date ? date.slice(0,4) : '';
-        const month = date ? date.slice(5,7) : '';
-        if (ym) byMonth[ym] = (byMonth[ym] || 0) + 1;
-        if (year && month) {
-          monthsByYear[year] ||= new Set();
-          monthsByYear[year].add(month);
-        }
+      const monthsByYear={}, byMonth={}, uniqueUsersByDate={};
+      const monsterEntries=stats.monsterEntries||stats.entries.filter(isMonsterEntry);
+      const monsterByFlavor={};
+      monsterEntries.forEach(e=>{
+        const flavor=e.flavor||'Original Green';
+        monsterByFlavor[flavor]=(monsterByFlavor[flavor]||0)+1;
+        const date=e.date||'';
+        const ym=date?date.slice(0,7):'';
+        const year=date?date.slice(0,4):'';
+        const month=date?date.slice(5,7):'';
+        if(ym)byMonth[ym]=(byMonth[ym]||0)+1;
+        if(year&&month){monthsByYear[year] ||= new Set();monthsByYear[year].add(month);}
       });
-      allEntries.forEach(e => {
-        if (!e.date) return;
-        uniqueUsersByDate[e.date] ||= new Set();
-        if (e.uid) uniqueUsersByDate[e.date].add(e.uid);
-      });
-      const yearlyFirsts = new Set();
-      for (const year of [...new Set(allEntries.map(e => String(e.year || (e.date || '').slice(0,4))).filter(Boolean))]) {
-        const top = getYearRanking(year)[0];
-        if (top && top.uid === uid) yearlyFirsts.add(year);
+      allEntries.forEach(e=>{if(!e.date)return;uniqueUsersByDate[e.date] ||= new Set();if(e.uid)uniqueUsersByDate[e.date].add(e.uid);});
+      const yearlyFirsts=new Set();
+      for(const year of [...new Set(allEntries.map(e=>String(e.year||(e.date||'').slice(0,4))).filter(Boolean))]){
+        const top=getYearRanking(year)[0];if(top&&top.uid===uid)yearlyFirsts.add(year);
       }
-      const selectedRank = getYearRanking(selectedYear).find(x => x.uid === uid)?.rank || null;
-      return {
-        ...stats,
-        uid,
-        selectedRank,
-        firstPlaceYears: yearlyFirsts.size,
-        monthsByYear,
-        byMonth,
-        uniqueUsersByDate,
-        baseUnlockedCount: 0
-      };
+      const selectedRank=getYearRanking(selectedYear).find(x=>x.uid===uid)?.rank||null;
+      return {...stats,total:monsterEntries.length,spent:monsterEntries.length*CAN_PRICE,byFlavor:monsterByFlavor,uid,selectedRank,firstPlaceYears:yearlyFirsts.size,monthsByYear,byMonth,uniqueUsersByDate,baseUnlockedCount:0};
     }
+
 
     function getAchievementStates(uid, stats) {
       const ctx = buildAchievementContext(uid, stats);
@@ -1326,6 +1394,58 @@
       });
     }
 
+    function setRegistrationBrand(brand) {
+      registrationBrand = brand === 'Red Bull' ? 'Red Bull' : 'Monster';
+      const flavorInput = document.getElementById('selected-flavor');
+      if (registrationBrand === 'Monster') {
+        if (!FLAVORS.some(f => f.name === flavorInput.value)) flavorInput.value = 'Original Green';
+        registrationSizeMl = 473;
+        document.getElementById('selected-size').value = '473';
+      } else {
+        if (!REDBULL_FLAVORS.some(f => f.name === flavorInput.value)) flavorInput.value = 'Energy Drink';
+        if (!REDBULL_SIZES.includes(Number(document.getElementById('selected-size').value))) {
+          registrationSizeMl = 250;
+          document.getElementById('selected-size').value = '250';
+        }
+      }
+
+      document.getElementById('selected-brand').value = registrationBrand;
+      document.getElementById('monster-selector-wrap').classList.toggle('hidden', registrationBrand !== 'Monster');
+      document.getElementById('redbull-selector-wrap').classList.toggle('hidden', registrationBrand !== 'Red Bull');
+      document.getElementById('brand-monster-btn').classList.toggle('active', registrationBrand === 'Monster');
+      document.getElementById('brand-redbull-btn').classList.toggle('active', registrationBrand === 'Red Bull');
+
+      const submitBtn=document.getElementById('submit-entry-btn');
+      if (registrationBrand === 'Monster') {
+        submitBtn.className='w-full btn-monster-plus text-black font-display font-bold text-xl tracking-wider uppercase py-3.5 rounded-2xl flex items-center justify-center gap-2 mt-2';
+        submitBtn.innerHTML='<span>CONFIRMAR +1 MONSTER</span>';
+        renderFlavorButtons();
+      } else {
+        submitBtn.className='w-full bg-[#ef233c] hover:bg-[#ff3047] text-white font-display font-bold text-xl tracking-wider uppercase py-3.5 rounded-2xl flex items-center justify-center gap-2 mt-2 transition';
+        submitBtn.innerHTML='<span>CONFIRMAR +1 RED BULL</span>';
+        renderRedBullSelectors();
+      }
+    }
+
+    function renderRedBullSelectors() {
+      const grid=document.getElementById('redbull-flavor-grid');
+      const sizeGrid=document.getElementById('redbull-size-grid');
+      const hiddenFlavor=document.getElementById('selected-flavor');
+      const hiddenSize=document.getElementById('selected-size');
+      if(!grid||!sizeGrid)return;
+
+      grid.innerHTML=REDBULL_FLAVORS.map(item => {
+        const selected=hiddenFlavor.value===item.name && registrationBrand==='Red Bull';
+        return `<button type="button" class="flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition ${selected?'border-[#ef233c] bg-[#ef233c]/10 text-white':'bg-[#0b0b0c] border-[#26262b] text-gray-300 hover:border-gray-500'}" data-redbull-flavor="${escapeHtml(item.name)}"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.color}"></span><span class="truncate">${escapeHtml(item.short)}</span></button>`;
+      }).join('');
+
+      sizeGrid.innerHTML=REDBULL_SIZES.map(size => `<button type="button" class="redbull-size-btn rounded-xl border ${Number(hiddenSize.value)===size?'active':''} border-[#26262b] bg-[#0b0b0c] px-3 py-2.5 text-sm font-bold text-gray-300" data-redbull-size="${size}">${size} ml</button>`).join('');
+
+      grid.querySelectorAll('[data-redbull-flavor]').forEach(btn=>btn.addEventListener('click',()=>{hiddenFlavor.value=btn.dataset.redbullFlavor;renderRedBullSelectors();}));
+      sizeGrid.querySelectorAll('[data-redbull-size]').forEach(btn=>btn.addEventListener('click',()=>{hiddenSize.value=btn.dataset.redbullSize;registrationSizeMl=Number(btn.dataset.redbullSize);renderRedBullSelectors();}));
+    }
+
+
     function openRegisterModal() {
       if (!currentUser) {
         showToast('Faça login com o Google para registrar uma lata!', 'info');
@@ -1333,7 +1453,12 @@
       }
       document.getElementById('entry-date').value = getTodayISO();
       document.getElementById('entry-note').value = '';
-      renderFlavorButtons();
+      document.getElementById('selected-brand').value='Monster';
+      document.getElementById('selected-flavor').value='Original Green';
+      document.getElementById('selected-size').value='473';
+      registrationBrand='Monster';
+      registrationSizeMl=473;
+      setRegistrationBrand('Monster');
       const modal = document.getElementById('register-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1489,10 +1614,12 @@
             ? getAchievementStates(currentUser.uid, previousStats)
             : [];
 
+          const previousEntriesSnapshot=[...allEntries];
           const list = [];
           snapshot.forEach(d => {
             list.push({ id: d.id, ...d.data() });
           });
+          recordAchievementFeedEvents(previousEntriesSnapshot,list);
           allEntries = list;
           renderAll();
 
@@ -1513,38 +1640,34 @@
     }
 
     // Adicionar novo registro
-    async function addMonsterEntry(flavor, dateStr, note) {
-      if (!currentUser) {
-        showToast('Você precisa estar conectado para registrar.', 'error');
-        return;
-      }
-      const year = (dateStr || getTodayISO()).slice(0, 4);
-      const displayName = currentUser.displayName || (currentUser.isAnonymous ? 'Convidado' : 'Competidor');
-      const entriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'entries');
-
-      try {
-        await addDoc(entriesCol, {
-          uid: currentUser.uid,
-          userName: displayName,
-          userPhoto: currentUser.photoURL || '',
+    async function addMonsterEntry(brand,flavor,sizeMl,dateStr,note){
+      if(!currentUser){showToast('Você precisa estar conectado para registrar.','error');return;}
+      const year=(dateStr||getTodayISO()).slice(0,4);
+      const displayName=currentUser.displayName||'Competidor';
+      const entriesCol=collection(db,'artifacts',appId,'public','data','entries');
+      try{
+        await addDoc(entriesCol,{
+          uid:currentUser.uid,
+          userName:displayName,
+          userPhoto:currentUser.photoURL||'',
+          brand:brand||'Monster',
           flavor,
-          date: dateStr || getTodayISO(),
+          sizeMl:Number(sizeMl)||473,
+          date:dateStr||getTodayISO(),
           year,
-          note: note.trim(),
-          createdAt: Date.now()
+          note:note.trim(),
+          reactions:{},
+          createdAt:Date.now()
         });
         await saveUserProfile(currentUser);
-        showToast(`+1 ${flavor} registrado! ⚡`, 'success');
-        if (year !== selectedYear) {
-          selectedYear = year;
-          document.getElementById('year-selector').value = year;
-          renderAll();
-        }
-      } catch (err) {
-        console.error('Erro ao registrar lata:', err);
-        showToast('Erro ao salvar no banco de dados.', 'error');
+        showToast(brand==='Red Bull'?'🚨 Traição registrada! +1 Red Bull.':`+1 ${flavor} registrado! ⚡`,brand==='Red Bull'?'error':'success');
+        if(year!==selectedYear){selectedYear=year;document.getElementById('year-selector').value=year;renderAll();}
+      }catch(err){
+        console.error('Erro ao registrar lata:',err);
+        showToast(`Erro ao salvar no banco: ${err?.code||err?.message||'desconhecido'}`,'error');
       }
     }
+
 
     // Excluir registro próprio
     async function deleteEntry(entryId) {
@@ -1592,8 +1715,10 @@
         }
         userStats[uid].count += 1;
         const f = entry.flavor || 'Original Green';
-        userStats[uid].flavors[f] = (userStats[uid].flavors[f] || 0) + 1;
-        globalFlavorCount[f] = (globalFlavorCount[f] || 0) + 1;
+        if (isMonsterEntry(entry)) {
+          userStats[uid].flavors[f] = (userStats[uid].flavors[f] || 0) + 1;
+          globalFlavorCount[f] = (globalFlavorCount[f] || 0) + 1;
+        }
       });
 
       // Ordenar ranking decrescente
@@ -1609,7 +1734,7 @@
 
       // Estatísticas gerais
       const totalCans = yearEntries.length;
-      const totalLiters = (totalCans * 0.473).toFixed(1).replace('.', ',');
+      const totalLiters = yearEntries.reduce((sum,entry)=>sum+getEntryLiters(entry),0).toFixed(1).replace('.', ',');
       const topFlavorEntry = Object.entries(globalFlavorCount).sort((a, b) => b[1] - a[1])[0];
 
       document.getElementById('stat-total-cans').textContent = totalCans;
@@ -1847,58 +1972,61 @@
       }
     }
 
-    function renderFeed(yearEntries) {
-      const container = document.getElementById('feed-list');
-      if (yearEntries.length === 0) {
-        container.innerHTML = `<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
-        return;
-      }
-
-      container.innerHTML = yearEntries.slice(0, 40).map(entry => {
-        const isOwner = currentUser && entry.uid === currentUser.uid;
-        const prof = allProfiles[entry.uid] || {};
-        const name = prof.displayName || entry.userName || 'Competidor';
-        const avatar = prof.photoURL || entry.userPhoto || getAvatarFallback(name);
-        const fColor = getFlavorColor(entry.flavor);
-        const reactions = entry.reactions || {};
-        const emojis = ['🔥','😂','🤢'];
-        const counts = emojis.reduce((acc, emoji) => {
-          acc[emoji] = Object.values(reactions).filter(v => v === emoji).length;
-          return acc;
-        }, {});
-        const myReaction = currentUser ? (reactions[currentUser.uid] || '') : '';
-
-        return `
-          <div class="bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3 flex items-start gap-3 group">
-            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5" />
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start gap-3">
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs sm:text-sm text-gray-300 leading-snug">
-                    <strong class="text-white">${escapeHtml(name)}</strong> bebeu 1
-                    <span class="font-semibold" style="color:${fColor}">${escapeHtml(entry.flavor || 'Monster')}</span>
-                  </p>
-                  ${entry.note ? `<p class="text-xs text-gray-400 italic mt-1 break-words">"${escapeHtml(entry.note)}"</p>` : ''}
-                  <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
-                </div>
-                <span class="w-1.5 h-12 rounded-full shrink-0 mt-0.5" style="background:${fColor};opacity:.9"></span>
-              </div>
-              <div class="feed-reactions" aria-label="Reações">
-                ${emojis.map(emoji => `<button type="button" class="feed-reaction-btn ${myReaction===emoji?'active':''}" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}"><span>${emoji}</span><span>${counts[emoji] || 0}</span></button>`).join('')}
-              </div>
-            </div>
-            ${isOwner ? `<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(entry.flavor || 'Monster')}" class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0" title="Apagar meu registro"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 01-1 1v3M4 7h16"/></svg></button>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.delete-entry-btn').forEach(btn => {
-        btn.addEventListener('click', () => openConfirmModal(btn.dataset.deleteId, btn.dataset.deleteFlavor));
+    function recordAchievementFeedEvents(previousEntries,currentEntries){
+      if(!achievementSnapshotReady)return;
+      const uids=new Set([...previousEntries.map(e=>e.uid),...currentEntries.map(e=>e.uid)].filter(Boolean));
+      const previousAllEntries=allEntries;
+      allEntries=previousEntries;
+      const prevStates=new Map();
+      uids.forEach(uid=>{try{prevStates.set(uid,new Map(getAchievementStates(uid,getProfileStats(uid)).map(a=>[a.id,a.unlocked])))}catch(_){}});
+      allEntries=currentEntries;
+      uids.forEach(uid=>{
+        try{
+          const currentStats=getProfileStats(uid);
+          const latest=currentStats.entries[0];
+          const profile=allProfiles[uid]||{};
+          const oldMap=prevStates.get(uid)||new Map();
+          getAchievementStates(uid,currentStats).filter(a=>a.unlocked&&oldMap.get(a.id)===false).forEach(a=>{
+            achievementFeedEvents.unshift({uid,name:profile.displayName||latest?.userName||'Competidor',photo:profile.photoURL||latest?.userPhoto||'',achievement:a,createdAt:latest?.createdAt||Date.now()});
+          });
+        }catch(_){}
       });
-      container.querySelectorAll('.feed-reaction-btn').forEach(btn => {
-        btn.addEventListener('click', () => toggleReaction(btn.dataset.reactionEntry, btn.dataset.reactionEmoji));
+      allEntries=previousAllEntries;
+      achievementFeedEvents=achievementFeedEvents.slice(0,8);
+    }
+
+    function renderFeed(yearEntries){
+      const container=document.getElementById('feed-list');
+      const emojis=['🔥','😂','🤢'];
+      const eventCards=achievementFeedEvents.slice(0,3).map(ev=>{
+        const avatar=ev.photo||getAvatarFallback(ev.name), a=ev.achievement;
+        const art=a.asset?`<img src="${escapeHtml(a.asset)}" class="w-8 h-8 rounded-lg object-cover border border-[#39ff14]/20" alt="${escapeHtml(a.name)}">`:`<span class="text-lg">${a.icon}</span>`;
+        return `<div class="feed-event-card feed-card-compact border rounded-xl p-2.5"><div class="flex items-center gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(ev.name)}'" alt="${escapeHtml(ev.name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b]"><div class="min-w-0 flex-1"><p class="text-[10px] text-[#39ff14] uppercase tracking-wider font-bold">🏆 Conquista desbloqueada</p><p class="text-xs text-white mt-0.5"><strong>${escapeHtml(ev.name)}</strong> desbloqueou <span class="text-[#39ff14] font-semibold">${escapeHtml(a.name)}</span></p></div>${art}</div></div>`;
+      }).join('');
+      const entryCards=yearEntries.slice(0,8).map(entry=>{
+        const isOwner=currentUser&&entry.uid===currentUser.uid;
+        const prof=allProfiles[entry.uid]||{};
+        const name=prof.displayName||entry.userName||'Competidor';
+        const avatar=prof.photoURL||entry.userPhoto||getAvatarFallback(name);
+        const brand=entry.brand||'Monster';
+        const isRedBull=brand==='Red Bull';
+        const fColor=isRedBull?'#ef233c':getFlavorColor(entry.flavor);
+        const reactions=entry.reactions||{};
+        const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
+        const myReaction=currentUser?(reactions[currentUser.uid]||''):'';
+        const label=isRedBull?`Red Bull · ${entry.flavor||'Original'}`:(entry.flavor||'Monster');
+        const sizeLabel=entry.sizeMl?` · ${entry.sizeMl} ml`:'';
+        return `<div class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5"><div class="flex items-start gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0"><div class="flex-1 min-w-0"><div class="flex items-start gap-2"><div class="flex-1 min-w-0"><p class="text-[12px] text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>${entry.note?`<p class="text-[11px] text-gray-500 italic mt-0.5 break-words">"${escapeHtml(entry.note)}"</p>`:''}<p class="text-[10px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(entry))}</p></div><span class="w-1 rounded-full h-9 shrink-0 mt-0.5" style="background:${fColor};opacity:.9"></span></div><div class="feed-reactions mt-1.5" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div></div>${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(label)}" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar meu registro">🗑️</button>`:''}</div></div>`;
+      }).join('');
+      container.innerHTML=(eventCards+entryCards)||`<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
+      container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
+      container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
+        const entry=allEntries.find(e=>e.id===btn.dataset.reactionEntry);
+        if(entry?.reactions?.[currentUser?.uid]===btn.dataset.reactionEmoji) btn.classList.add('active');
+        btn.addEventListener('click',()=>toggleReaction(btn.dataset.reactionEntry,btn.dataset.reactionEmoji));
       });
     }
+
 
     // =========================================================================
     // 8. EVENTOS E INICIALIZAÇÃO
@@ -1922,6 +2050,8 @@
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
     document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
+    document.getElementById('brand-monster-btn').addEventListener('click',()=>setRegistrationBrand('Monster'));
+    document.getElementById('brand-redbull-btn').addEventListener('click',()=>setRegistrationBrand('Red Bull'));
     document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
 
     document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
@@ -1941,11 +2071,13 @@
 
     document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const flavor = document.getElementById('selected-flavor').value;
-      const dateStr = document.getElementById('entry-date').value;
-      const note = document.getElementById('entry-note').value;
+      const brand=document.getElementById('selected-brand').value||'Monster';
+      const flavor=document.getElementById('selected-flavor').value;
+      const sizeMl=Number(document.getElementById('selected-size').value||473);
+      const dateStr=document.getElementById('entry-date').value;
+      const note=document.getElementById('entry-note').value;
       closeRegisterModal();
-      await addMonsterEntry(flavor, dateStr, note);
+      await addMonsterEntry(brand,flavor,sizeMl,dateStr,note);
     });
 
     // Fechar modais clicando no fundo
@@ -1973,6 +2105,8 @@
 
     // Iniciar
     renderFlavorButtons();
+    renderRedBullSelectors();
+    setRegistrationBrand('Monster');
     renderAll();
     initAuth();
   </script>
