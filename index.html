@@ -37,6 +37,8 @@
     };
   </script>
   <style>
+    .profile-modal-layer { z-index: 90 !important; }
+    body.profile-open { overflow: hidden; }
     /* Estilo global dark esportivo */
     body {
       background-color: #0b0b0c;
@@ -96,6 +98,85 @@
     .animate-in {
       animation: fadeSlideUp 0.28s ease forwards;
     }
+
+    /* Timeline do histórico do competidor */
+    .profile-timeline {
+      position: relative;
+      margin-left: 0.35rem;
+    }
+    .profile-timeline::before {
+      content: '';
+      position: absolute;
+      left: 74px;
+      top: 12px;
+      bottom: 12px;
+      width: 1px;
+      background: linear-gradient(to bottom, rgba(57,255,20,.45), rgba(57,255,20,.08));
+    }
+    .timeline-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 58px 32px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 76px;
+    }
+    .timeline-dot {
+      position: relative;
+      z-index: 2;
+      width: 11px;
+      height: 11px;
+      margin-left: 16px;
+      border-radius: 999px;
+      background: #39ff14;
+      box-shadow: 0 0 0 5px rgba(57,255,20,.08), 0 0 16px rgba(57,255,20,.32);
+    }
+    .timeline-card {
+      min-width: 0;
+      border: 1px solid #26262b;
+      background: linear-gradient(180deg, #121214 0%, #0d0d0f 100%);
+      border-radius: 16px;
+      padding: 12px 14px;
+      transition: border-color .2s ease, transform .2s ease, background .2s ease;
+    }
+    .timeline-card:hover {
+      border-color: rgba(57,255,20,.32);
+      background: #141416;
+      transform: translateX(2px);
+    }
+    .timeline-date {
+      text-align: right;
+      line-height: 1.05;
+    }
+    .timeline-month {
+      color: #6b7280;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-weight: 700;
+    }
+    .timeline-day {
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .profile-timeline::before { left: 38px; }
+      .timeline-item {
+        grid-template-columns: 28px 22px 1fr;
+        gap: 10px;
+      }
+      .timeline-dot { margin-left: 8px; }
+      .timeline-date {
+        position: absolute;
+        left: 48px;
+        top: 4px;
+        text-align: left;
+      }
+      .timeline-card { margin-top: 18px; grid-column: 3; }
+      .timeline-cost { display: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -129,8 +210,8 @@
   </div>
 
   <!-- Hub de Perfil do Competidor -->
-  <div id="profile-modal" class="fixed inset-0 z-45 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl w-full max-w-4xl max-h-[94vh] overflow-hidden shadow-2xl animate-in flex flex-col">
+  <div id="profile-modal" class="profile-modal-layer fixed inset-0 z-[90] hidden items-center justify-center bg-black/95 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl w-full max-w-6xl max-h-[96vh] overflow-hidden shadow-2xl animate-in flex flex-col">
       <div class="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-[#26262b] shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <span class="w-2.5 h-7 rounded-sm bg-[#39ff14] neon-glow"></span>
@@ -693,44 +774,102 @@
       const yearRows = Object.entries(stats.byYear).sort((a, b) => Number(b[0]) - Number(a[0])).slice(0, 6).map(([year, count]) => `
         <div class="bg-[#0b0b0c] border border-[#26262b] rounded-xl px-3 py-2.5 flex items-center justify-between"><span class="text-xs font-semibold text-gray-300">${escapeHtml(year)}</span><span class="font-display font-bold text-white">${count} <span class="text-[10px] text-gray-500 font-sans">latas</span></span></div>`).join('');
 
-      const historyRows = stats.entries.slice(0, 12).map(entry => `
-        <div class="bg-[#0b0b0c] border border-[#26262b] rounded-xl p-3 flex items-start gap-3"><div class="w-9 h-9 rounded-lg bg-[#39ff14]/10 border border-[#39ff14]/20 flex items-center justify-center shrink-0"><span class="text-lg">🥫</span></div><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-3"><p class="text-sm font-semibold text-white truncate">${escapeHtml(entry.flavor || 'Monster')}</p><span class="text-[10px] text-gray-500 shrink-0">${escapeHtml(formatDateFull(entry.date))}</span></div>${entry.note ? `<p class="text-xs text-gray-400 mt-1 break-words">${escapeHtml(entry.note)}</p>` : ''}</div></div>`).join('');
+      const historyRows = stats.entries.slice(0, 30).map((entry, index) => {
+        const rawDate = entry.date || '';
+        const dateObj = rawDate ? new Date(rawDate + 'T12:00:00') : null;
+        const day = dateObj && !Number.isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('pt-BR', { day: '2-digit' }) : '—';
+        const month = dateObj && !Number.isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase() : '—';
+        const year = dateObj && !Number.isNaN(dateObj.getTime()) ? dateObj.getFullYear() : '';
+        const cumulative = (stats.total - index) * CAN_PRICE;
+        const flavorColor = getFlavorColor(entry.flavor || 'Monster');
+        return `
+          <div class="timeline-item">
+            <div class="timeline-date"><div class="timeline-month">${escapeHtml(month)}${year ? ` · ${year}` : ''}</div><div class="timeline-day">${escapeHtml(day)}</div></div>
+            <div class="timeline-dot" style="background:${flavorColor};box-shadow:0 0 0 5px ${flavorColor}14, 0 0 16px ${flavorColor}55"></div>
+            <div class="timeline-card">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-white truncate">${escapeHtml(entry.flavor || 'Monster')}</p>
+                  <p class="text-[11px] text-gray-500 mt-1">Lata #${stats.total - index} no histórico</p>
+                  ${entry.note ? `<p class="text-xs text-gray-400 mt-2 break-words">${escapeHtml(entry.note)}</p>` : ''}
+                </div>
+                <span class="shrink-0 inline-flex items-center rounded-lg border border-[#39ff14]/20 bg-[#39ff14]/5 px-2 py-1 text-[10px] font-bold text-[#39ff14]">+1 lata</span>
+              </div>
+            </div>
+            <div class="timeline-cost text-right"><p class="font-display text-sm font-bold text-gray-200">+${formatBRL(CAN_PRICE)}</p><p class="text-[10px] text-gray-600">acum. ${formatBRL(cumulative)}</p></div>
+          </div>`;
+      }).join('');
 
       const nextHtml = comparison.next ? `<div class="mt-4 bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-4"><div class="flex items-start gap-3"><span class="text-2xl">${comparison.next.emoji}</span><div class="min-w-0"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold">Próximo marco</p><p class="text-sm text-white mt-0.5">Faltam <strong class="text-[#39ff14]">${formatBRL(comparison.next.value - stats.spent)}</strong> para chegar a ${formatBRL(comparison.next.value)}.</p><p class="text-xs text-gray-400 mt-1">Isso equivale a aproximadamente <strong class="text-gray-200">${Math.ceil((comparison.next.value - stats.spent) / CAN_PRICE)} Monster</strong> a mais.</p></div></div></div>` : '';
 
       container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_1.9fr] gap-5">
-          <div class="bg-[#0b0b0c] border border-[#26262b] rounded-3xl p-5">
-            <div class="flex items-center gap-4"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_20px_rgba(57,255,20,0.15)]" alt="${escapeHtml(name)}" /><div class="min-w-0"><p class="text-[10px] uppercase tracking-widest text-[#39ff14] font-bold">Competidor</p><h4 class="font-display text-2xl font-bold text-white truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate">${escapeHtml(profile.email || '')}</p></div></div>
-            <div class="grid grid-cols-2 gap-3 mt-5">
-              <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-3.5"><p class="text-[10px] uppercase tracking-wider text-gray-500">Total de latas</p><p class="font-display text-3xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div>
-              <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-3.5"><p class="text-[10px] uppercase tracking-wider text-gray-500">Litros</p><p class="font-display text-3xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.', ',')} <span class="text-sm text-gray-500">L</span></p></div>
-              <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-3.5 col-span-2"><p class="text-[10px] uppercase tracking-wider text-gray-500">Valor aproximado gasto</p><p class="font-display text-4xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p><p class="text-[11px] text-gray-500 mt-1">Base do Monster Rank: ${formatBRL(CAN_PRICE)} por lata.</p></div>
+        <div class="space-y-5">
+          <section class="relative overflow-hidden rounded-3xl border border-[#26262b] bg-[radial-gradient(circle_at_15%_0%,rgba(57,255,20,.12),transparent_32%),linear-gradient(135deg,#141416,#0d0d0f)] p-5 sm:p-6">
+            <div class="absolute -right-16 -top-20 w-52 h-52 rounded-full bg-[#39ff14]/10 blur-3xl pointer-events-none"></div>
+            <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+              <div class="flex items-center gap-4 min-w-0">
+                <div class="relative shrink-0">
+                  <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}" />
+                  <span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p>
+                  <h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4>
+                  <p class="text-xs text-gray-500 truncate mt-1">${escapeHtml(profile.email || '')}</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:w-[560px] gap-2.5">
+                <div class="rounded-2xl border border-[#26262b] bg-black/20 p-3"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div>
+                <div class="rounded-2xl border border-[#26262b] bg-black/20 p-3"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.', ',')} L</p></div>
+                <div class="rounded-2xl border border-[#26262b] bg-black/20 p-3"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div>
+                <div class="rounded-2xl border border-[#26262b] bg-black/20 p-3"><p class="text-[9px] uppercase tracking-widest text-gray-500">Favorito</p><p class="text-sm font-bold text-white mt-1 truncate">${escapeHtml(stats.favoriteFlavor)}</p></div>
+              </div>
             </div>
-            <div class="mt-4 p-3.5 rounded-2xl border border-[#39ff14]/20 bg-[#39ff14]/5"><p class="text-[10px] uppercase tracking-widest text-[#39ff14] font-bold">Favorito</p><p class="font-display text-xl font-bold text-white mt-0.5">${escapeHtml(stats.favoriteFlavor)}</p><p class="text-xs text-gray-400">${stats.favoriteCount || 0} registros</p></div>
-          </div>
+          </section>
 
-          <div class="space-y-5">
-            <div class="bg-[#0b0b0c] border border-[#26262b] rounded-3xl p-5"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-widest text-[#39ff14] font-bold">Histórico</p><h4 class="font-display text-xl font-bold text-white">Últimos lançamentos</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div><div class="space-y-2.5">${historyRows || '<p class="text-sm text-gray-500 py-4">Ainda não há lançamentos.</p>'}</div></div>
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.75fr)_minmax(290px,.75fr)] gap-5">
+            <section class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5 sm:p-6">
+              <div class="flex items-end justify-between gap-4 mb-5">
+                <div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Linha do tempo</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Histórico de consumo</h4><p class="text-xs text-gray-500 mt-1">Cada ponto representa uma lata registrada.</p></div>
+                <span class="text-xs text-gray-500 shrink-0">${stats.total} registros</span>
+              </div>
+              <div class="profile-timeline space-y-1">${historyRows || '<div class="py-10 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>
+              ${stats.entries.length > 30 ? `<p class="mt-4 text-[11px] text-gray-600">Mostrando os 30 lançamentos mais recentes.</p>` : ''}
+            </section>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div class="bg-[#0b0b0c] border border-[#26262b] rounded-3xl p-5"><p class="text-[10px] uppercase tracking-widest text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-xl font-bold text-white mb-2">Top sabores</h4>${flavorRows || '<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</div>
-              <div class="bg-[#0b0b0c] border border-[#26262b] rounded-3xl p-5"><p class="text-[10px] uppercase tracking-widest text-[#39ff14] font-bold">Comparativo</p><h4 class="font-display text-xl font-bold text-white">Olha onde foi parar</h4>${comparison.reached ? `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#26262b]"><div class="text-3xl">${comparison.reached.emoji}</div><p class="text-xs text-gray-400 mt-2">Com ${formatBRL(stats.spent)}, você já chegou em uma faixa de valor equivalente a:</p><p class="text-base font-semibold text-white mt-1">${comparison.reached.label}</p></div>` : `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#26262b]"><div class="text-3xl">🥫</div><p class="text-xs text-gray-400 mt-2">Ainda no começo. Continue os lançamentos para liberar os comparativos kkkkk.</p></div>`}${nextHtml}</div>
-            </div>
+            <aside class="space-y-5">
+              <div class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5">
+                <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p>
+                <h4 class="font-display text-2xl font-bold text-white mt-1 mb-2">Top sabores</h4>
+                ${flavorRows || '<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}
+              </div>
 
-            <div class="bg-[#0b0b0c] border border-[#26262b] rounded-3xl p-5"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-widest text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-xl font-bold text-white">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${yearRows || '<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></div>
+              <div class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5">
+                <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Comparativo</p>
+                <h4 class="font-display text-2xl font-bold text-white mt-1">Olha onde foi parar</h4>
+                ${comparison.reached ? `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#26262b]"><div class="text-3xl">${comparison.reached.emoji}</div><p class="text-xs text-gray-400 mt-2">Com ${formatBRL(stats.spent)}, você já chegou em uma faixa de valor equivalente a:</p><p class="text-base font-semibold text-white mt-1">${comparison.reached.label}</p></div>` : `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#26262b]"><div class="text-3xl">🥫</div><p class="text-xs text-gray-400 mt-2">Ainda no começo. Continue os lançamentos para liberar os comparativos kkkkk.</p></div>`}
+                ${nextHtml}
+              </div>
+
+              <div class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5">
+                <div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-2xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div>
+                <div class="grid grid-cols-2 gap-2.5">${yearRows || '<p class="text-sm text-gray-500">Sem histórico.</p>'}</div>
+              </div>
+            </aside>
           </div>
         </div>`;
 
       const modal = document.getElementById('profile-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.body.classList.add('profile-open');
     }
 
     function closeProfileHub() {
       const modal = document.getElementById('profile-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.body.classList.remove('profile-open');
     }
 
     // Modal de confirmação
