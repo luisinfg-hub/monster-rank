@@ -1415,21 +1415,43 @@
     }
 
     async function saveUserProfile(user) {
-      if (!user) return;
+      if (!user) return false;
+
       try {
-        const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', user.uid);
-        await setDoc(profileRef, {
-          uid: user.uid,
-          displayName: user.displayName || 'Primo Competidor',
-          email: user.email || '',
-          photoURL: user.photoURL || '',
-          email: deleteField(),
-          updatedAt: Date.now()
-        }, { merge: true });
+        const profileRef = doc(
+          db,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'profiles',
+          user.uid
+        );
+
+        // Dados públicos mínimos necessários para o ranking/perfil.
+        // E-mail não é gravado no documento público.
+        await setDoc(
+          profileRef,
+          {
+            uid: user.uid,
+            displayName: user.displayName || 'Competidor',
+            photoURL: user.photoURL || '',
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
+
+        return true;
       } catch (err) {
         console.error('Erro ao salvar perfil:', err);
+        showToast(
+          `Não consegui salvar seu perfil no Firebase: ${err?.code || err?.message || 'erro desconhecido'}`,
+          'error'
+        );
+        return false;
       }
     }
+
 
     function updateUserUI(user) {
       const authBanner = document.getElementById('auth-banner');
@@ -1876,10 +1898,12 @@
     // Observar mudanças de autenticação
     handleRedirectLoginResult();
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       updateUserUI(user);
+
       if (user) {
+        await saveUserProfile(user);
         void subscribeToData();
       } else {
         allEntries = [];
