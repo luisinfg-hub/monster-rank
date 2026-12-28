@@ -177,6 +177,24 @@
       .timeline-card { margin-top: 18px; grid-column: 3; }
       .timeline-cost { display: none; }
     }
+
+    /* Inventário de conquistas */
+    .achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media (min-width: 640px) { .achievement-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (min-width: 1024px) { .achievement-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+    .achievement-card { position:relative; overflow:hidden; border:1px solid #26262b; background:linear-gradient(180deg,#121214,#0b0b0c); border-radius:18px; min-height:174px; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+    .achievement-card:hover { transform:translateY(-2px); border-color:rgba(57,255,20,.4); box-shadow:0 10px 26px rgba(0,0,0,.28); }
+    .achievement-card.locked { filter:saturate(.35); opacity:.62; }
+    .achievement-art { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
+    .achievement-placeholder { aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:40px; background:radial-gradient(circle at 50% 35%,rgba(57,255,20,.12),transparent 58%),#0b0b0c; }
+    .achievement-card .achievement-info { padding:9px 10px 11px; }
+    .achievement-rarity { font-size:9px; text-transform:uppercase; letter-spacing:.12em; font-weight:800; }
+    .achievement-state { position:absolute; right:8px; top:8px; border:1px solid rgba(255,255,255,.1); background:rgba(10,10,12,.78); backdrop-filter:blur(5px); border-radius:999px; padding:4px 7px; font-size:9px; font-weight:800; }
+    .comparison-list { max-height:390px; overflow-y:auto; padding-right:4px; }
+    .comparison-row { display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid #26262b; background:#0b0b0c; border-radius:14px; }
+    .comparison-row.reached { border-color:rgba(57,255,20,.24); background:linear-gradient(90deg,rgba(57,255,20,.07),#0b0b0c); }
+    .comparison-row.current { border-color:rgba(34,211,238,.35); box-shadow:0 0 0 1px rgba(34,211,238,.08) inset; }
+    .comparison-value { min-width:78px; font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; color:#fff; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -740,20 +758,146 @@
       };
     }
 
+    const COMPARISONS = [
+      { value: 20, label: '1 podrão do Silvio', emoji: '🌭' },
+      { value: 25, label: '2 booster de Pokémon', emoji: '🃏' },
+      { value: 30, label: '1 kg de filé de frango', emoji: '🍗' },
+      { value: 35, label: '1 coquinha gelada + hamburgão', emoji: '🥤' },
+      { value: 40, label: 'meia entrada no cinema', emoji: '🎬' },
+      { value: 50, label: '2 cartelas de ovo', emoji: '🥚' },
+      { value: 60, label: 'camiseta do Ben 10', emoji: '👕' },
+      { value: 70, label: 'caderno do Harry Potter', emoji: '📓' },
+      { value: 80, label: 'fone de ouvido da Hello Kitty', emoji: '🎧' },
+      { value: 100, label: 'rodízio do bom', emoji: '🍽️' },
+      { value: 120, label: 'tênis falsificado da Adidas', emoji: '👟' },
+      { value: 150, label: '1 martelo e 5 pregos', emoji: '🔨' },
+      { value: 200, label: '2 entradas Hopi Hari', emoji: '🎢' },
+      { value: 250, label: '1 pista Ataque do Tubarão Hot Wheels', emoji: '🦈' },
+      { value: 300, label: '1 calça jeans para adolescente', emoji: '👖' },
+      { value: 350, label: '1 smartwatch Xiaomi', emoji: '⌚' },
+      { value: 400, label: '1 kg de Wagyu', emoji: '🥩' },
+      { value: 500, label: 'GTA VI', emoji: '🎮' },
+      { value: 600, label: 'tinta Suvinil de 20L', emoji: '🎨' },
+      { value: 700, label: 'Xbox 360 usado', emoji: '🎮' },
+      { value: 800, label: 'kit disco de freio Fiat Argo', emoji: '🚗' },
+      { value: 1000, label: 'aluguel de kitnet', emoji: '🏠' },
+      { value: 1200, label: '2 aulas de tênis profissional', emoji: '🎾' },
+      { value: 1500, label: '1 notebook da Xuxa usado', emoji: '💻' },
+      { value: 2000, label: 'iPhone 15 usado', emoji: '📱' },
+      { value: 2500, label: '30 m² de porcelanato', emoji: '🧱' },
+      { value: 3000, label: 'Xbox Series S usado', emoji: '🎮' },
+      { value: 4000, label: 'RTX 4060', emoji: '🖥️' },
+      { value: 5000, label: '1 viagem para Fernando de Noronha', emoji: '🏝️' },
+      { value: 6000, label: 'Moto CG 125 2006 usada — 860 mil km rodados', emoji: '🏍️' },
+      { value: 7500, label: 'guarda-roupas planejado', emoji: '🗄️' },
+      { value: 10000, label: 'Fiat Uno 2002', emoji: '🚗' }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id:'a01', name:'Primeira Lata', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🥫', description:'O começo de uma história que provavelmente não precisava começar.', asset:'achievement-01.webp', check: ctx => ctx.total >= 1 },
+      { id:'a02', name:'Entrou no Ritmo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'⚡', description:'Já deixou de ser curiosidade e virou hábito.', asset:'achievement-02.webp', check: ctx => ctx.total >= 10 },
+      { id:'a03', name:'Sem Medo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🟢', description:'A latinha já faz parte da rotina.', asset:'achievement-03.webp', check: ctx => ctx.total >= 25 },
+      { id:'a04', name:'Aquecendo os Motores', category:'Consumo', rarity:'Raro', rarityColor:'#38bdf8', icon:'🔥', description:'Cinquenta. Ainda dá tempo de parar. Talvez.', check: ctx => ctx.total >= 50 },
+      { id:'a05', name:'Já Era', category:'Consumo', rarity:'Épico', rarityColor:'#c084fc', icon:'💀', description:'Você oficialmente perdeu a conta faz tempo.', check: ctx => ctx.total >= 100 },
+      { id:'a06', name:'Sem Salvação', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'☠️', description:'Nesse ponto, o mercado já conhece seu CPF.', check: ctx => ctx.total >= 250 },
+      { id:'a07', name:'Lenda do Monster', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Seu nome merece ficar gravado na lata.', check: ctx => ctx.total >= 500 },
+      { id:'a08', name:'Você É Monster', category:'Consumo', rarity:'Mítico', rarityColor:'#ef4444', icon:'💚', description:'Não é mais consumo. É identidade.', check: ctx => ctx.total >= 1000 },
+      { id:'a09', name:'Colecionador', category:'Coleção', rarity:'Comum', rarityColor:'#9ca3af', icon:'🎨', description:'Você não bebe Monster. Você explora o catálogo.', check: ctx => Object.keys(ctx.byFlavor).length >= 5 },
+      { id:'a10', name:'Explorador de Sabores', category:'Coleção', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌈', description:'Já provou coisa suficiente para ter opinião sobre tudo.', check: ctx => Object.keys(ctx.byFlavor).length >= 10 },
+      { id:'a12', name:'Original Lover', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🍏', description:'O clássico nunca sai de moda.', check: ctx => (ctx.byFlavor['Original Green'] || 0) >= 25 },
+      { id:'a13', name:'Mango Master', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🥭', description:'Manga virou estilo de vida.', check: ctx => (ctx.byFlavor['Mango Loco'] || 0) >= 25 },
+      { id:'a14', name:'White Hunter', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'⚪', description:'O branco venceu de novo.', check: ctx => (ctx.byFlavor['Ultra White'] || 0) >= 25 },
+      { id:'a15', name:'Strawberry Fan', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🍓', description:'Você e morango já têm uma história séria.', check: ctx => (ctx.byFlavor['Ultra Strawberry Dreams'] || 0) >= 25 },
+      { id:'a16', name:'Sete Dias', category:'Frequência', rarity:'Comum', rarityColor:'#9ca3af', icon:'📅', description:'Uma semana inteira deixando rastros no ranking.', check: ctx => new Set(ctx.entries.map(e => e.date).filter(Boolean)).size >= 7 },
+      { id:'a17', name:'Constância', category:'Frequência', rarity:'Raro', rarityColor:'#38bdf8', icon:'📆', description:'Não importa o mês. A latinha aparece.', check: ctx => new Set(ctx.entries.map(e => e.date).filter(Boolean)).size >= 30 },
+      { id:'a18', name:'Ano de Monster', category:'Frequência', rarity:'Lendário', rarityColor:'#fbbf24', icon:'🗓️', description:'Janeiro a dezembro. Sem intervalo.', check: ctx => Object.values(ctx.monthsByYear).some(set => set.size === 12) },
+      { id:'a19', name:'Subiu no Pódio', category:'Ranking', rarity:'Raro', rarityColor:'#38bdf8', icon:'🥉', description:'Finalmente alguém vai ter que te respeitar.', check: ctx => ctx.selectedRank && ctx.selectedRank <= 3 },
+      { id:'a20', name:'Quase Rei', category:'Ranking', rarity:'Épico', rarityColor:'#c084fc', icon:'🥈', description:'Faltou pouco. Bem pouco.', check: ctx => ctx.selectedRank === 2 },
+      { id:'a21', name:'Rei do Ranking', category:'Ranking', rarity:'Épico', rarityColor:'#c084fc', icon:'🥇', description:'O trono é seu.', check: ctx => ctx.selectedRank === 1 },
+      { id:'a22', name:'Bi-Campeão', category:'Ranking', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Um título pode ser sorte. Dois já são currículo.', check: ctx => ctx.firstPlaceYears >= 2 },
+      { id:'a23', name:'Primeiros R$ 100', category:'Dinheiro', rarity:'Comum', rarityColor:'#9ca3af', icon:'💸', description:'Parabéns. Já dava para comprar um monte de coisa.', check: ctx => ctx.spent >= 100 },
+      { id:'a24', name:'Queimador de Dinheiro', category:'Dinheiro', rarity:'Épico', rarityColor:'#c084fc', icon:'💰', description:'Mil reais evaporaram em latinhas.', check: ctx => ctx.spent >= 1000 },
+      { id:'a25', name:'Eu Poderia Ter Comprado um Uno', category:'Dinheiro', rarity:'Lendário', rarityColor:'#fbbf24', icon:'🚗', description:'Você bebeu um Fiat Uno 2002 inteiro.', check: ctx => ctx.spent >= 10000 },
+      { id:'a26', name:'Sem Freio', category:'Frequência', rarity:'Épico', rarityColor:'#c084fc', icon:'📈', description:'O mês mal começou e você já resolveu acelerar.', check: ctx => Object.values(ctx.byMonth).some(count => count >= 10) },
+      { id:'a27', name:'Coruja', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌙', description:'Você não estava dormindo. A Monster agradece.', check: ctx => ctx.entries.some(e => { if (!e.createdAt) return false; const h = new Date(e.createdAt).getHours(); return h >= 0 && h < 5; }) },
+      { id:'a28', name:'Monster em Família', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'👨‍👩‍👧‍👦', description:'O caos foi organizado em família.', check: ctx => Object.values(ctx.uniqueUsersByDate).some(set => set.size >= 3 && set.has(ctx.uid)) },
+      { id:'a29', name:'Coleção de Troféus', category:'Meta', rarity:'Épico', rarityColor:'#c084fc', icon:'🏆', description:'Você começou a montar seu inventário.', check: ctx => ctx.baseUnlockedCount >= 10 },
+      { id:'a30', name:'Monstro Final', category:'Meta', rarity:'Mítico', rarityColor:'#ef4444', icon:'💀', description:'Poucos chegam até aqui. Você chegou.', check: ctx => ctx.baseUnlockedCount >= 20 }
+    ];
+
+    function getYearRanking(year) {
+      const counts = {};
+      allEntries.forEach(e => {
+        if (String(e.year || (e.date || '').slice(0,4)) !== String(year) || !e.uid) return;
+        counts[e.uid] = (counts[e.uid] || 0) + 1;
+      });
+      return Object.entries(counts).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([uid,count], idx) => ({ uid, count, rank: idx + 1 }));
+    }
+
+    function buildAchievementContext(uid, stats) {
+      const monthsByYear = {};
+      const byMonth = {};
+      const uniqueUsersByDate = {};
+      stats.entries.forEach(e => {
+        const date = e.date || '';
+        const ym = date ? date.slice(0,7) : '';
+        const year = date ? date.slice(0,4) : '';
+        const month = date ? date.slice(5,7) : '';
+        if (ym) byMonth[ym] = (byMonth[ym] || 0) + 1;
+        if (year && month) {
+          monthsByYear[year] ||= new Set();
+          monthsByYear[year].add(month);
+        }
+      });
+      allEntries.forEach(e => {
+        if (!e.date) return;
+        uniqueUsersByDate[e.date] ||= new Set();
+        if (e.uid) uniqueUsersByDate[e.date].add(e.uid);
+      });
+      const yearlyFirsts = new Set();
+      for (const year of [...new Set(allEntries.map(e => String(e.year || (e.date || '').slice(0,4))).filter(Boolean))]) {
+        const top = getYearRanking(year)[0];
+        if (top && top.uid === uid) yearlyFirsts.add(year);
+      }
+      const selectedRank = getYearRanking(selectedYear).find(x => x.uid === uid)?.rank || null;
+      return {
+        ...stats,
+        uid,
+        selectedRank,
+        firstPlaceYears: yearlyFirsts.size,
+        monthsByYear,
+        byMonth,
+        uniqueUsersByDate,
+        baseUnlockedCount: 0
+      };
+    }
+
+    function getAchievementStates(uid, stats) {
+      const ctx = buildAchievementContext(uid, stats);
+      ctx.baseUnlockedCount = ACHIEVEMENTS.filter(a => a.id !== 'a29' && a.id !== 'a30').filter(a => a.check(ctx)).length;
+      return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
+    }
+
+    function renderAchievementCard(a) {
+      const locked = !a.unlocked;
+      const art = a.asset
+        ? `<img class="achievement-art ${locked ? 'opacity-35 grayscale' : ''}" src="${a.asset}" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
+        : `<div class="achievement-placeholder ${locked ? 'grayscale' : ''}">${a.icon}</div>`;
+      return `<article class="achievement-card ${locked ? 'locked' : ''}">
+        <span class="achievement-state ${locked ? 'text-gray-400' : 'text-[#39ff14]'}">${locked ? '🔒 BLOQUEADA' : '✓ DESBLOQUEADA'}</span>
+        ${art}
+        <div class="achievement-info">
+          <div class="flex items-center justify-between gap-2"><span class="achievement-rarity" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[9px] text-gray-600 uppercase tracking-wider">${escapeHtml(a.category)}</span></div>
+          <h5 class="font-display text-lg font-bold text-white leading-tight mt-1">${escapeHtml(a.name)}</h5>
+          <p class="text-[10px] text-gray-500 leading-snug mt-1">${escapeHtml(a.description)}</p>
+        </div>
+      </article>`;
+    }
+
     function getComparison(spent) {
-      const milestones = [
-        { value: 50, emoji: '🍔', label: 'um lanche caprichado' },
-        { value: 250, emoji: '🍕', label: 'vários rodízios / pizzas' },
-        { value: 1000, emoji: '📱', label: 'um celular de entrada' },
-        { value: 3000, emoji: '🎮', label: 'um console com acessórios' },
-        { value: 5000, emoji: '✈️', label: 'uma viagem curta' },
-        { value: 20000, emoji: '🚗', label: 'uma baita entrada em um carro' },
-        { value: 50000, emoji: '🚘', label: 'um carro usado popular, dependendo do negócio' },
-        { value: 100000, emoji: '🏎️', label: 'um carro bem mais interessante' }
-      ];
-      const reached = milestones.filter(m => spent >= m.value);
-      const next = milestones.find(m => spent < m.value) || null;
-      return { reached: reached[reached.length - 1] || null, next };
+      const reached = COMPARISONS.filter(x => spent >= x.value);
+      const next = COMPARISONS.find(x => spent < x.value) || null;
+      return { reached: reached.at(-1) || null, next };
     }
 
     function openProfileHub(uid) {
@@ -763,6 +907,8 @@
       const name = profile.displayName || 'Competidor';
       const avatar = profile.photoURL || getAvatarFallback(name);
       const comparison = getComparison(stats.spent);
+      const achievementStates = getAchievementStates(uid, stats);
+      const unlockedCount = achievementStates.filter(a => a.unlocked).length;
       document.getElementById('profile-modal-title').textContent = name;
       const container = document.getElementById('profile-hub-content');
 
@@ -800,7 +946,18 @@
           </div>`;
       }).join('');
 
-      const nextHtml = comparison.next ? `<div class="mt-4 bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-4"><div class="flex items-start gap-3"><span class="text-2xl">${comparison.next.emoji}</span><div class="min-w-0"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold">Próximo marco</p><p class="text-sm text-white mt-0.5">Faltam <strong class="text-[#39ff14]">${formatBRL(comparison.next.value - stats.spent)}</strong> para chegar a ${formatBRL(comparison.next.value)}.</p><p class="text-xs text-gray-400 mt-1">Isso equivale a aproximadamente <strong class="text-gray-200">${Math.ceil((comparison.next.value - stats.spent) / CAN_PRICE)} Monster</strong> a mais.</p></div></div></div>` : '';
+      const nextHtml = comparison.next ? `<div class="mt-4 bg-[#0b0b0c] border border-cyan-400/20 rounded-2xl p-4"><div class="flex items-start gap-3"><span class="text-2xl">${comparison.next.emoji}</span><div class="min-w-0"><p class="text-[10px] uppercase tracking-widest text-cyan-300/70 font-bold">Próximo marco</p><p class="text-sm text-white mt-0.5">Faltam <strong class="text-cyan-300">${formatBRL(comparison.next.value - stats.spent)}</strong> para chegar a ${formatBRL(comparison.next.value)}.</p><p class="text-xs text-gray-400 mt-1">Isso equivale a aproximadamente <strong class="text-gray-200">${Math.ceil((comparison.next.value - stats.spent) / CAN_PRICE)} Monster</strong> a mais.</p></div></div></div>` : `<div class="mt-4 bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-4"><p class="text-sm font-semibold text-[#39ff14]">Você passou por todos os comparativos cadastrados. 😂</p></div>`;
+      const comparisonRows = COMPARISONS.map(item => {
+        const reached = stats.spent >= item.value;
+        const current = comparison.next && comparison.next.value === item.value;
+        return `<div class="comparison-row ${reached ? 'reached' : ''} ${current ? 'current' : ''}">
+          <div class="text-xl w-7 text-center shrink-0">${item.emoji}</div>
+          <div class="comparison-value">${formatBRL(item.value)}</div>
+          <div class="flex-1 min-w-0"><p class="text-xs sm:text-sm font-semibold ${reached ? 'text-white' : 'text-gray-300'} truncate">${escapeHtml(item.label)}</p>${current ? `<p class="text-[10px] text-cyan-300 mt-0.5 uppercase tracking-wider">Próximo alvo</p>` : ''}</div>
+          <div class="text-xs ${reached ? 'text-[#39ff14]' : 'text-gray-600'}">${reached ? '✓' : '•'}</div>
+        </div>`;
+      }).join('');
+      const achievementGrid = achievementStates.map(renderAchievementCard).join('');
 
       container.innerHTML = `
         <div class="space-y-5">
@@ -827,6 +984,14 @@
             </div>
           </section>
 
+          <section class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5 sm:p-6">
+            <div class="flex items-end justify-between gap-4 mb-4">
+              <div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Inventário</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Conquistas</h4><p class="text-xs text-gray-500 mt-1">As medalhas ficam expostas no perfil, no melhor estilo de inventário de jogo.</p></div>
+              <div class="shrink-0 rounded-xl border border-[#39ff14]/20 bg-[#39ff14]/5 px-3 py-2 text-right"><p class="text-[9px] uppercase tracking-widest text-gray-500">Desbloqueadas</p><p class="font-display text-2xl font-bold text-[#39ff14]">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div>
+            </div>
+            <div class="achievement-grid max-h-[640px] overflow-y-auto pr-1">${achievementGrid}</div>
+          </section>
+
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.75fr)_minmax(290px,.75fr)] gap-5">
             <section class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5 sm:p-6">
               <div class="flex items-end justify-between gap-4 mb-5">
@@ -845,10 +1010,12 @@
               </div>
 
               <div class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5">
-                <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Comparativo</p>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Comparativos</p>
                 <h4 class="font-display text-2xl font-bold text-white mt-1">Olha onde foi parar</h4>
-                ${comparison.reached ? `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#26262b]"><div class="text-3xl">${comparison.reached.emoji}</div><p class="text-xs text-gray-400 mt-2">Com ${formatBRL(stats.spent)}, você já chegou em uma faixa de valor equivalente a:</p><p class="text-base font-semibold text-white mt-1">${comparison.reached.label}</p></div>` : `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#26262b]"><div class="text-3xl">🥫</div><p class="text-xs text-gray-400 mt-2">Ainda no começo. Continue os lançamentos para liberar os comparativos kkkkk.</p></div>`}
+                <p class="text-xs text-gray-500 mt-1">Cada lata vale R$ 10,00. Os marcos abaixo vão ficando verdes conforme o estrago aumenta. 😂</p>
+                ${comparison.reached ? `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#39ff14]/20"><div class="text-3xl">${comparison.reached.emoji}</div><p class="text-xs text-gray-400 mt-2">Hoje, com ${formatBRL(stats.spent)}, o maior comparativo alcançado é:</p><p class="text-base font-semibold text-white mt-1">${escapeHtml(comparison.reached.label)}</p><p class="text-[10px] text-[#39ff14] mt-1">Marco de ${formatBRL(comparison.reached.value)}</p></div>` : `<div class="mt-3 p-4 rounded-2xl bg-[#141416] border border-[#26262b]"><div class="text-3xl">🥫</div><p class="text-xs text-gray-400 mt-2">Ainda não chegou aos primeiros R$ 20. A jornada está só começando. 😂</p></div>`}
                 ${nextHtml}
+                <div class="comparison-list mt-4 space-y-2">${comparisonRows}</div>
               </div>
 
               <div class="rounded-3xl border border-[#26262b] bg-[#0d0d0f] p-5">
