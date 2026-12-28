@@ -215,61 +215,60 @@
     .comparison-status { font-size:14px; min-width:18px; text-align:center; }
     .comparison-header-line { display:flex; align-items:end; justify-content:space-between; gap:14px; margin-bottom:12px; }
 
-    /* Conquista desbloqueada — estilo achievement pop-up */
+    /* Conquista desbloqueada — movimento curto e funcional */
     #achievement-unlock-container { width:min(420px,calc(100vw - 32px)); }
-    .achievement-unlock { position:relative; overflow:hidden; border:1px solid rgba(57,255,20,.55); border-radius:18px; background:linear-gradient(120deg,rgba(10,10,12,.98),rgba(20,20,22,.97)); box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 28px rgba(57,255,20,.18); transform:translateX(-120%); opacity:0; animation:achievementIn .55s cubic-bezier(.18,.84,.25,1) forwards; }
-    .achievement-unlock::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(57,255,20,.12),transparent); transform:translateX(-100%); animation:achievementSweep 1.15s ease .35s forwards; pointer-events:none; }
-    .achievement-unlock::after { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#39ff14; box-shadow:0 0 18px rgba(57,255,20,.8); }
-    .achievement-unlock-media { width:72px; height:72px; border-radius:14px; overflow:hidden; flex:0 0 auto; border:1px solid rgba(57,255,20,.3); background:#0b0b0c; box-shadow:0 0 18px rgba(57,255,20,.12); }
+    .achievement-unlock { position:relative; overflow:hidden; border:1px solid rgba(57,255,20,.55); border-radius:18px; background:linear-gradient(120deg,rgba(10,10,12,.98),rgba(20,20,22,.97)); box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 28px rgba(57,255,20,.18); transform:translateY(18px); opacity:0; animation:achievementToastIn .28s cubic-bezier(.2,.8,.2,1) forwards; }
+    .achievement-unlock::after { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:#39ff14; }
+    .achievement-unlock-media { width:72px; height:72px; border-radius:14px; overflow:hidden; flex:0 0 auto; border:1px solid rgba(57,255,20,.3); background:#0b0b0c; }
     .achievement-unlock-media img { width:100%; height:100%; object-fit:cover; display:block; }
     .achievement-unlock-progress { height:3px; background:rgba(255,255,255,.08); overflow:hidden; }
-    .achievement-unlock-progress > span { display:block; height:100%; width:100%; background:linear-gradient(90deg,#39ff14,#80ff00); transform-origin:left; animation:unlockProgress 4.2s linear forwards; }
-    @keyframes achievementIn { 0%{opacity:0;transform:translateX(-120%) scale(.96)} 60%{opacity:1;transform:translateX(8px) scale(1.01)} 100%{opacity:1;transform:translateX(0) scale(1)} }
-    @keyframes achievementOut { 0%{opacity:1;transform:translateX(0)} 100%{opacity:0;transform:translateX(-110%)} }
-    @keyframes achievementSweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(120%)} }
+    .achievement-unlock-progress > span { display:block; height:100%; width:100%; background:#39ff14; transform-origin:left; animation:unlockProgress 5s linear forwards; }
+    @keyframes achievementToastIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes achievementToastOut { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(10px)} }
     @keyframes unlockProgress { from{transform:scaleX(1)} to{transform:scaleX(0)} }
-    .achievement-unlock.hide { animation:achievementOut .38s ease forwards; }
-    @media (min-width:720px){ .comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-    @media (min-width:1100px){ .comparison-grid{grid-template-columns:repeat(3,minmax(0,1fr));} }
-    @media (max-width:900px){ .profile-main-grid{grid-template-columns:1fr;} }
+    .achievement-unlock.hide { animation:achievementToastOut .22s cubic-bezier(.2,.8,.2,1) forwards; }
 
     /* Hover / clique nas conquistas */
     .achievement-card { cursor:pointer; }
     .achievement-card:focus-visible { outline:2px solid #39ff14; outline-offset:3px; }
     .achievement-card .achievement-hover-panel {
       position:absolute; left:10px; right:10px; bottom:10px; z-index:5;
-      transform:translateY(10px); opacity:0; pointer-events:none;
+      transform:translateY(8px); opacity:0; pointer-events:none;
       border:1px solid rgba(57,255,20,.35); border-radius:14px;
       background:rgba(7,7,9,.94); backdrop-filter:blur(8px);
       box-shadow:0 12px 30px rgba(0,0,0,.38), 0 0 20px rgba(57,255,20,.08);
-      padding:10px 11px; transition:opacity .18s ease, transform .18s ease;
+      padding:10px 11px; transition:opacity .2s cubic-bezier(.2,.8,.2,1), transform .2s cubic-bezier(.2,.8,.2,1);
     }
     .achievement-card:hover .achievement-hover-panel,
     .achievement-card:focus-within .achievement-hover-panel { opacity:1; transform:translateY(0); }
     .achievement-card:hover .achievement-art { filter:brightness(.72); }
     .achievement-card.is-unlocked { border-color:rgba(57,255,20,.32); }
 
-    /* Modal de conquista / efeito de quebra */
+    /* Modal de conquista — sem rachadura e sem estilhaços */
     #achievement-reveal-modal { z-index:160 !important; }
-    .achievement-reveal-backdrop { position:absolute; inset:0; background:radial-gradient(circle at 50% 48%,rgba(57,255,20,.11),transparent 30%),rgba(0,0,0,.78); backdrop-filter:blur(8px); }
+    .achievement-reveal-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(8px); }
     .achievement-reveal-stage { position:relative; width:min(560px,calc(100vw - 28px)); min-height:560px; display:flex; align-items:center; justify-content:center; }
-    .achievement-reveal-card { position:relative; width:min(430px,calc(100vw - 40px)); border:1px solid rgba(57,255,20,.58); border-radius:26px; overflow:hidden; background:linear-gradient(145deg,#111114,#070709); box-shadow:0 35px 90px rgba(0,0,0,.7),0 0 45px rgba(57,255,20,.17); opacity:0; transform:scale(.72) translateY(20px); animation:revealCardIn .72s cubic-bezier(.16,.92,.24,1) .34s forwards; }
-    .achievement-reveal-card.instant { animation:revealCardInstant .28s ease forwards; }
+    .achievement-reveal-card { position:relative; width:min(430px,calc(100vw - 40px)); border:1px solid rgba(57,255,20,.58); border-radius:26px; overflow:hidden; background:linear-gradient(145deg,#111114,#070709); box-shadow:0 35px 90px rgba(0,0,0,.7),0 0 45px rgba(57,255,20,.17); opacity:0; transform:translateY(16px); animation:revealCardIn .28s cubic-bezier(.2,.8,.2,1) forwards; }
+    .achievement-reveal-card.instant { animation:revealCardInstant .2s cubic-bezier(.2,.8,.2,1) forwards; }
     .achievement-reveal-art { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#09090b; }
     .achievement-reveal-content { padding:16px 18px 18px; }
     .achievement-reveal-card h3 { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; letter-spacing:.04em; line-height:1; }
-    .achievement-shards { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:4; }
-    .achievement-shard { position:absolute; left:50%; top:48%; width:18px; height:56px; border:1px solid rgba(57,255,20,.65); background:linear-gradient(180deg,rgba(128,255,0,.34),rgba(57,255,20,.05)); box-shadow:0 0 12px rgba(57,255,20,.25); opacity:0; transform:translate(-50%,-50%); animation:shardBurst .9s cubic-bezier(.16,.82,.28,1) var(--delay) forwards; clip-path:polygon(50% 0,100% 100%,0 100%); }
-    .achievement-crack { position:absolute; inset:8%; z-index:6; pointer-events:none; opacity:0; animation:crackFlash .65s ease .08s forwards; }
-    .achievement-crack path { fill:none; stroke:#d7ffd1; stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 0 8px rgba(57,255,20,.9)); }
-    .achievement-reveal-label { position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:8; letter-spacing:.28em; font-size:11px; font-weight:900; color:#39ff14; text-transform:uppercase; white-space:nowrap; text-shadow:0 0 16px rgba(57,255,20,.75); }
-    @keyframes revealCardIn { 0%{opacity:0;transform:scale(.68) translateY(28px);filter:blur(7px)} 55%{opacity:1;transform:scale(1.035) translateY(0);filter:blur(0)} 100%{opacity:1;transform:scale(1) translateY(0)} }
-    @keyframes revealCardInstant { 0%{opacity:0;transform:scale(.96)} 100%{opacity:1;transform:scale(1)} }
-    @keyframes shardBurst { 0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.7)} 15%{opacity:1} 100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(.18)} }
-    @keyframes crackFlash { 0%{opacity:0;transform:scale(.86)} 20%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.06)} }
+    .achievement-reveal-label { position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:8; letter-spacing:.2em; font-size:10px; font-weight:900; color:#39ff14; text-transform:uppercase; white-space:nowrap; }
+    @keyframes revealCardIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes revealCardInstant { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
     .achievement-reveal-close { position:absolute; right:14px; top:12px; z-index:12; width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.12); background:rgba(5,5,7,.68); color:#cbd5e1; backdrop-filter:blur(6px); }
     .achievement-reveal-close:hover { color:#fff; border-color:rgba(57,255,20,.55); }
 
+    /* Reações do feed */
+    .feed-reactions { display:flex; gap:4px; flex-wrap:wrap; margin-top:8px; }
+    .feed-reaction-btn { border:1px solid #26262b; background:#101012; color:#8b949e; border-radius:999px; padding:4px 8px; font-size:11px; line-height:1; display:inline-flex; align-items:center; gap:4px; transition:transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s cubic-bezier(.2,.8,.2,1), color .2s cubic-bezier(.2,.8,.2,1), background .2s cubic-bezier(.2,.8,.2,1); }
+    .feed-reaction-btn:hover { border-color:rgba(57,255,20,.32); color:#e5e7eb; transform:translateY(-1px); }
+    .feed-reaction-btn.active { border-color:rgba(57,255,20,.5); color:#39ff14; background:rgba(57,255,20,.08); }
+    .feed-reaction-btn:disabled { opacity:.55; cursor:wait; transform:none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .achievement-card, .achievement-card .achievement-hover-panel, .achievement-unlock, .achievement-unlock-progress > span, .achievement-reveal-card, .feed-reaction-btn { animation:none !important; transition:none !important; transform:none !important; }
+    }
     /* Gráfico mensal do histórico */
     .profile-month-chart { position:relative; border:1px solid #26262b; border-radius:22px; overflow:visible; background:linear-gradient(180deg,#111114,#0b0b0c); }
     .month-chart-wrap { position:relative; padding:16px 14px 10px; }
@@ -792,6 +791,8 @@
     let profileChartUid = null;
     let profileChartMonth = null;
     let profileChartTooltipTimer = null;
+    let achievementUnlockTimer = null;
+    let lastReactionAction = null;
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -823,35 +824,15 @@
       if (!achievementUnlockRunning) showNextAchievementUnlock();
     }
 
-    function playAchievementChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.05, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
-        gain.connect(ctx.destination);
-        [523.25, 659.25, 783.99].forEach((freq, index) => {
-          const osc = ctx.createOscillator();
-          osc.type = 'sine'; osc.frequency.value = freq; osc.connect(gain);
-          osc.start(now + index * 0.08); osc.stop(now + 0.45 + index * 0.08);
-        });
-        setTimeout(() => ctx.close().catch(() => {}), 1300);
-      } catch (_) {}
-    }
-
     function showNextAchievementUnlock() {
       const next = achievementUnlockQueue.shift();
-      if (!next) { achievementUnlockRunning = false; return; }
+      if (!next) { achievementUnlockRunning = false; achievementUnlockTimer = null; return; }
       achievementUnlockRunning = true;
       openAchievementReveal(next, true);
-      playAchievementChime();
-      if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
-      setTimeout(() => {
+      achievementUnlockTimer = setTimeout(() => {
+        achievementUnlockTimer = null;
         closeAchievementReveal();
+        achievementUnlockRunning = false;
         setTimeout(showNextAchievementUnlock, 260);
       }, 5200);
     }
@@ -1088,19 +1069,12 @@
       const stage=document.getElementById('achievement-reveal-stage');
       if(!modal || !stage) return;
       stage.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
-      const art=a.asset ? `<img src="${escapeHtml(a.asset)}" class="achievement-reveal-art" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">` : `<div class="achievement-reveal-art flex items-center justify-center text-[96px]">${a.icon}</div>`;
-      const shards=Array.from({length:12},(_,i)=>{
-        const angle=(Math.PI*2*i/12);
-        const x=Math.round(Math.cos(angle)*(130+(i%3)*38));
-        const y=Math.round(Math.sin(angle)*(150+(i%2)*45));
-        const r=Math.round((i%2?1:-1)*(25+i*9));
-        return `<span class="achievement-shard" style="--x:${x}px;--y:${y}px;--r:${r}deg;--delay:${(i*0.018).toFixed(2)}s"></span>`;
-      }).join('');
-      const crack=`<svg class="achievement-crack" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0 L47 20 L55 31 L48 45 L58 57 L47 72 L53 100 M47 20 L30 16 M55 31 L73 20 M48 45 L27 55 M58 57 L77 67 M47 72 L33 86"/></svg>`;
+      const art=a.asset
+        ? `<img src="${escapeHtml(a.asset)}" class="achievement-reveal-art" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
+        : `<div class="achievement-reveal-art flex items-center justify-center text-[96px]">${a.icon}</div>`;
       const card=document.createElement('div');
       card.className=`achievement-reveal-card achievement-reveal-runtime ${animate?'':'instant'}`;
-      card.innerHTML=`
-        ${art}
+      card.innerHTML=`${art}
         <div class="achievement-reveal-content">
           <div class="flex items-center justify-between gap-3"><span class="text-[10px] uppercase tracking-[.2em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[10px] uppercase tracking-[.16em] text-gray-500">${escapeHtml(a.category)}</span></div>
           <h3 class="text-white mt-2">${escapeHtml(a.name)}</h3>
@@ -1109,16 +1083,23 @@
         </div>`;
       stage.appendChild(card);
       if(animate){
-        const shardWrap=document.createElement('div'); shardWrap.className='achievement-shards achievement-reveal-runtime'; shardWrap.innerHTML=shards+crack; stage.appendChild(shardWrap);
-        const label=document.createElement('div'); label.className='achievement-reveal-label achievement-reveal-runtime'; label.textContent='CONQUISTA DESBLOQUEADA'; stage.appendChild(label);
+        const label=document.createElement('div');
+        label.className='achievement-reveal-label achievement-reveal-runtime';
+        label.textContent='CONQUISTA DESBLOQUEADA';
+        stage.appendChild(label);
       }
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeAchievementReveal(){
+      if(achievementUnlockTimer){ clearTimeout(achievementUnlockTimer); achievementUnlockTimer=null; }
       const modal=document.getElementById('achievement-reveal-modal');
-      if(!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex');
+      if(!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
       document.getElementById('achievement-reveal-stage')?.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
+      if(achievementUnlockRunning && achievementUnlockQueue.length===0){ achievementUnlockRunning=false; }
     }
 
     function bindAchievementCards(uid, states){
@@ -1841,6 +1822,30 @@
       }
     }
 
+    async function toggleReaction(entryId, emoji) {
+      if (!currentUser || !entryId || !emoji) {
+        showToast('Faça login para reagir.', 'info');
+        return;
+      }
+      const entryRef = doc(db, 'artifacts', appId, 'public', 'data', 'entries', entryId);
+      const currentEntry = allEntries.find(e => e.id === entryId);
+      const currentReaction = currentEntry?.reactions?.[currentUser.uid] || null;
+      if (lastReactionAction && lastReactionAction.entryId === entryId && lastReactionAction.emoji === emoji) return;
+      lastReactionAction = {entryId, emoji};
+      try {
+        if (currentReaction === emoji) {
+          await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: deleteField() });
+        } else {
+          await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: emoji });
+        }
+      } catch (err) {
+        console.error('Erro ao reagir:', err);
+        showToast(`Não foi possível reagir: ${err?.code || err?.message || 'erro desconhecido'}`, 'error');
+      } finally {
+        lastReactionAction = null;
+      }
+    }
+
     function renderFeed(yearEntries) {
       const container = document.getElementById('feed-list');
       if (yearEntries.length === 0) {
@@ -1854,44 +1859,43 @@
         const name = prof.displayName || entry.userName || 'Competidor';
         const avatar = prof.photoURL || entry.userPhoto || getAvatarFallback(name);
         const fColor = getFlavorColor(entry.flavor);
+        const reactions = entry.reactions || {};
+        const emojis = ['🔥','😂','🤢'];
+        const counts = emojis.reduce((acc, emoji) => {
+          acc[emoji] = Object.values(reactions).filter(v => v === emoji).length;
+          return acc;
+        }, {});
+        const myReaction = currentUser ? (reactions[currentUser.uid] || '') : '';
 
         return `
           <div class="bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3 flex items-start gap-3 group">
-            <img
-              src="${escapeHtml(avatar)}"
-              onerror="this.src='${getAvatarFallback(name)}'"
-              alt="${escapeHtml(name)}"
-              class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5"
-            />
+            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5" />
             <div class="flex-1 min-w-0">
-              <p class="text-xs sm:text-sm text-gray-300 leading-snug">
-                <strong class="text-white">${escapeHtml(name)}</strong> bebeu 1
-                <span class="font-semibold" style="color:${fColor}">${escapeHtml(entry.flavor || 'Monster')}</span>
-              </p>
-              ${entry.note ? `<p class="text-xs text-gray-400 italic mt-1 break-words">"${escapeHtml(entry.note)}"</p>` : ''}
-              <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
+              <div class="flex items-start gap-3">
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs sm:text-sm text-gray-300 leading-snug">
+                    <strong class="text-white">${escapeHtml(name)}</strong> bebeu 1
+                    <span class="font-semibold" style="color:${fColor}">${escapeHtml(entry.flavor || 'Monster')}</span>
+                  </p>
+                  ${entry.note ? `<p class="text-xs text-gray-400 italic mt-1 break-words">"${escapeHtml(entry.note)}"</p>` : ''}
+                  <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
+                </div>
+                <span class="w-1.5 h-12 rounded-full shrink-0 mt-0.5" style="background:${fColor};opacity:.9"></span>
+              </div>
+              <div class="feed-reactions" aria-label="Reações">
+                ${emojis.map(emoji => `<button type="button" class="feed-reaction-btn ${myReaction===emoji?'active':''}" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}"><span>${emoji}</span><span>${counts[emoji] || 0}</span></button>`).join('')}
+              </div>
             </div>
-            ${isOwner ? `
-              <button
-                data-delete-id="${escapeHtml(entry.id)}"
-                data-delete-flavor="${escapeHtml(entry.flavor || 'Monster')}"
-                class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
-                title="Apagar meu registro"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-              </button>
-            ` : ''}
+            ${isOwner ? `<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(entry.flavor || 'Monster')}" class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0" title="Apagar meu registro"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 01-1 1v3M4 7h16"/></svg></button>` : ''}
           </div>
         `;
       }).join('');
 
-      // Bind eventos de exclusão
       container.querySelectorAll('.delete-entry-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openConfirmModal(btn.dataset.deleteId, btn.dataset.deleteFlavor);
-        });
+        btn.addEventListener('click', () => openConfirmModal(btn.dataset.deleteId, btn.dataset.deleteFlavor));
+      });
+      container.querySelectorAll('.feed-reaction-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleReaction(btn.dataset.reactionEntry, btn.dataset.reactionEmoji));
       });
     }
 
