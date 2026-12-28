@@ -198,7 +198,7 @@
   
 
     /* Refinos do Hub de Perfil */
-    .profile-action-btn { height:44px; min-width:46px; padding:0 13px; border:1px solid rgba(57,255,20,.24); border-radius:14px; background:linear-gradient(180deg,rgba(57,255,20,.07),rgba(57,255,20,.025)); color:#e5e7eb; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
+    .profile-action-btn { height:42px; min-width:42px; padding:0 11px; border:1px solid rgba(57,255,20,.24); border-radius:14px; background:linear-gradient(180deg,rgba(57,255,20,.07),rgba(57,255,20,.025)); color:#e5e7eb; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
     .profile-action-btn:hover { transform:translateY(-1px); border-color:rgba(57,255,20,.65); background:rgba(57,255,20,.11); box-shadow:0 0 20px rgba(57,255,20,.12); color:#fff; }
     .profile-action-btn svg { color:#39ff14; }
     .profile-hero { position:relative; overflow:hidden; border:1px solid #26262b; background:radial-gradient(circle at 10% 0%,rgba(57,255,20,.11),transparent 32%),radial-gradient(circle at 90% 100%,rgba(57,255,20,.05),transparent 35%),linear-gradient(135deg,#151517,#0d0d0f); border-radius:28px; }
@@ -232,6 +232,69 @@
     @media (min-width:720px){ .comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
     @media (min-width:1100px){ .comparison-grid{grid-template-columns:repeat(3,minmax(0,1fr));} }
     @media (max-width:900px){ .profile-main-grid{grid-template-columns:1fr;} }
+
+    /* Hover / clique nas conquistas */
+    .achievement-card { cursor:pointer; }
+    .achievement-card:focus-visible { outline:2px solid #39ff14; outline-offset:3px; }
+    .achievement-card .achievement-hover-panel {
+      position:absolute; left:10px; right:10px; bottom:10px; z-index:5;
+      transform:translateY(10px); opacity:0; pointer-events:none;
+      border:1px solid rgba(57,255,20,.35); border-radius:14px;
+      background:rgba(7,7,9,.94); backdrop-filter:blur(8px);
+      box-shadow:0 12px 30px rgba(0,0,0,.38), 0 0 20px rgba(57,255,20,.08);
+      padding:10px 11px; transition:opacity .18s ease, transform .18s ease;
+    }
+    .achievement-card:hover .achievement-hover-panel,
+    .achievement-card:focus-within .achievement-hover-panel { opacity:1; transform:translateY(0); }
+    .achievement-card:hover .achievement-art { filter:brightness(.72); }
+    .achievement-card.is-unlocked { border-color:rgba(57,255,20,.32); }
+
+    /* Modal de conquista / efeito de quebra */
+    #achievement-reveal-modal { z-index:160 !important; }
+    .achievement-reveal-backdrop { position:absolute; inset:0; background:radial-gradient(circle at 50% 48%,rgba(57,255,20,.11),transparent 30%),rgba(0,0,0,.78); backdrop-filter:blur(8px); }
+    .achievement-reveal-stage { position:relative; width:min(560px,calc(100vw - 28px)); min-height:560px; display:flex; align-items:center; justify-content:center; }
+    .achievement-reveal-card { position:relative; width:min(430px,calc(100vw - 40px)); border:1px solid rgba(57,255,20,.58); border-radius:26px; overflow:hidden; background:linear-gradient(145deg,#111114,#070709); box-shadow:0 35px 90px rgba(0,0,0,.7),0 0 45px rgba(57,255,20,.17); opacity:0; transform:scale(.72) translateY(20px); animation:revealCardIn .72s cubic-bezier(.16,.92,.24,1) .34s forwards; }
+    .achievement-reveal-card.instant { animation:revealCardInstant .28s ease forwards; }
+    .achievement-reveal-art { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#09090b; }
+    .achievement-reveal-content { padding:16px 18px 18px; }
+    .achievement-reveal-card h3 { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; letter-spacing:.04em; line-height:1; }
+    .achievement-shards { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:4; }
+    .achievement-shard { position:absolute; left:50%; top:48%; width:18px; height:56px; border:1px solid rgba(57,255,20,.65); background:linear-gradient(180deg,rgba(128,255,0,.34),rgba(57,255,20,.05)); box-shadow:0 0 12px rgba(57,255,20,.25); opacity:0; transform:translate(-50%,-50%); animation:shardBurst .9s cubic-bezier(.16,.82,.28,1) var(--delay) forwards; clip-path:polygon(50% 0,100% 100%,0 100%); }
+    .achievement-crack { position:absolute; inset:8%; z-index:6; pointer-events:none; opacity:0; animation:crackFlash .65s ease .08s forwards; }
+    .achievement-crack path { fill:none; stroke:#d7ffd1; stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 0 8px rgba(57,255,20,.9)); }
+    .achievement-reveal-label { position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:8; letter-spacing:.28em; font-size:11px; font-weight:900; color:#39ff14; text-transform:uppercase; white-space:nowrap; text-shadow:0 0 16px rgba(57,255,20,.75); }
+    @keyframes revealCardIn { 0%{opacity:0;transform:scale(.68) translateY(28px);filter:blur(7px)} 55%{opacity:1;transform:scale(1.035) translateY(0);filter:blur(0)} 100%{opacity:1;transform:scale(1) translateY(0)} }
+    @keyframes revealCardInstant { 0%{opacity:0;transform:scale(.96)} 100%{opacity:1;transform:scale(1)} }
+    @keyframes shardBurst { 0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.7)} 15%{opacity:1} 100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(.18)} }
+    @keyframes crackFlash { 0%{opacity:0;transform:scale(.86)} 20%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.06)} }
+    .achievement-reveal-close { position:absolute; right:14px; top:12px; z-index:12; width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.12); background:rgba(5,5,7,.68); color:#cbd5e1; backdrop-filter:blur(6px); }
+    .achievement-reveal-close:hover { color:#fff; border-color:rgba(57,255,20,.55); }
+
+    /* Gráfico mensal do histórico */
+    .profile-month-chart { position:relative; border:1px solid #26262b; border-radius:22px; overflow:visible; background:linear-gradient(180deg,#111114,#0b0b0c); }
+    .month-chart-wrap { position:relative; padding:16px 14px 10px; }
+    .month-chart-svg { width:100%; height:auto; display:block; overflow:visible; }
+    .month-chart-gridline { stroke:#24242a; stroke-width:1; }
+    .month-chart-axis { fill:#6b7280; font-size:10px; font-weight:700; }
+    .month-chart-area { fill:url(#monthArea); opacity:.34; }
+    .month-chart-line { fill:none; stroke:#39ff14; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px rgba(57,255,20,.55)); }
+    .month-chart-point { fill:#0b0b0c; stroke:#39ff14; stroke-width:3; cursor:crosshair; transition:r .12s ease,stroke-width .12s ease,fill .12s ease; }
+    .month-chart-point:hover { fill:#39ff14; stroke-width:5; }
+    .month-chart-point.inactive { opacity:.18; stroke:#55605a; }
+    .month-chart-tooltip { position:absolute; z-index:30; min-width:180px; max-width:260px; pointer-events:none; transform:translate(-50%,-110%); opacity:0; transition:opacity .12s ease; border:1px solid rgba(57,255,20,.38); background:rgba(9,9,11,.96); backdrop-filter:blur(10px); border-radius:14px; box-shadow:0 18px 42px rgba(0,0,0,.5),0 0 18px rgba(57,255,20,.09); padding:10px 12px; }
+    .month-chart-tooltip.show { opacity:1; }
+    .month-chart-tooltip .tt-date { color:#fff; font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; }
+    .month-chart-tooltip .tt-meta { color:#39ff14; font-size:10px; text-transform:uppercase; letter-spacing:.12em; font-weight:800; }
+    .month-chart-tooltip .tt-list { color:#9ca3af; font-size:11px; margin-top:5px; line-height:1.45; }
+    .month-selector { border:1px solid #26262b; background:#0b0b0c; color:#f3f4f6; border-radius:12px; padding:8px 10px; font-size:11px; font-weight:700; }
+    .month-nav-btn { width:34px; height:34px; border-radius:10px; border:1px solid #26262b; background:#0b0b0c; color:#9ca3af; display:flex; align-items:center; justify-content:center; transition:.15s ease; }
+    .month-nav-btn:hover { border-color:rgba(57,255,20,.45); color:#39ff14; background:rgba(57,255,20,.06); }
+    .month-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0 14px 14px; }
+    .month-summary-item { border:1px solid #26262b; border-radius:14px; padding:9px 10px; background:#0b0b0c; }
+    .month-summary-item p:first-child { font-size:9px; text-transform:uppercase; letter-spacing:.14em; color:#6b7280; font-weight:800; }
+    .month-summary-item p:last-child { margin-top:3px; font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; color:#fff; }
+    @media (max-width:640px){ .achievement-reveal-stage{min-height:480px;} .achievement-reveal-card{width:calc(100vw - 28px)} .month-summary-grid{grid-template-columns:1fr;} .month-chart-tooltip{min-width:155px;max-width:205px;} }
+
     @media (max-width:640px){ .profile-section{padding:16px;border-radius:22px;} .comparison-row{grid-template-columns:30px 76px minmax(0,1fr) auto;gap:8px;padding:10px;} .comparison-label{font-size:11px;} .comparison-value{font-size:17px;} #achievement-unlock-container{left:16px;right:16px;bottom:16px;width:auto;} .achievement-unlock-media{width:62px;height:62px;} }
 
   </style>
@@ -265,6 +328,16 @@
           Apagar
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal de descoberta de conquista -->
+  <div id="achievement-reveal-modal" class="hidden fixed inset-0 items-center justify-center p-3 sm:p-5">
+    <div class="achievement-reveal-backdrop" data-close-achievement></div>
+    <div id="achievement-reveal-stage" class="achievement-reveal-stage">
+      <button type="button" class="achievement-reveal-close" data-close-achievement aria-label="Fechar conquista">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
   </div>
 
@@ -707,6 +780,9 @@
     let achievementSnapshotReady = false;
     let achievementUnlockQueue = [];
     let achievementUnlockRunning = false;
+    let profileChartUid = null;
+    let profileChartMonth = null;
+    let profileChartTooltipTimer = null;
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -762,27 +838,13 @@
       const next = achievementUnlockQueue.shift();
       if (!next) { achievementUnlockRunning = false; return; }
       achievementUnlockRunning = true;
-      const container = document.getElementById('achievement-unlock-container');
-      const art = next.asset || '';
-      const card = document.createElement('div');
-      card.className = 'achievement-unlock';
-      card.innerHTML = `
-        <div class="p-3.5 sm:p-4 flex items-center gap-3">
-          <div class="achievement-unlock-media">${art ? `<img src="${escapeHtml(art)}" alt="">` : `<div class="w-full h-full flex items-center justify-center text-3xl">${next.icon}</div>`}</div>
-          <div class="min-w-0 flex-1">
-            <p class="text-[9px] uppercase tracking-[0.22em] text-[#39ff14] font-bold">CONQUISTA DESBLOQUEADA</p>
-            <p class="font-display text-xl font-bold text-white leading-tight mt-1 truncate">${escapeHtml(next.name)}</p>
-            <div class="flex items-center gap-2 mt-1"><span class="text-[9px] uppercase tracking-wider font-bold" style="color:${next.rarityColor}">${escapeHtml(next.rarity)}</span><span class="text-[10px] text-gray-600">•</span><span class="text-[10px] text-gray-500">${escapeHtml(next.category)}</span></div>
-          </div>
-        </div>
-        <div class="achievement-unlock-progress"><span></span></div>`;
-      container.appendChild(card);
+      openAchievementReveal(next, true);
       playAchievementChime();
-      if (navigator.vibrate) navigator.vibrate([60, 40, 80]);
+      if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
       setTimeout(() => {
-        card.classList.add('hide');
-        setTimeout(() => { card.remove(); setTimeout(showNextAchievementUnlock, 180); }, 420);
-      }, 4200);
+        closeAchievementReveal();
+        setTimeout(showNextAchievementUnlock, 260);
+      }, 5200);
     }
 
     function getTodayISO() {
@@ -977,26 +1039,195 @@
       return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
     }
 
+    const ACHIEVEMENT_GOALS = {
+      a01:'Registrar 1 Monster', a02:'Chegar a 10 latas', a03:'Chegar a 25 latas', a04:'Chegar a 50 latas',
+      a05:'Chegar a 100 latas', a06:'Chegar a 250 latas', a07:'Chegar a 500 latas', a08:'Chegar a 1.000 latas',
+      a09:'Registrar 5 sabores diferentes', a10:'Registrar 10 sabores diferentes', a12:'Registrar 25 Original Green',
+      a13:'Registrar 25 Mango Loco', a14:'Registrar 25 Ultra White', a15:'Registrar 25 Strawberry Dreams',
+      a16:'Registrar Monster em 7 dias diferentes', a17:'Registrar Monster em 30 dias diferentes', a18:'Registrar Monster em todos os meses do ano',
+      a19:'Entrar no Top 3', a20:'Terminar o ano em 2º lugar', a21:'Terminar o ano em 1º lugar', a22:'Terminar 2 anos em 1º lugar',
+      a23:'Gastar R$ 100', a24:'Gastar R$ 1.000', a25:'Gastar R$ 10.000', a26:'Registrar 10 Monster em um único mês',
+      a27:'Registrar uma lata entre 00h e 05h', a28:'3 pessoas registrarem no mesmo dia', a29:'Desbloquear 10 conquistas', a30:'Desbloquear 20 conquistas'
+    };
+    function getAchievementGoal(id){ return ACHIEVEMENT_GOALS[id] || 'Desbloqueio especial'; }
+
     function renderAchievementCard(a) {
       const locked = !a.unlocked;
       const art = a.asset
-        ? `<img class="achievement-art ${locked ? 'opacity-35 grayscale' : ''}" src="${a.asset}" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
+        ? `<img class="achievement-art ${locked ? 'opacity-35 grayscale' : ''}" src="${escapeHtml(a.asset)}" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
         : `<div class="achievement-placeholder ${locked ? 'grayscale' : ''}">${a.icon}</div>`;
-      return `<article class="achievement-card ${locked ? 'locked' : ''}">
+      return `<article class="achievement-card ${locked ? 'locked' : 'is-unlocked'}" data-achievement-id="${escapeHtml(a.id)}" tabindex="0" aria-label="${escapeHtml(a.name)}">
         <span class="achievement-state ${locked ? 'text-gray-400' : 'text-[#39ff14]'}">${locked ? '🔒 BLOQUEADA' : '✓ DESBLOQUEADA'}</span>
         ${art}
         <div class="achievement-info">
           <div class="flex items-center justify-between gap-2"><span class="achievement-rarity" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[9px] text-gray-600 uppercase tracking-wider">${escapeHtml(a.category)}</span></div>
           <h5 class="font-display text-lg font-bold text-white leading-tight mt-1">${escapeHtml(a.name)}</h5>
-          <p class="text-[10px] text-gray-500 leading-snug mt-1">${escapeHtml(a.description)}</p>
+          <div class="text-[10px] text-gray-600 mt-1 uppercase tracking-wider font-bold">Clique para ver</div>
+        </div>
+        <div class="achievement-hover-panel">
+          <p class="text-[10px] uppercase tracking-[.16em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</p>
+          <p class="text-xs text-white font-semibold mt-1 leading-snug">${escapeHtml(a.description)}</p>
+          <p class="text-[10px] text-gray-500 mt-2 leading-snug"><strong class="text-gray-300">Meta:</strong> ${escapeHtml(getAchievementGoal(a.id))}</p>
         </div>
       </article>`;
+    }
+
+    function achievementSeenKey(uid, id){ return `monster_rank_achievement_seen_${uid}_${id}`; }
+
+    function openAchievementReveal(a, animate=true){
+      const modal=document.getElementById('achievement-reveal-modal');
+      const stage=document.getElementById('achievement-reveal-stage');
+      if(!modal || !stage) return;
+      stage.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
+      const art=a.asset ? `<img src="${escapeHtml(a.asset)}" class="achievement-reveal-art" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">` : `<div class="achievement-reveal-art flex items-center justify-center text-[96px]">${a.icon}</div>`;
+      const shards=Array.from({length:12},(_,i)=>{
+        const angle=(Math.PI*2*i/12);
+        const x=Math.round(Math.cos(angle)*(130+(i%3)*38));
+        const y=Math.round(Math.sin(angle)*(150+(i%2)*45));
+        const r=Math.round((i%2?1:-1)*(25+i*9));
+        return `<span class="achievement-shard" style="--x:${x}px;--y:${y}px;--r:${r}deg;--delay:${(i*0.018).toFixed(2)}s"></span>`;
+      }).join('');
+      const crack=`<svg class="achievement-crack" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0 L47 20 L55 31 L48 45 L58 57 L47 72 L53 100 M47 20 L30 16 M55 31 L73 20 M48 45 L27 55 M58 57 L77 67 M47 72 L33 86"/></svg>`;
+      const card=document.createElement('div');
+      card.className=`achievement-reveal-card achievement-reveal-runtime ${animate?'':'instant'}`;
+      card.innerHTML=`
+        ${art}
+        <div class="achievement-reveal-content">
+          <div class="flex items-center justify-between gap-3"><span class="text-[10px] uppercase tracking-[.2em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[10px] uppercase tracking-[.16em] text-gray-500">${escapeHtml(a.category)}</span></div>
+          <h3 class="text-white mt-2">${escapeHtml(a.name)}</h3>
+          <p class="text-sm text-gray-400 mt-2 leading-relaxed">${escapeHtml(a.description)}</p>
+          <div class="mt-3 rounded-xl border border-[#26262b] bg-[#0b0b0c] px-3 py-2"><p class="text-[9px] uppercase tracking-[.16em] text-gray-600 font-bold">Desbloqueia quando</p><p class="text-xs text-white font-semibold mt-1">${escapeHtml(getAchievementGoal(a.id))}</p></div>
+        </div>`;
+      stage.appendChild(card);
+      if(animate){
+        const shardWrap=document.createElement('div'); shardWrap.className='achievement-shards achievement-reveal-runtime'; shardWrap.innerHTML=shards+crack; stage.appendChild(shardWrap);
+        const label=document.createElement('div'); label.className='achievement-reveal-label achievement-reveal-runtime'; label.textContent='CONQUISTA DESBLOQUEADA'; stage.appendChild(label);
+      }
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeAchievementReveal(){
+      const modal=document.getElementById('achievement-reveal-modal');
+      if(!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex');
+      document.getElementById('achievement-reveal-stage')?.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
+    }
+
+    function bindAchievementCards(uid, states){
+      const profileContent=document.getElementById('profile-hub-content');
+      if(!profileContent) return;
+      const byId=new Map(states.map(a=>[a.id,a]));
+      profileContent.querySelectorAll('.achievement-card').forEach(card=>{
+        const a=byId.get(card.dataset.achievementId); if(!a) return;
+        const open=()=>{
+          if(!a.unlocked){ openAchievementReveal(a,false); return; }
+          const key=achievementSeenKey(uid,a.id);
+          const first=!localStorage.getItem(key);
+          if(first) localStorage.setItem(key,'1');
+          openAchievementReveal(a,first);
+        };
+        card.addEventListener('click',open);
+        card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
+      });
     }
 
     function getComparison(spent) {
       const reached = COMPARISONS.filter(x => spent >= x.value);
       const next = COMPARISONS.find(x => spent < x.value) || null;
       return { reached: reached.at(-1) || null, next };
+    }
+
+    function getMonthName(month){
+      return new Date(2000, month-1, 1).toLocaleDateString('pt-BR',{month:'long'}).replace(/^./,c=>c.toUpperCase());
+    }
+
+    function getMonthChartData(stats, year, month){
+      const y=Number(year), m=Number(month);
+      const days=new Date(y,m,0).getDate();
+      const map=Array.from({length:days},()=>({count:0,entries:[]}));
+      stats.entries.forEach(e=>{
+        const d=String(e.date||'');
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+        const yy=Number(d.slice(0,4)), mm=Number(d.slice(5,7)), dd=Number(d.slice(8,10));
+        if(yy===y && mm===m && dd>=1 && dd<=days){ map[dd-1].count++; map[dd-1].entries.push(e); }
+      });
+      return map;
+    }
+
+    function renderMonthChart(stats, uid){
+      const year=Number(selectedYear);
+      if(profileChartUid!==uid){
+        profileChartUid=uid;
+        const latest=stats.entries[0]?.date;
+        profileChartMonth=latest ? Number(latest.slice(5,7)) : (new Date().getMonth()+1);
+      }
+      profileChartMonth=Math.min(12,Math.max(1,Number(profileChartMonth)||1));
+      const month=profileChartMonth;
+      const data=getMonthChartData(stats,year,month);
+      const max=Math.max(1,...data.map(x=>x.count));
+      const activeDays=data.filter(x=>x.count>0).length;
+      const total=data.reduce((s,x)=>s+x.count,0);
+      const spent=total*CAN_PRICE;
+      const W=920,H=290,L=48,R=18,T=24,B=46;
+      const plotW=W-L-R, plotH=H-T-B;
+      const xAt=i=>L+(i*(plotW/(data.length-1||1)));
+      const yAt=v=>T+(plotH-(v/max)*plotH);
+      const points=data.map((d,i)=>`${xAt(i).toFixed(1)},${yAt(d.count).toFixed(1)}`).join(' ');
+      const area=`${L},${H-B} ${points} ${xAt(data.length-1).toFixed(1)},${H-B}`;
+      const yTicks=[0]; for(let t=1;t<=max;t++) yTicks.push(t);
+      const grid=yTicks.map(v=>{ const y=yAt(v); return `<line class="month-chart-gridline" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="month-chart-axis" x="${L-10}" y="${y+4}" text-anchor="end">${v}</text>`; }).join('');
+      const xLabels=data.map((d,i)=>{ const day=i+1; if(day===1 || day===data.length || day%5===0) return `<text class="month-chart-axis" x="${xAt(i)}" y="${H-16}" text-anchor="middle">${String(day).padStart(2,'0')}</text>`; return ''; }).join('');
+      const circles=data.map((d,i)=>`<circle class="month-chart-point ${d.count?'':'inactive'}" cx="${xAt(i)}" cy="${yAt(d.count)}" r="${d.count?4.8:2.1}" data-day="${i+1}" data-count="${d.count}"/>`).join('');
+      const options=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${getMonthName(i+1)}</option>`).join('');
+      const firstActive=data.findIndex(d=>d.count>0), lastActive=[...data].reverse().findIndex(d=>d.count>0);
+      return `<section class="profile-section">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+          <div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Histórico mensal</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Evolução de ${escapeHtml(getMonthName(month))}</h4><p class="text-xs text-gray-500 mt-1">Passe o mouse nos pontos para ver as datas e os sabores registrados.</p></div>
+          <div class="flex items-center gap-2">
+            <button class="month-nav-btn" id="profile-month-prev" type="button" aria-label="Mês anterior">‹</button>
+            <select id="profile-chart-month" class="month-selector">${options}</select>
+            <button class="month-nav-btn" id="profile-month-next" type="button" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+        <div class="profile-month-chart">
+          <div class="month-chart-wrap"><svg class="month-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Quantidade de Monster por dia em ${escapeHtml(getMonthName(month))} de ${year}">
+            <defs><linearGradient id="monthArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#39ff14" stop-opacity=".35"/><stop offset="100%" stop-color="#39ff14" stop-opacity="0"/></linearGradient></defs>
+            ${grid}<polygon class="month-chart-area" points="${area}"/><polyline class="month-chart-line" points="${points}"/>${circles}${xLabels}
+          </svg><div id="month-chart-tooltip" class="month-chart-tooltip"></div></div>
+          <div class="month-summary-grid">
+            <div class="month-summary-item"><p>Latas no mês</p><p>${total}</p></div>
+            <div class="month-summary-item"><p>Dias ativos</p><p>${activeDays}</p></div>
+            <div class="month-summary-item"><p>Gasto no mês</p><p>${formatBRL(spent)}</p></div>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function bindMonthChart(stats, uid){
+      const root=document.getElementById('profile-hub-content'); if(!root) return;
+      const select=root.querySelector('#profile-chart-month');
+      const prev=root.querySelector('#profile-month-prev'); const next=root.querySelector('#profile-month-next');
+      const tooltip=root.querySelector('#month-chart-tooltip');
+      const data=getMonthChartData(stats,Number(selectedYear),Number(profileChartMonth));
+      if(select) select.addEventListener('change',()=>{ profileChartMonth=Number(select.value); openProfileHub(uid); });
+      if(prev) prev.addEventListener('click',()=>{ profileChartMonth=profileChartMonth===1?12:profileChartMonth-1; openProfileHub(uid); });
+      if(next) next.addEventListener('click',()=>{ profileChartMonth=profileChartMonth===12?1:profileChartMonth+1; openProfileHub(uid); });
+      root.querySelectorAll('.month-chart-point').forEach(point=>{
+        const day=Number(point.dataset.day); const item=data[day-1];
+        if(!item || !item.count) return;
+        point.addEventListener('mouseenter',ev=>{
+          const date=new Date(Number(selectedYear),Number(profileChartMonth)-1,day);
+          const dateLabel=date.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'long'}).replace(/^./,c=>c.toUpperCase());
+          const flavors={}; item.entries.forEach(e=>{ const f=e.flavor||'Monster'; flavors[f]=(flavors[f]||0)+1; });
+          const list=Object.entries(flavors).map(([f,c])=>`${escapeHtml(f)}${c>1?` ×${c}`:''}`).join('<br>');
+          tooltip.innerHTML=`<div class="tt-meta">${item.count} ${item.count===1?'lata':'latas'}</div><div class="tt-date">${escapeHtml(dateLabel)}</div><div class="tt-list">${list}</div>`;
+          const chartBox=root.querySelector('.month-chart-wrap').getBoundingClientRect(); const pointBox=point.getBoundingClientRect();
+          const rawLeft=pointBox.left-chartBox.left+pointBox.width/2;
+          const clampedLeft=Math.max(90,Math.min(chartBox.width-90,rawLeft));
+          tooltip.style.left=`${clampedLeft}px`; tooltip.style.top=`${Math.max(24,pointBox.top-chartBox.top)}px`; tooltip.classList.add('show');
+          clearTimeout(profileChartTooltipTimer);
+        });
+        point.addEventListener('mouseleave',()=>{ profileChartTooltipTimer=setTimeout(()=>tooltip.classList.remove('show'),80); });
+      });
     }
 
     function openProfileHub(uid) {
@@ -1019,14 +1250,11 @@
       const yearRows = Object.entries(stats.byYear).sort((a,b)=>Number(b[0])-Number(a[0])).slice(0,6).map(([year,count])=>`
         <div class="bg-[#0b0b0c] border border-[#26262b] rounded-xl px-3 py-2.5 flex items-center justify-between"><span class="text-xs font-semibold text-gray-300">${escapeHtml(year)}</span><span class="font-display font-bold text-white">${count} <span class="text-[10px] text-gray-500 font-sans">latas</span></span></div>`).join('');
 
-      const historyRows = stats.entries.slice(0,30).map((entry,index)=>{
+      const monthChart=renderMonthChart(stats,uid);
+      const recentRows=stats.entries.slice(0,8).map((entry,index)=>{
         const rawDate=entry.date||''; const dateObj=rawDate?new Date(rawDate+'T12:00:00'):null;
-        const day=dateObj&&!Number.isNaN(dateObj.getTime())?dateObj.toLocaleDateString('pt-BR',{day:'2-digit'}):'—';
-        const month=dateObj&&!Number.isNaN(dateObj.getTime())?dateObj.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase():'—';
-        const year=dateObj&&!Number.isNaN(dateObj.getTime())?dateObj.getFullYear():'';
-        const cumulative=(stats.total-index)*CAN_PRICE;
-        const flavorColor=getFlavorColor(entry.flavor||'Monster');
-        return `<div class="timeline-item"><div class="timeline-date"><div class="timeline-month">${escapeHtml(month)}${year?` · ${year}`:''}</div><div class="timeline-day">${escapeHtml(day)}</div></div><div class="timeline-dot" style="background:${flavorColor};box-shadow:0 0 0 5px ${flavorColor}14,0 0 16px ${flavorColor}55"></div><div class="timeline-card"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-sm font-bold text-white">${escapeHtml(entry.flavor||'Monster')}</p><p class="text-[11px] text-gray-500 mt-1">Lata #${stats.total-index} no histórico</p>${entry.note?`<p class="text-xs text-gray-400 mt-2 break-words">${escapeHtml(entry.note)}</p>`:''}</div><span class="shrink-0 inline-flex items-center rounded-lg border border-[#39ff14]/20 bg-[#39ff14]/5 px-2 py-1 text-[10px] font-bold text-[#39ff14]">+1 lata</span></div></div><div class="timeline-cost text-right"><p class="font-display text-sm font-bold text-gray-200">+${formatBRL(CAN_PRICE)}</p><p class="text-[10px] text-gray-600">acum. ${formatBRL(cumulative)}</p></div></div>`;
+        const dateLabel=dateObj&&!Number.isNaN(dateObj.getTime())?dateObj.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.',''):formatDateFull(rawDate);
+        return `<div class="flex items-center gap-3 py-2.5 border-b border-[#26262b] last:border-0"><div class="w-11 shrink-0 text-center"><p class="text-[9px] uppercase tracking-wider text-gray-600">${escapeHtml(dateLabel)}</p><div class="mt-1 w-2 h-2 rounded-full mx-auto" style="background:${getFlavorColor(entry.flavor||'Monster')};box-shadow:0 0 10px ${getFlavorColor(entry.flavor||'Monster')}66"></div></div><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-white truncate">${escapeHtml(entry.flavor||'Monster')}</p>${entry.note?`<p class="text-[10px] text-gray-500 truncate">${escapeHtml(entry.note)}</p>`:''}</div><span class="text-[10px] font-bold text-[#39ff14]">+R$ 10</span></div>`;
       }).join('');
 
       const comparisonRows = COMPARISONS.map(item=>{
@@ -1043,11 +1271,13 @@
 
           <section class="profile-section"><div class="flex items-end justify-between gap-4 mb-4"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Inventário</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Conquistas</h4><p class="text-xs text-gray-500 mt-1">Medalhas desbloqueadas ficam expostas no perfil.</p></div><div class="shrink-0 rounded-xl border border-[#39ff14]/20 bg-[#39ff14]/5 px-3 py-2 text-right"><p class="text-[9px] uppercase tracking-widest text-gray-500">Desbloqueadas</p><p class="font-display text-2xl font-bold text-[#39ff14]">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div></div><div class="achievement-grid max-h-[620px] overflow-y-auto pr-1">${achievementGrid}</div></section>
 
-          <div class="profile-main-grid"><section class="profile-section"><div class="flex items-end justify-between gap-4 mb-5"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Linha do tempo</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Histórico de consumo</h4><p class="text-xs text-gray-500 mt-1">Cada ponto representa uma lata registrada.</p></div><span class="text-xs text-gray-500 shrink-0">${stats.total} registros</span></div><div class="profile-timeline space-y-1">${historyRows||'<div class="py-10 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>${stats.entries.length>30?`<p class="mt-4 text-[11px] text-gray-600">Mostrando os 30 lançamentos mais recentes.</p>`:''}</section><aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-2xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-2xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section></aside></div>
+          <div class="profile-main-grid"><section>${monthChart}<div class="profile-section mt-4"><div class="flex items-end justify-between gap-4 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p><h4 class="font-display text-2xl font-bold text-white mt-1">Registros recentes</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div><div>${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div></div></section><aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-2xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-2xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section></aside></div>
 
           <section class="profile-section"><div class="comparison-header-line"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Dinheiro queimado</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Comparativos</h4><p class="text-xs text-gray-500 mt-1">Cada lata vale R$ 10,00. Todos os marcos ficam visíveis para comparar o estrago. 😂</p></div><div class="shrink-0 text-right"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto atual</p><p class="font-display text-2xl font-bold text-emerald-300">${formatBRL(stats.spent)}</p></div></div>${comparison.reached?`<div class="rounded-2xl border border-[#39ff14]/20 bg-[#141416] p-4 mb-3"><div class="flex items-center gap-3"><span class="text-3xl">${comparison.reached.emoji}</span><div><p class="text-[10px] uppercase tracking-widest text-gray-500">Maior marco alcançado</p><p class="text-sm font-bold text-white mt-0.5">${escapeHtml(comparison.reached.label)}</p><p class="text-[10px] text-[#39ff14] mt-0.5">${formatBRL(comparison.reached.value)}</p></div></div></div>`:''}${nextHtml}<div class="comparison-grid mt-4">${comparisonRows}</div></section>
         </div>`;
 
+      bindAchievementCards(uid, achievementStates);
+      bindMonthChart(stats, uid);
       const modal=document.getElementById('profile-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('profile-open');
     }
@@ -1668,6 +1898,13 @@
     document.getElementById('profile-modal').addEventListener('click', (event) => {
       if (event.target.id === 'profile-modal') closeProfileHub();
     });
+    document.querySelectorAll('[data-close-achievement]').forEach(el => el.addEventListener('click', closeAchievementReveal));
+    document.getElementById('achievement-reveal-modal').addEventListener('click', (event) => {
+      if (event.target.id === 'achievement-reveal-modal' || event.target.dataset.closeAchievement !== undefined) closeAchievementReveal();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeAchievementReveal();
+    });
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
     document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
@@ -1683,6 +1920,8 @@
 
     document.getElementById('year-selector').addEventListener('change', (e) => {
       selectedYear = e.target.value;
+      profileChartMonth = null;
+      profileChartUid = null;
       renderAll();
     });
 
