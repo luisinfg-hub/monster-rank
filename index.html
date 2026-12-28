@@ -90,6 +90,9 @@
       background: #39ff14;
     }
 
+    :root { --motion-ease: cubic-bezier(.2,.8,.2,1); --motion-fast:240ms; --motion-standard:300ms; --motion-slow:600ms; }
+    button, a, .achievement-card, .profile-section, .comparison-row, .month-nav-btn, .profile-action-btn { transition-timing-function:var(--motion-ease)!important; }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
     /* Animação suave */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
@@ -198,11 +201,12 @@
   
 
     /* Refinos do Hub de Perfil */
-    .profile-action-btn { height:42px; min-width:42px; padding:0 11px; border:1px solid rgba(57,255,20,.24); border-radius:14px; background:linear-gradient(180deg,rgba(57,255,20,.07),rgba(57,255,20,.025)); color:#e5e7eb; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
-    .profile-action-btn:hover { transform:translateY(-1px); border-color:rgba(57,255,20,.65); background:rgba(57,255,20,.11); box-shadow:0 0 20px rgba(57,255,20,.12); color:#fff; }
+    .profile-action-btn { width:42px; height:42px; padding:0; border:1px solid #2b2b31; border-radius:12px; background:#0d0d0f; color:#8f96a3; display:inline-flex; align-items:center; justify-content:center; transition:transform var(--motion-fast) var(--motion-ease),border-color var(--motion-fast) var(--motion-ease),color var(--motion-fast) var(--motion-ease),background var(--motion-fast) var(--motion-ease); }
+    .profile-action-btn:hover { transform:translateY(-1px); border-color:rgba(57,255,20,.42); color:#fff; background:#111614; }
     .profile-action-btn svg { color:#39ff14; }
     .profile-hero { position:relative; overflow:hidden; border:1px solid #26262b; background:radial-gradient(circle at 10% 0%,rgba(57,255,20,.11),transparent 32%),radial-gradient(circle at 90% 100%,rgba(57,255,20,.05),transparent 35%),linear-gradient(135deg,#151517,#0d0d0f); border-radius:28px; }
     .profile-stat { min-width:0; border:1px solid #26262b; background:rgba(6,6,8,.38); border-radius:18px; padding:14px; }
+    .profile-section .text-\[10px\], .profile-section .text-\[9px\], .profile-stat .text-\[9px\] { font-size:12px !important; }
     .profile-section { border:1px solid #26262b; background:#0d0d0f; border-radius:28px; padding:20px; }
     .profile-main-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr); gap:18px; align-items:start; }
     .profile-side-stack { display:flex; flex-direction:column; gap:18px; }
@@ -215,20 +219,31 @@
     .comparison-status { font-size:14px; min-width:18px; text-align:center; }
     .comparison-header-line { display:flex; align-items:end; justify-content:space-between; gap:14px; margin-bottom:12px; }
 
-    /* Conquista desbloqueada — estilo achievement pop-up */
+    /* Conquista desbloqueada — movimento limpo, sem estilhaço */
     #achievement-unlock-container { width:min(420px,calc(100vw - 32px)); }
-    .achievement-unlock { position:relative; overflow:hidden; border:1px solid rgba(57,255,20,.55); border-radius:18px; background:linear-gradient(120deg,rgba(10,10,12,.98),rgba(20,20,22,.97)); box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 28px rgba(57,255,20,.18); transform:translateX(-120%); opacity:0; animation:achievementIn .55s cubic-bezier(.18,.84,.25,1) forwards; }
-    .achievement-unlock::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(57,255,20,.12),transparent); transform:translateX(-100%); animation:achievementSweep 1.15s ease .35s forwards; pointer-events:none; }
-    .achievement-unlock::after { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:#39ff14; box-shadow:0 0 18px rgba(57,255,20,.8); }
-    .achievement-unlock-media { width:72px; height:72px; border-radius:14px; overflow:hidden; flex:0 0 auto; border:1px solid rgba(57,255,20,.3); background:#0b0b0c; box-shadow:0 0 18px rgba(57,255,20,.12); }
+    .achievement-unlock { position:relative; overflow:hidden; border:1px solid rgba(57,255,20,.45); border-radius:18px; background:#0f1011; box-shadow:0 18px 55px rgba(0,0,0,.5),0 0 20px rgba(57,255,20,.10); transform:translateY(18px); opacity:0; animation:achievementIn .3s var(--motion-ease) forwards; }
+    .achievement-unlock::after { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:#39ff14; box-shadow:0 0 12px rgba(57,255,20,.5); }
+    .achievement-unlock-media { width:72px; height:72px; border-radius:14px; overflow:hidden; flex:0 0 auto; border:1px solid rgba(57,255,20,.25); background:#0b0b0c; }
     .achievement-unlock-media img { width:100%; height:100%; object-fit:cover; display:block; }
     .achievement-unlock-progress { height:3px; background:rgba(255,255,255,.08); overflow:hidden; }
-    .achievement-unlock-progress > span { display:block; height:100%; width:100%; background:linear-gradient(90deg,#39ff14,#80ff00); transform-origin:left; animation:unlockProgress 4.2s linear forwards; }
-    @keyframes achievementIn { 0%{opacity:0;transform:translateX(-120%) scale(.96)} 60%{opacity:1;transform:translateX(8px) scale(1.01)} 100%{opacity:1;transform:translateX(0) scale(1)} }
-    @keyframes achievementOut { 0%{opacity:1;transform:translateX(0)} 100%{opacity:0;transform:translateX(-110%)} }
-    @keyframes achievementSweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(120%)} }
+    .achievement-unlock-progress > span { display:block; height:100%; width:100%; background:#39ff14; transform-origin:left; animation:unlockProgress 5.2s linear forwards; }
+    @keyframes achievementIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes achievementOut { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(12px)} }
     @keyframes unlockProgress { from{transform:scaleX(1)} to{transform:scaleX(0)} }
-    .achievement-unlock.hide { animation:achievementOut .38s ease forwards; }
+    .achievement-unlock.hide { animation:achievementOut .24s var(--motion-ease) forwards; }
+    .btn-monster-plus { box-shadow:0 0 24px color-mix(in srgb,var(--flavor-color,#39ff14) 22%, transparent); }
+    .btn-monster-plus:hover { box-shadow:0 0 28px color-mix(in srgb,var(--flavor-color,#39ff14) 36%, transparent); }
+    .counter-pulse { animation:counterPulse .3s var(--motion-ease); }
+    @keyframes counterPulse { 0%{transform:scale(1);color:var(--pulse-color,#39ff14)} 50%{transform:scale(1.14);color:var(--pulse-color,#39ff14)} 100%{transform:scale(1);color:inherit} }
+    .rank-row, .podium-slot { transition:transform var(--motion-standard) var(--motion-ease), opacity var(--motion-standard) var(--motion-ease); will-change:transform; }
+    .rank-count, .podium-count { transition:transform var(--motion-fast) var(--motion-ease); }
+    .count-change { animation:countChange .28s var(--motion-ease); }
+    @keyframes countChange { 0%{transform:scale(1)} 50%{transform:scale(1.12)} 100%{transform:scale(1)} }
+    .flavor-accent { border-left:3px solid var(--flavor-color,#39ff14) !important; }
+    .modal-panel { animation:modalIn .3s var(--motion-ease) both; }
+    @keyframes modalIn { from{opacity:0;transform:translateY(10px) scale(.985)} to{opacity:1;transform:translateY(0) scale(1)} }
+    @media (max-width:639px){ .modal-panel{animation:modalInMobile .3s var(--motion-ease) both;} }
+    @keyframes modalInMobile { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
     @media (min-width:720px){ .comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
     @media (min-width:1100px){ .comparison-grid{grid-template-columns:repeat(3,minmax(0,1fr));} }
     @media (max-width:900px){ .profile-main-grid{grid-template-columns:1fr;} }
@@ -258,10 +273,6 @@
     .achievement-reveal-art { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#09090b; }
     .achievement-reveal-content { padding:16px 18px 18px; }
     .achievement-reveal-card h3 { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; letter-spacing:.04em; line-height:1; }
-    .achievement-shards { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:4; }
-    .achievement-shard { position:absolute; left:50%; top:48%; width:18px; height:56px; border:1px solid rgba(57,255,20,.65); background:linear-gradient(180deg,rgba(128,255,0,.34),rgba(57,255,20,.05)); box-shadow:0 0 12px rgba(57,255,20,.25); opacity:0; transform:translate(-50%,-50%); animation:shardBurst .9s cubic-bezier(.16,.82,.28,1) var(--delay) forwards; clip-path:polygon(50% 0,100% 100%,0 100%); }
-    .achievement-crack { position:absolute; inset:8%; z-index:6; pointer-events:none; opacity:0; animation:crackFlash .65s ease .08s forwards; }
-    .achievement-crack path { fill:none; stroke:#d7ffd1; stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 0 8px rgba(57,255,20,.9)); }
     .achievement-reveal-label { position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:8; letter-spacing:.28em; font-size:11px; font-weight:900; color:#39ff14; text-transform:uppercase; white-space:nowrap; text-shadow:0 0 16px rgba(57,255,20,.75); }
     @keyframes revealCardIn { 0%{opacity:0;transform:scale(.68) translateY(28px);filter:blur(7px)} 55%{opacity:1;transform:scale(1.035) translateY(0);filter:blur(0)} 100%{opacity:1;transform:scale(1) translateY(0)} }
     @keyframes revealCardInstant { 0%{opacity:0;transform:scale(.96)} 100%{opacity:1;transform:scale(1)} }
@@ -297,21 +308,6 @@
 
     @media (max-width:640px){ .profile-section{padding:16px;border-radius:22px;} .comparison-row{grid-template-columns:30px 76px minmax(0,1fr) auto;gap:8px;padding:10px;} .comparison-label{font-size:11px;} .comparison-value{font-size:17px;} #achievement-unlock-container{left:16px;right:16px;bottom:16px;width:auto;} .achievement-unlock-media{width:62px;height:62px;} }
 
-
-    /* movimento: curto, sem quique */
-    .achievement-shards,.achievement-crack{display:none!important}
-    .achievement-reveal-card,.achievement-reveal-card.instant{animation:surge .32s cubic-bezier(.2,.8,.2,1) both!important}
-    @keyframes surge{from{opacity:0;transform:translateY(14px)}}
-    @keyframes sobe{from{opacity:0;transform:translateY(100%)}}
-    #register-modal.flex>*,#confirm-modal.flex>*{animation:surge .26s cubic-bezier(.2,.8,.2,1)}
-    @media(max-width:639px){#register-modal.flex>*{animation-name:sobe}}
-    #submit-entry-btn{background:var(--sabor,#39ff14)!important;transition:background .2s}
-    #register-modal>*{border-top-color:var(--sabor,#26262b)!important;transition:transform .2s}
-    .fx{position:fixed;z-index:100;pointer-events:none}
-    .reacoes{display:flex;gap:4px;margin-top:6px}
-    .reacoes button{border:1px solid #26262b;border-radius:99px;padding:2px 8px;font-size:12px}
-    .reacoes button[aria-pressed=true]{border-color:#39ff14;background:#39ff1420}
-    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -323,7 +319,7 @@
 
   <!-- Modal de Confirmação de Exclusão -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-in">
+    <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-6 max-w-sm w-full shadow-2xl modal-panel">
       <div class="flex items-center gap-3 mb-3">
         <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -347,7 +343,7 @@
   </div>
 
   <!-- Modal de descoberta de conquista -->
-  <div id="achievement-reveal-modal" class="hidden fixed inset-0 items-center justify-center p-3 sm:p-5">
+  <div id="achievement-reveal-modal" class="hidden fixed inset-0 items-end sm:items-center justify-center p-0 sm:p-5">
     <div class="achievement-reveal-backdrop" data-close-achievement></div>
     <div id="achievement-reveal-stage" class="achievement-reveal-stage">
       <button type="button" class="achievement-reveal-close" data-close-achievement aria-label="Fechar conquista">
@@ -358,7 +354,7 @@
 
   <!-- Hub de Perfil do Competidor -->
   <div id="profile-modal" class="profile-modal-layer fixed inset-0 z-[90] hidden items-center justify-center bg-black/95 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl w-full max-w-6xl max-h-[96vh] overflow-hidden shadow-2xl animate-in flex flex-col">
+    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl w-full max-w-6xl max-h-[96vh] overflow-hidden shadow-2xl modal-panel flex flex-col">
       <div class="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-[#26262b] shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <span class="w-2.5 h-7 rounded-sm bg-[#39ff14] neon-glow"></span>
@@ -556,11 +552,12 @@
           <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-widest text-[#39ff14]">Competidor Ativo</p>
             <h2 id="user-name" class="text-xl sm:text-2xl font-bold text-white truncate">Carregando...</h2>
-            <p id="user-email" class="text-xs text-gray-400 truncate"></p>
-            <div class="flex items-center gap-3 mt-1.5 text-xs text-gray-300">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1.5 text-xs text-gray-300">
               <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14] text-sm">0</strong></span>
               <span class="text-gray-600">•</span>
               <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
+              <span class="text-gray-600">•</span>
+              <span id="rivalry-note" class="text-gray-500">—</span>
             </div>
           </div>
         </div>
@@ -577,8 +574,8 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0"/>
             </svg>
-            <span>Perfil</span>
           </button>
+          <button id="repeat-last-btn" type="button" class="hidden md:inline-flex h-[42px] px-3 rounded-xl border border-[#26262b] bg-[#0d0d0f] text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/35 transition items-center gap-2" title="Repetir última lata">↻ <span>Repetir</span></button>
           <button
             id="open-register-btn"
             type="button"
@@ -732,10 +729,10 @@
       doc,
       addDoc,
       setDoc,
-      deleteDoc,
-      onSnapshot,
       updateDoc,
-      deleteField
+      deleteDoc,
+      deleteField,
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
@@ -800,6 +797,11 @@
     let profileChartUid = null;
     let profileChartMonth = null;
     let profileChartTooltipTimer = null;
+    let achievementUnlockTimer = null;
+    let lastUndoTimer = null;
+    let isSavingEntry = false;
+    let lastRankSnapshot = null;
+    let lastPodiumSnapshot = null;
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -831,51 +833,248 @@
       if (!achievementUnlockRunning) showNextAchievementUnlock();
     }
 
-    function playAchievementChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.05, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
-        gain.connect(ctx.destination);
-        [523.25, 659.25, 783.99].forEach((freq, index) => {
-          const osc = ctx.createOscillator();
-          osc.type = 'sine'; osc.frequency.value = freq; osc.connect(gain);
-          osc.start(now + index * 0.08); osc.stop(now + 0.45 + index * 0.08);
-        });
-        setTimeout(() => ctx.close().catch(() => {}), 1300);
-      } catch (_) {}
+    function showNextAchievementUnlock(){
+      const next=achievementUnlockQueue.shift();
+      if(!next){ achievementUnlockRunning=false; return; }
+      achievementUnlockRunning=true;
+      openAchievementReveal(next,true);
+      clearTimeout(achievementUnlockTimer);
+      achievementUnlockTimer=setTimeout(()=>{ closeAchievementReveal(); achievementUnlockTimer=setTimeout(showNextAchievementUnlock,180); },5200);
     }
 
-    let achTimer;
-    function showNextAchievementUnlock() {
-      const next = achievementUnlockQueue.shift();
-      if (!next) { achievementUnlockRunning = false; return; }
-      achievementUnlockRunning = true;
-      openAchievementReveal(next, true);
-      playAchievementChime();
-      if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
-      clearTimeout(achTimer);
-      achTimer = setTimeout(closeAchievementReveal, 5200);
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
+
+    function formatRelativeDate(entry) {
+      const today = getTodayISO();
+      let datePart = entry.date || today;
+      if (datePart === today) {
+        datePart = 'hoje';
+      } else {
+        const [y, m, d] = datePart.split('-');
+        if (y && m && d) datePart = `${d}/${m}`;
+      }
+      if (entry.createdAt) {
+        const dt = new Date(entry.createdAt);
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        return `${datePart} às ${hh}:${mm}`;
+      }
+      return datePart;
+    }
+
+    function getFlavorColor(flavorName) {
+      const found = FLAVORS.find(f => f.name === flavorName);
+      return found ? found.color : '#39ff14';
+    }
+
+    function getAvatarFallback(name) {
+      const letter = (name || 'M').trim().charAt(0).toUpperCase();
+      return `https://placehold.co/96x96/1c1c20/39ff14?text=${encodeURIComponent(letter)}`;
+    }
+
+    const CAN_PRICE = 10;
+    const CAN_LITERS = 0.473;
+
+    function formatBRL(value) {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0);
+    }
+
+    function formatDateFull(value) {
+      if (!value) return '—';
+      const [y, m, d] = String(value).split('-');
+      return y && m && d ? `${d}/${m}/${y}` : String(value);
+    }
+
+    function getProfileStats(uid) {
+      const entries = allEntries.filter(entry => entry.uid === uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const byFlavor = {};
+      const byYear = {};
+      entries.forEach(entry => {
+        const flavor = entry.flavor || 'Original Green';
+        const year = String(entry.year || (entry.date || '').slice(0, 4) || '—');
+        byFlavor[flavor] = (byFlavor[flavor] || 0) + 1;
+        byYear[year] = (byYear[year] || 0) + 1;
+      });
+      const favorite = Object.entries(byFlavor).sort((a, b) => b[1] - a[1])[0];
+      const total = entries.length;
+      return {
+        entries, total,
+        liters: total * CAN_LITERS,
+        spent: total * CAN_PRICE,
+        favoriteFlavor: favorite ? favorite[0] : '—',
+        favoriteCount: favorite ? favorite[1] : 0,
+        byFlavor, byYear,
+        currentYearCount: entries.filter(e => String(e.year || (e.date || '').slice(0, 4)) === String(selectedYear)).length
+      };
+    }
+
+    const COMPARISONS = [
+      { value: 20, label: '1 podrão do Silvio', emoji: '🌭' },
+      { value: 25, label: '2 booster de Pokémon', emoji: '🃏' },
+      { value: 30, label: '1 kg de filé de frango', emoji: '🍗' },
+      { value: 35, label: '1 coquinha gelada + hamburgão', emoji: '🥤' },
+      { value: 40, label: 'meia entrada no cinema', emoji: '🎬' },
+      { value: 50, label: '2 cartelas de ovo', emoji: '🥚' },
+      { value: 60, label: 'camiseta do Ben 10', emoji: '👕' },
+      { value: 70, label: 'caderno do Harry Potter', emoji: '📓' },
+      { value: 80, label: 'fone de ouvido da Hello Kitty', emoji: '🎧' },
+      { value: 100, label: 'rodízio do bom', emoji: '🍽️' },
+      { value: 120, label: 'tênis falsificado da Adidas', emoji: '👟' },
+      { value: 150, label: '1 martelo e 5 pregos', emoji: '🔨' },
+      { value: 200, label: '2 entradas Hopi Hari', emoji: '🎢' },
+      { value: 250, label: '1 pista Ataque do Tubarão Hot Wheels', emoji: '🦈' },
+      { value: 300, label: '1 calça jeans para adolescente', emoji: '👖' },
+      { value: 350, label: '1 smartwatch Xiaomi', emoji: '⌚' },
+      { value: 400, label: '1 kg de Wagyu', emoji: '🥩' },
+      { value: 500, label: 'GTA VI', emoji: '🎮' },
+      { value: 600, label: 'tinta Suvinil de 20L', emoji: '🎨' },
+      { value: 700, label: 'Xbox 360 usado', emoji: '🎮' },
+      { value: 800, label: 'kit disco de freio Fiat Argo', emoji: '🚗' },
+      { value: 1000, label: 'aluguel de kitnet', emoji: '🏠' },
+      { value: 1200, label: '2 aulas de tênis profissional', emoji: '🎾' },
+      { value: 1500, label: '1 notebook da Xuxa usado', emoji: '💻' },
+      { value: 2000, label: 'iPhone 15 usado', emoji: '📱' },
+      { value: 2500, label: '30 m² de porcelanato', emoji: '🧱' },
+      { value: 3000, label: 'Xbox Series S usado', emoji: '🎮' },
+      { value: 4000, label: 'RTX 4060', emoji: '🖥️' },
+      { value: 5000, label: '1 viagem para Fernando de Noronha', emoji: '🏝️' },
+      { value: 6000, label: 'Moto CG 125 2006 usada — 860 mil km rodados', emoji: '🏍️' },
+      { value: 7500, label: 'guarda-roupas planejado', emoji: '🗄️' },
+      { value: 10000, label: 'Fiat Uno 2002', emoji: '🚗' }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id:'a01', name:'Primeira Lata', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🥫', description:'O começo de uma história que provavelmente não precisava começar.', asset:'achievement-01.webp', check: ctx => ctx.total >= 1 },
+      { id:'a02', name:'Entrou no Ritmo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'⚡', description:'Já deixou de ser curiosidade e virou hábito.', asset:'achievement-02.webp', check: ctx => ctx.total >= 10 },
+      { id:'a03', name:'Sem Medo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🟢', description:'A latinha já faz parte da rotina.', asset:'achievement-03.webp', check: ctx => ctx.total >= 25 },
+      { id:'a04', name:'Aquecendo os Motores', category:'Consumo', rarity:'Raro', rarityColor:'#38bdf8', icon:'🔥', description:'Cinquenta. Ainda dá tempo de parar. Talvez.', check: ctx => ctx.total >= 50 },
+      { id:'a05', name:'Já Era', category:'Consumo', rarity:'Épico', rarityColor:'#c084fc', icon:'💀', description:'Você oficialmente perdeu a conta faz tempo.', check: ctx => ctx.total >= 100 },
+      { id:'a06', name:'Sem Salvação', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'☠️', description:'Nesse ponto, o mercado já conhece seu CPF.', check: ctx => ctx.total >= 250 },
+      { id:'a07', name:'Lenda do Monster', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Seu nome merece ficar gravado na lata.', check: ctx => ctx.total >= 500 },
+      { id:'a08', name:'Você É Monster', category:'Consumo', rarity:'Mítico', rarityColor:'#ef4444', icon:'💚', description:'Não é mais consumo. É identidade.', check: ctx => ctx.total >= 1000 },
+      { id:'a09', name:'Colecionador', category:'Coleção', rarity:'Comum', rarityColor:'#9ca3af', icon:'🎨', description:'Você não bebe Monster. Você explora o catálogo.', check: ctx => Object.keys(ctx.byFlavor).length >= 5 },
+      { id:'a10', name:'Explorador de Sabores', category:'Coleção', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌈', description:'Já provou coisa suficiente para ter opinião sobre tudo.', check: ctx => Object.keys(ctx.byFlavor).length >= 10 },
+      { id:'a12', name:'Original Lover', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🍏', description:'O clássico nunca sai de moda.', check: ctx => (ctx.byFlavor['Original Green'] || 0) >= 25 },
+      { id:'a13', name:'Mango Master', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🥭', description:'Manga virou estilo de vida.', check: ctx => (ctx.byFlavor['Mango Loco'] || 0) >= 25 },
+      { id:'a14', name:'White Hunter', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'⚪', description:'O branco venceu de novo.', check: ctx => (ctx.byFlavor['Ultra White'] || 0) >= 25 },
+      { id:'a15', name:'Strawberry Fan', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🍓', description:'Você e morango já têm uma história séria.', check: ctx => (ctx.byFlavor['Ultra Strawberry Dreams'] || 0) >= 25 },
+      { id:'a16', name:'Sete Dias', category:'Frequência', rarity:'Comum', rarityColor:'#9ca3af', icon:'📅', description:'Uma semana inteira deixando rastros no ranking.', check: ctx => new Set(ctx.entries.map(e => e.date).filter(Boolean)).size >= 7 },
+      { id:'a17', name:'Constância', category:'Frequência', rarity:'Raro', rarityColor:'#38bdf8', icon:'📆', description:'Não importa o mês. A latinha aparece.', check: ctx => new Set(ctx.entries.map(e => e.date).filter(Boolean)).size >= 30 },
+      { id:'a18', name:'Ano de Monster', category:'Frequência', rarity:'Lendário', rarityColor:'#fbbf24', icon:'🗓️', description:'Janeiro a dezembro. Sem intervalo.', check: ctx => Object.values(ctx.monthsByYear).some(set => set.size === 12) },
+      { id:'a19', name:'Subiu no Pódio', category:'Ranking', rarity:'Raro', rarityColor:'#38bdf8', icon:'🥉', description:'Finalmente alguém vai ter que te respeitar.', check: ctx => ctx.selectedRank && ctx.selectedRank <= 3 },
+      { id:'a20', name:'Quase Rei', category:'Ranking', rarity:'Épico', rarityColor:'#c084fc', icon:'🥈', description:'Faltou pouco. Bem pouco.', check: ctx => ctx.selectedRank === 2 },
+      { id:'a21', name:'Rei do Ranking', category:'Ranking', rarity:'Épico', rarityColor:'#c084fc', icon:'🥇', description:'O trono é seu.', check: ctx => ctx.selectedRank === 1 },
+      { id:'a22', name:'Bi-Campeão', category:'Ranking', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Um título pode ser sorte. Dois já são currículo.', check: ctx => ctx.firstPlaceYears >= 2 },
+      { id:'a23', name:'Primeiros R$ 100', category:'Dinheiro', rarity:'Comum', rarityColor:'#9ca3af', icon:'💸', description:'Parabéns. Já dava para comprar um monte de coisa.', check: ctx => ctx.spent >= 100 },
+      { id:'a24', name:'Queimador de Dinheiro', category:'Dinheiro', rarity:'Épico', rarityColor:'#c084fc', icon:'💰', description:'Mil reais evaporaram em latinhas.', check: ctx => ctx.spent >= 1000 },
+      { id:'a25', name:'Eu Poderia Ter Comprado um Uno', category:'Dinheiro', rarity:'Lendário', rarityColor:'#fbbf24', icon:'🚗', description:'Você bebeu um Fiat Uno 2002 inteiro.', check: ctx => ctx.spent >= 10000 },
+      { id:'a26', name:'Sem Freio', category:'Frequência', rarity:'Épico', rarityColor:'#c084fc', icon:'📈', description:'O mês mal começou e você já resolveu acelerar.', check: ctx => Object.values(ctx.byMonth).some(count => count >= 10) },
+      { id:'a27', name:'Coruja', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌙', description:'Você não estava dormindo. A Monster agradece.', check: ctx => ctx.entries.some(e => { if (!e.createdAt) return false; const h = new Date(e.createdAt).getHours(); return h >= 0 && h < 5; }) },
+      { id:'a28', name:'Monster em Família', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'👨‍👩‍👧‍👦', description:'O caos foi organizado em família.', check: ctx => Object.values(ctx.uniqueUsersByDate).some(set => set.size >= 3 && set.has(ctx.uid)) },
+      { id:'a29', name:'Coleção de Troféus', category:'Meta', rarity:'Épico', rarityColor:'#c084fc', icon:'🏆', description:'Você começou a montar seu inventário.', check: ctx => ctx.baseUnlockedCount >= 10 },
+      { id:'a30', name:'Monstro Final', category:'Meta', rarity:'Mítico', rarityColor:'#ef4444', icon:'💀', description:'Poucos chegam até aqui. Você chegou.', check: ctx => ctx.baseUnlockedCount >= 20 }
+    ];
+
+    function getYearRanking(year) {
+      const counts = {};
+      allEntries.forEach(e => {
+        if (String(e.year || (e.date || '').slice(0,4)) !== String(year) || !e.uid) return;
+        counts[e.uid] = (counts[e.uid] || 0) + 1;
+      });
+      return Object.entries(counts).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([uid,count], idx) => ({ uid, count, rank: idx + 1 }));
+    }
+
+    function buildAchievementContext(uid, stats) {
+      const monthsByYear = {};
+      const byMonth = {};
+      const uniqueUsersByDate = {};
+      stats.entries.forEach(e => {
+        const date = e.date || '';
+        const ym = date ? date.slice(0,7) : '';
+        const year = date ? date.slice(0,4) : '';
+        const month = date ? date.slice(5,7) : '';
+        if (ym) byMonth[ym] = (byMonth[ym] || 0) + 1;
+        if (year && month) {
+          monthsByYear[year] ||= new Set();
+          monthsByYear[year].add(month);
+        }
+      });
+      allEntries.forEach(e => {
+        if (!e.date) return;
+        uniqueUsersByDate[e.date] ||= new Set();
+        if (e.uid) uniqueUsersByDate[e.date].add(e.uid);
+      });
+      const yearlyFirsts = new Set();
+      for (const year of [...new Set(allEntries.map(e => String(e.year || (e.date || '').slice(0,4))).filter(Boolean))]) {
+        const top = getYearRanking(year)[0];
+        if (top && top.uid === uid) yearlyFirsts.add(year);
+      }
+      const selectedRank = getYearRanking(selectedYear).find(x => x.uid === uid)?.rank || null;
+      return {
+        ...stats,
+        uid,
+        selectedRank,
+        firstPlaceYears: yearlyFirsts.size,
+        monthsByYear,
+        byMonth,
+        uniqueUsersByDate,
+        baseUnlockedCount: 0
+      };
+    }
+
+    function getAchievementStates(uid, stats) {
+      const ctx = buildAchievementContext(uid, stats);
+      ctx.baseUnlockedCount = ACHIEVEMENTS.filter(a => a.id !== 'a29' && a.id !== 'a30').filter(a => a.check(ctx)).length;
+      return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
+    }
+
+    const ACHIEVEMENT_GOALS = {
+      a01:'Registrar 1 Monster', a02:'Chegar a 10 latas', a03:'Chegar a 25 latas', a04:'Chegar a 50 latas',
+      a05:'Chegar a 100 latas', a06:'Chegar a 250 latas', a07:'Chegar a 500 latas', a08:'Chegar a 1.000 latas',
+      a09:'Registrar 5 sabores diferentes', a10:'Registrar 10 sabores diferentes', a12:'Registrar 25 Original Green',
+      a13:'Registrar 25 Mango Loco', a14:'Registrar 25 Ultra White', a15:'Registrar 25 Strawberry Dreams',
+      a16:'Registrar Monster em 7 dias diferentes', a17:'Registrar Monster em 30 dias diferentes', a18:'Registrar Monster em todos os meses do ano',
+      a19:'Entrar no Top 3', a20:'Terminar o ano em 2º lugar', a21:'Terminar o ano em 1º lugar', a22:'Terminar 2 anos em 1º lugar',
+      a23:'Gastar R$ 100', a24:'Gastar R$ 1.000', a25:'Gastar R$ 10.000', a26:'Registrar 10 Monster em um único mês',
+      a27:'Registrar uma lata entre 00h e 05h', a28:'3 pessoas registrarem no mesmo dia', a29:'Desbloquear 10 conquistas', a30:'Desbloquear 20 conquistas'
+    };
+    function getAchievementGoal(id){ return ACHIEVEMENT_GOALS[id] || 'Desbloqueio especial'; }
+
+    function renderAchievementCard(a) {
+      const locked = !a.unlocked;
+      const art = a.asset
+        ? `<img class="achievement-art ${locked ? 'opacity-35 grayscale' : ''}" src="${escapeHtml(a.asset)}" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
+        : `<div class="achievement-placeholder ${locked ? 'grayscale' : ''}">${a.icon}</div>`;
+      return `<article class="achievement-card ${locked ? 'locked' : 'is-unlocked'}" data-achievement-id="${escapeHtml(a.id)}" tabindex="0" aria-label="${escapeHtml(a.name)}">
+        <span class="achievement-state ${locked ? 'text-gray-400' : 'text-[#39ff14]'}">${locked ? '🔒 BLOQUEADA' : '✓ DESBLOQUEADA'}</span>
+        ${art}
+        <div class="achievement-info">
+          <div class="flex items-center justify-between gap-2"><span class="achievement-rarity" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[9px] text-gray-600 uppercase tracking-wider">${escapeHtml(a.category)}</span></div>
+          <h5 class="font-display text-lg font-bold text-white leading-tight mt-1">${escapeHtml(a.name)}</h5>
+          <div class="text-[10px] text-gray-600 mt-1 uppercase tracking-wider font-bold">Clique para ver</div>
+        </div>
+        <div class="achievement-hover-panel">
+          <p class="text-[10px] uppercase tracking-[.16em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</p>
+          <p class="text-xs text-white font-semibold mt-1 leading-snug">${escapeHtml(a.description)}</p>
+          <p class="text-[10px] text-gray-500 mt-2 leading-snug"><strong class="text-gray-300">Meta:</strong> ${escapeHtml(getAchievementGoal(a.id))}</p>
+        </div>
+      </article>`;
+    }
+
+    function achievementSeenKey(uid, id){ return `monster_rank_achievement_seen_${uid}_${id}`; }
+
     function openAchievementReveal(a, animate=true){
       const modal=document.getElementById('achievement-reveal-modal');
       const stage=document.getElementById('achievement-reveal-stage');
       if(!modal || !stage) return;
       stage.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
       const art=a.asset ? `<img src="${escapeHtml(a.asset)}" class="achievement-reveal-art" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">` : `<div class="achievement-reveal-art flex items-center justify-center text-[96px]">${a.icon}</div>`;
-      const shards=Array.from({length:12},(_,i)=>{
-        const angle=(Math.PI*2*i/12);
-        const x=Math.round(Math.cos(angle)*(130+(i%3)*38));
-        const y=Math.round(Math.sin(angle)*(150+(i%2)*45));
-        const r=Math.round((i%2?1:-1)*(25+i*9));
-        return `<span class="achievement-shard" style="--x:${x}px;--y:${y}px;--r:${r}deg;--delay:${(i*0.018).toFixed(2)}s"></span>`;
-      }).join('');
-      const crack=`<svg class="achievement-crack" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0 L47 20 L55 31 L48 45 L58 57 L47 72 L53 100 M47 20 L30 16 M55 31 L73 20 M48 45 L27 55 M58 57 L77 67 M47 72 L33 86"/></svg>`;
       const card=document.createElement('div');
       card.className=`achievement-reveal-card achievement-reveal-runtime ${animate?'':'instant'}`;
       card.innerHTML=`
@@ -888,7 +1087,6 @@
         </div>`;
       stage.appendChild(card);
       if(animate){
-        const shardWrap=document.createElement('div'); shardWrap.className='achievement-shards achievement-reveal-runtime'; shardWrap.innerHTML=shards+crack; stage.appendChild(shardWrap);
         const label=document.createElement('div'); label.className='achievement-reveal-label achievement-reveal-runtime'; label.textContent='CONQUISTA DESBLOQUEADA'; stage.appendChild(label);
       }
       modal.classList.remove('hidden'); modal.classList.add('flex');
@@ -896,8 +1094,6 @@
 
     function closeAchievementReveal(){
       const modal=document.getElementById('achievement-reveal-modal');
-      clearTimeout(achTimer);
-      if(achievementUnlockRunning) achTimer=setTimeout(showNextAchievementUnlock,260);
       if(!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex');
       document.getElementById('achievement-reveal-stage')?.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
     }
@@ -1020,6 +1216,12 @@
       });
     }
 
+    function exportUserHistory(uid){
+      const entries=allEntries.filter(e=>e.uid===uid).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+      const profile=allProfiles[uid]||{}; const payload={exportedAt:new Date().toISOString(),profile:{uid,name:profile.displayName||'Competidor'},entries};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`monster-rank-${uid.slice(0,8)}.json`; a.click(); URL.revokeObjectURL(url);
+    }
+
     function openProfileHub(uid) {
       if (!uid) return;
       const profile = allProfiles[uid] || {};
@@ -1057,7 +1259,7 @@
 
       container.innerHTML=`
         <div class="space-y-5">
-          <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">${escapeHtml(profile.email||'')}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div></div></div></section>
+          <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div><div class="flex items-center gap-2 mt-3"><button type="button" id="export-profile-btn" class="px-3 py-2 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/30 transition">Exportar histórico</button></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div></div></div></section>
 
           <section class="profile-section"><div class="flex items-end justify-between gap-4 mb-4"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Inventário</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Conquistas</h4><p class="text-xs text-gray-500 mt-1">Medalhas desbloqueadas ficam expostas no perfil.</p></div><div class="shrink-0 rounded-xl border border-[#39ff14]/20 bg-[#39ff14]/5 px-3 py-2 text-right"><p class="text-[9px] uppercase tracking-widest text-gray-500">Desbloqueadas</p><p class="font-display text-2xl font-bold text-[#39ff14]">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div></div><div class="achievement-grid max-h-[620px] overflow-y-auto pr-1">${achievementGrid}</div></section>
 
@@ -1068,6 +1270,7 @@
 
       bindAchievementCards(uid, achievementStates);
       bindMonthChart(stats, uid);
+      document.getElementById('export-profile-btn')?.addEventListener('click',()=>exportUserHistory(uid));
       const modal=document.getElementById('profile-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('profile-open');
     }
@@ -1099,10 +1302,17 @@
     // =========================================================================
     // 4. SELETOR DE SABORES NO MODAL
     // =========================================================================
+    function syncRegisterFlavorColor(flavorName){
+      const color=getFlavorColor(flavorName)||'#39ff14';
+      document.getElementById('open-register-btn')?.style.setProperty('--flavor-color',color);
+      document.getElementById('submit-entry-btn')?.style.setProperty('--flavor-color',color);
+    }
+
     function renderFlavorButtons() {
       const grid = document.getElementById('flavor-grid');
       const hiddenInput = document.getElementById('selected-flavor');
       grid.innerHTML = '';
+      syncRegisterFlavorColor(hiddenInput.value || 'Original Green');
 
       FLAVORS.forEach(flavor => {
         const isSelected = hiddenInput.value === flavor.name;
@@ -1119,6 +1329,7 @@
         `;
         btn.addEventListener('click', () => {
           hiddenInput.value = flavor.name;
+          syncRegisterFlavorColor(flavor.name);
           renderFlavorButtons();
         });
         grid.appendChild(btn);
@@ -1211,6 +1422,7 @@
           displayName: user.displayName || 'Primo Competidor',
           email: user.email || '',
           photoURL: user.photoURL || '',
+          email: deleteField(),
           updatedAt: Date.now()
         }, { merge: true });
       } catch (err) {
@@ -1236,7 +1448,7 @@
 
         const displayName = user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
         document.getElementById('user-name').textContent = displayName;
-        document.getElementById('user-email').textContent = user.email || (isAnon ? 'Entre com Google para usar sua foto e nome' : '');
+        updateRepeatLastButton();
         const avatarEl = document.getElementById('user-avatar');
         avatarEl.src = user.photoURL || getAvatarFallback(displayName);
         avatarEl.onerror = () => { avatarEl.src = getAvatarFallback(displayName); };
@@ -1334,7 +1546,6 @@
         });
         await saveUserProfile(currentUser);
         showToast(`+1 ${flavor} registrado! ⚡`, 'success');
-        celebrar(flavor);
         if (year !== selectedYear) {
           selectedYear = year;
           document.getElementById('year-selector').value = year;
@@ -1362,6 +1573,18 @@
     // =========================================================================
     // 7. CÁLCULO E RENDERIZAÇÃO DO DASHBOARD
     // =========================================================================
+    function checkRivalry(ranking){
+      if(!currentUser)return;
+      const my=ranking.find(r=>r.uid===currentUser.uid); if(!my)return;
+      const myRank=ranking.findIndex(r=>r.uid===currentUser.uid)+1;
+      const old=lastRankSnapshot?.find(r=>r.uid===currentUser.uid);
+      if(old&&old.rank>myRank) showToast(`Você passou ${old.rank-myRank} posição${old.rank-myRank===1?'':'ões'}! 🏆`,'success');
+      if(old&&old.rank<myRank){ const passed=ranking[myRank-2]; if(passed) showToast(`${passed.name} passou você. Faltam ${Math.max(0,my.count-passed.count)} latas para recuperar. 😈`,'info'); }
+      const note=document.getElementById('rivalry-note');
+      if(note){ if(myRank===1) note.textContent='Você está no topo. 👑'; else { const ahead=ranking[myRank-2]; const gap=Math.max(0,ahead.count-my.count); note.textContent=`Faltam ${gap} lata${gap===1?'':'s'} para passar ${ahead.name}.`; } }
+      lastRankSnapshot=ranking.map(r=>({uid:r.uid,rank:r.rank,count:r.count}));
+    }
+
     function renderAll() {
       // Atualizar labels do ano
       document.getElementById('banner-year').textContent = selectedYear;
@@ -1425,6 +1648,7 @@
         document.getElementById('user-total-cans').textContent = myStats ? myStats.count : 0;
         document.getElementById('user-fav-flavor').textContent = myStats ? myStats.favoriteFlavor : '—';
         document.getElementById('user-rank-badge').textContent = myIndex >= 0 ? `#${myIndex + 1}` : '#--';
+        checkRivalry(ranking);
       }
 
       renderPodium(ranking);
@@ -1433,136 +1657,50 @@
       renderFeed(yearEntries);
     }
 
-    function renderPodium(ranking) {
-      const container = document.getElementById('podium-container');
-      if (ranking.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-3 text-center py-10 text-gray-500 text-sm">
-            Nenhuma lata registrada em ${selectedYear} ainda.<br/>
-            <span class="text-[#39ff14]">Clique em +1 MONSTER para estrear o pódio!</span>
-          </div>
-        `;
-        return;
-      }
-
-      const first = ranking[0] || null;
-      const second = ranking[1] || null;
-      const third = ranking[2] || null;
-
-      // Ordem visual: 2º (esquerda), 1º (centro mais alto), 3º (direita)
-      const slots = [
-        { data: second, pos: 2, height: 'h-24 sm:h-28', color: '#d1d5db', border: 'border-gray-400', label: '2º' },
-        { data: first, pos: 1, height: 'h-32 sm:h-40', color: '#fbbf24', border: 'border-amber-400', label: '1º' },
-        { data: third, pos: 3, height: 'h-20 sm:h-24', color: '#d97706', border: 'border-amber-700', label: '3º' }
-      ];
-
-      container.innerHTML = slots.map(slot => {
-        if (!slot.data) {
-          return `
-            <div class="flex flex-col items-center justify-end opacity-40">
-              <div class="w-12 h-12 rounded-full bg-[#1f1f24] border border-dashed border-gray-600 mb-2 flex items-center justify-center text-gray-500 text-sm font-bold">${slot.label}</div>
-              <div class="w-full ${slot.height} rounded-t-2xl bg-[#1a1a1f] border border-b-0 border-[#26262b] flex items-center justify-center text-xs text-gray-500">Vago</div>
-            </div>
-          `;
-        }
-        const avatar = slot.data.photo || getAvatarFallback(slot.data.name);
-        return `
-          <div class="flex flex-col items-center justify-end">
-            <div class="relative mb-2">
-              <img
-                src="${escapeHtml(avatar)}"
-                onerror="this.src='${getAvatarFallback(slot.data.name)}'"
-                alt="${escapeHtml(slot.data.name)}"
-                class="${slot.pos === 1 ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-16 sm:h-16'} rounded-full object-cover border-2 ${slot.border} shadow-lg"
-              />
-              <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-black" style="background:${slot.color}">
-                ${slot.label}
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm font-bold text-white truncate max-w-full px-1 mt-1 text-center">${escapeHtml(slot.data.name)}</p>
-            <button type="button" data-profile-uid="${escapeHtml(slot.data.uid)}" class="profile-link-btn mt-1.5 px-2.5 py-1 rounded-lg border border-[#26262b] text-[9px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 transition">Perfil</button>
-            <div class="w-full ${slot.height} mt-2 rounded-t-2xl border border-b-0 flex flex-col items-center justify-center px-1"
-                 style="background: linear-gradient(180deg, ${slot.color}22 0%, #141416 100%); border-color: ${slot.color}55;">
-              <span class="font-display text-2xl sm:text-4xl font-bold leading-none" style="color:${slot.color}">${slot.data.count}</span>
-              <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mt-0.5">${slot.data.count === 1 ? 'lata' : 'latas'}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.profile-link-btn').forEach(btn => {
-        btn.addEventListener('click', () => openProfileHub(btn.dataset.profileUid));
+    function renderPodium(ranking){
+      const container=document.getElementById('podium-container');
+      if(!ranking.length){container.innerHTML=`<div class="col-span-3 text-center py-10 text-gray-500 text-sm">Nenhuma lata registrada em ${selectedYear} ainda.<br/><span class="text-[#39ff14]">Clique em +1 MONSTER para estrear o pódio!</span></div>`;lastPodiumSnapshot=null;return;}
+      const slots=[{data:ranking[1]||null,pos:2,height:'h-24 sm:h-28',color:'#d1d5db',label:'2º'},{data:ranking[0]||null,pos:1,height:'h-32 sm:h-40',color:'#fbbf24',label:'1º'},{data:ranking[2]||null,pos:3,height:'h-20 sm:h-24',color:'#d97706',label:'3º'}];
+      const previous=lastPodiumSnapshot||{};
+      slots.forEach(slot=>{
+        let el=container.querySelector(`[data-podium-pos="${slot.pos}"]`);
+        const firstOpen=!el;
+        if(!el){el=document.createElement('div');el.dataset.podiumPos=slot.pos;el.className='podium-slot flex flex-col items-center justify-end';container.appendChild(el);}
+        if(!slot.data){el.innerHTML=`<div class="w-12 h-12 rounded-full bg-[#1f1f24] border border-dashed border-gray-600 mb-2 flex items-center justify-center text-gray-500 text-sm font-bold">${slot.label}</div><div class="w-full ${slot.height} rounded-t-2xl bg-[#1a1a1f] border border-b-0 border-[#26262b] flex items-center justify-center text-xs text-gray-500">Vago</div>`;return;}
+        const old=previous[slot.pos],changed=old&&old.uid===slot.data.uid&&old.count!==slot.data.count,avatar=slot.data.photo||getAvatarFallback(slot.data.name);
+        el.innerHTML=`<div class="relative mb-2"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(slot.data.name)}'" alt="${escapeHtml(slot.data.name)}" class="${slot.pos===1?'w-16 h-16 sm:w-20 sm:h-20':'w-12 h-12 sm:w-16 sm:h-16'} rounded-full object-cover border-2 shadow-lg" style="border-color:${slot.color}"><span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-black" style="background:${slot.color}">${slot.label}</span></div><p class="text-xs sm:text-sm font-bold text-white truncate max-w-full px-1 mt-1 text-center">${escapeHtml(slot.data.name)}</p><button type="button" data-profile-uid="${escapeHtml(slot.data.uid)}" class="profile-link-btn mt-1.5 px-2 py-1 rounded-lg border border-[#26262b] text-[9px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/40 transition">Perfil</button><div class="w-full ${slot.height} mt-2 rounded-t-2xl border border-b-0 flex flex-col items-center justify-center px-1" style="background:linear-gradient(180deg,${slot.color}22 0%,#141416 100%);border-color:${slot.color}55"><span class="podium-count font-display text-2xl sm:text-4xl font-bold leading-none ${changed?'count-change':''}" style="color:${slot.color}">${slot.data.count}</span><span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mt-0.5">${slot.data.count===1?'lata':'latas'}</span></div>`;
+        if(firstOpen){el.style.opacity='0';el.style.transform='translateY(10px)';requestAnimationFrame(()=>{el.style.transition='opacity .3s var(--motion-ease),transform .3s var(--motion-ease)';el.style.opacity='1';el.style.transform='translateY(0)';});}
       });
+      container.querySelectorAll('.profile-link-btn').forEach(btn=>btn.addEventListener('click',()=>openProfileHub(btn.dataset.profileUid)));
+      lastPodiumSnapshot={};slots.forEach(s=>{if(s.data)lastPodiumSnapshot[s.pos]={uid:s.data.uid,count:s.data.count};});
     }
 
-    function renderLeaderboard(ranking) {
-      const container = document.getElementById('leaderboard-list');
-      if (ranking.length === 0) {
-        container.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">Aguardando o primeiro competidor de ${selectedYear}...</p>`;
-        return;
-      }
+    function buildLeaderboardRow(user,idx,maxCount){
+      const pct=Math.max(4,Math.round((user.count/maxCount)*100)),isMe=currentUser&&user.uid===currentUser.uid,avatar=user.photo||getAvatarFallback(user.name),posColor=idx===0?'#fbbf24':idx===1?'#d1d5db':idx===2?'#d97706':'#6b7280';
+      const row=document.createElement('div'); row.className=`rank-row bg-[#0b0b0c] border ${isMe?'border-[#39ff14]/60':'border-[#26262b]'} rounded-2xl p-3.5 sm:p-4`; row.dataset.rankingRow=user.uid;
+      row.innerHTML=`<div class="flex items-center gap-3"><span class="rank-position font-display text-xl sm:text-2xl font-bold w-8 text-center shrink-0" style="color:${posColor}">#${idx+1}</span><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(user.name)}'" alt="${escapeHtml(user.name)}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border border-[#26262b] shrink-0"><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><p class="font-semibold text-sm sm:text-base text-white truncate">${escapeHtml(user.name)} ${isMe?'<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>':''}</p><div class="flex items-center gap-2 shrink-0"><p class="rank-count font-display text-xl sm:text-2xl font-bold text-[#39ff14] leading-none">${user.count} <span class="text-xs text-gray-400 font-sans font-normal">${user.count===1?'lata':'latas'}</span></p><button type="button" data-profile-uid="${escapeHtml(user.uid)}" class="profile-link-btn px-2 py-1 rounded-lg border border-[#26262b] text-[10px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/40 transition">Perfil</button></div></div><p class="text-xs text-gray-400 mt-1 truncate">Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span></p><div class="w-full h-2 bg-[#1c1c20] rounded-full mt-2 overflow-hidden"><div class="rank-bar h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#39ff14 0%,#80ff00 100%)"></div></div></div></div>`; return row;
+    }
 
-      const maxCount = ranking[0].count || 1;
-      const visibleRanking = leaderboardExpanded ? ranking : ranking.slice(0, 5);
+    function updateLeaderboardRow(row,user,idx,maxCount){
+      const pct=Math.max(4,Math.round((user.count/maxCount)*100)); const oldCount=Number(row.dataset.count||0); const posColor=idx===0?'#fbbf24':idx===1?'#d1d5db':idx===2?'#d97706':'#6b7280'; const isMe=currentUser&&user.uid===currentUser.uid; const avatar=user.photo||getAvatarFallback(user.name);
+      row.dataset.count=user.count; row.className=`rank-row bg-[#0b0b0c] border ${isMe?'border-[#39ff14]/60':'border-[#26262b]'} rounded-2xl p-3.5 sm:p-4`; row.querySelector('.rank-position').textContent=`#${idx+1}`; row.querySelector('.rank-position').style.color=posColor; row.querySelector('img').src=avatar; row.querySelector('img').alt=user.name; row.querySelector('img').onerror=()=>{row.querySelector('img').src=getAvatarFallback(user.name)}; row.querySelector('.rank-count').innerHTML=`${user.count} <span class="text-xs text-gray-400 font-sans font-normal">${user.count===1?'lata':'latas'}</span>`; row.querySelector('.rank-bar').style.width=`${pct}%`; const nameP=row.querySelector('p.font-semibold'); nameP.innerHTML=`${escapeHtml(user.name)} ${isMe?'<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>':''}`; row.querySelector('.text-xs.text-gray-400.mt-1').innerHTML=`Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span>`; if(oldCount&&oldCount!==user.count){const c=row.querySelector('.rank-count');c.classList.remove('count-change');void c.offsetWidth;c.classList.add('count-change');}
+    }
 
-      container.innerHTML = visibleRanking.map((user, idx) => {
-        const pct = Math.max(4, Math.round((user.count / maxCount) * 100));
-        const isMe = currentUser && user.uid === currentUser.uid;
-        const avatar = user.photo || getAvatarFallback(user.name);
-        const posColor = idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-gray-300' : idx === 2 ? 'text-amber-600' : 'text-gray-500';
-
-        return `
-          <div class="bg-[#0b0b0c] border ${isMe ? 'border-[#39ff14]/60' : 'border-[#26262b]'} rounded-2xl p-3.5 sm:p-4 transition hover:border-[#39ff14]/40">
-            <div class="flex items-center gap-3">
-              <span class="font-display text-xl sm:text-2xl font-bold w-8 text-center shrink-0 ${posColor}">#${idx + 1}</span>
-              <img
-                src="${escapeHtml(avatar)}"
-                onerror="this.src='${getAvatarFallback(user.name)}'"
-                alt="${escapeHtml(user.name)}"
-                class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border border-[#26262b] shrink-0"
-              />
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="font-semibold text-sm sm:text-base text-white truncate">
-                    ${escapeHtml(user.name)} ${isMe ? '<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>' : ''}
-                  </p>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <p class="font-display text-xl sm:text-2xl font-bold text-[#39ff14] leading-none">
-                      ${user.count} <span class="text-xs text-gray-400 font-sans font-normal">${user.count === 1 ? 'lata' : 'latas'}</span>
-                    </p>
-                    <button type="button" data-profile-uid="${escapeHtml(user.uid)}" class="profile-link-btn px-2.5 py-1.5 rounded-lg border border-[#26262b] text-[10px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition">Perfil</button>
-                  </div>
-                </div>
-                <p class="text-[11px] text-gray-400 mt-0.5 truncate">
-                  Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span>
-                </p>
-                <div class="w-full h-2 bg-[#1c1c20] rounded-full mt-2 overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, #39ff14 0%, #80ff00 100%);"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.profile-link-btn').forEach(btn => {
-        btn.addEventListener('click', (event) => {
-          event.stopPropagation();
-          openProfileHub(btn.dataset.profileUid);
-        });
-      });
-
-      if (ranking.length > 5) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'w-full mt-3 px-4 py-2.5 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-xs font-bold text-gray-300 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition';
-        button.textContent = leaderboardExpanded ? 'Mostrar menos' : `Ver todos (${ranking.length})`;
-        button.addEventListener('click', () => {
-          leaderboardExpanded = !leaderboardExpanded;
-          renderLeaderboard(ranking);
-        });
-        container.appendChild(button);
-      }
+    function renderLeaderboard(ranking){
+      const container=document.getElementById('leaderboard-list');
+      if(!ranking.length){container.innerHTML=`<p class="text-sm text-gray-500 text-center py-6">Aguardando o primeiro competidor de ${selectedYear}...</p>`;return;}
+      const maxCount=ranking[0].count||1; const visible=leaderboardExpanded?ranking:ranking.slice(0,5);
+      const oldRects=new Map([...container.querySelectorAll('[data-ranking-row]')].map(el=>[el.dataset.rankingRow,el.getBoundingClientRect()]));
+      const oldRows=new Map([...container.querySelectorAll('[data-ranking-row]')].map(el=>[el.dataset.rankingRow,el]));
+      const keep=new Set(visible.map(u=>u.uid));
+      [...oldRows.values()].forEach(el=>{if(!keep.has(el.dataset.rankingRow))el.remove();});
+      const fragment=document.createDocumentFragment();
+      visible.forEach((user,idx)=>{let row=oldRows.get(user.uid);if(!row){row=buildLeaderboardRow(user,idx,maxCount);}else{updateLeaderboardRow(row,user,idx,maxCount);}fragment.appendChild(row);});
+      container.appendChild(fragment);
+      requestAnimationFrame(()=>{container.querySelectorAll('[data-ranking-row]').forEach(row=>{const old=oldRects.get(row.dataset.rankingRow);if(!old)return;const now=row.getBoundingClientRect(),dy=old.top-now.top;if(Math.abs(dy)>1){row.style.transition='none';row.style.transform=`translateY(${dy}px)`;requestAnimationFrame(()=>{row.style.transition='transform .3s var(--motion-ease)';row.style.transform='translateY(0)';});}});});
+      container.querySelectorAll('.profile-link-btn').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openProfileHub(btn.dataset.profileUid);}));
+      container.parentElement.querySelector('.leaderboard-footer')?.remove();
+      if(ranking.length>5){const footer=document.createElement('div');footer.className='leaderboard-footer';const button=document.createElement('button');button.type='button';button.className='w-full mt-3 px-4 py-2.5 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-xs font-bold text-gray-300 hover:text-white hover:border-[#39ff14]/50 transition';button.textContent=leaderboardExpanded?'Mostrar menos':`Ver todos (${ranking.length})`;button.addEventListener('click',()=>{leaderboardExpanded=!leaderboardExpanded;renderLeaderboard(ranking);});footer.appendChild(button);container.parentElement.appendChild(footer);}
     }
 
     function renderFlavorRanking(globalFlavorCount) {
@@ -1623,237 +1761,25 @@
       }
     }
 
-    function renderFeed(yearEntries) {
-      const container = document.getElementById('feed-list');
-      if (yearEntries.length === 0) {
-        container.innerHTML = `<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
-        return;
-      }
-
-      container.innerHTML = yearEntries.slice(0, 40).map(entry => {
-        const isOwner = currentUser && entry.uid === currentUser.uid;
-        const prof = allProfiles[entry.uid] || {};
-        const name = prof.displayName || entry.userName || 'Competidor';
-        const avatar = prof.photoURL || entry.userPhoto || getAvatarFallback(name);
-        const fColor = getFlavorColor(entry.flavor);
-
-        return `
-          <div class="bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3 flex items-start gap-3 group">
-            <img
-              src="${escapeHtml(avatar)}"
-              onerror="this.src='${getAvatarFallback(name)}'"
-              alt="${escapeHtml(name)}"
-              class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5"
-            />
-            <div class="flex-1 min-w-0">
-              <p class="text-xs sm:text-sm text-gray-300 leading-snug">
-                <strong class="text-white">${escapeHtml(name)}</strong> bebeu 1
-                <span class="font-semibold" style="color:${fColor}">${escapeHtml(entry.flavor || 'Monster')}</span>
-              </p>
-              ${entry.note ? `<p class="text-xs text-gray-400 italic mt-1 break-words">"${escapeHtml(entry.note)}"</p>` : ''}
-              <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
-            </div>
-            ${isOwner ? `
-              <button
-                data-delete-id="${escapeHtml(entry.id)}"
-                data-delete-flavor="${escapeHtml(entry.flavor || 'Monster')}"
-                class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
-                title="Apagar meu registro"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-              </button>
-            ` : ''}
-          </div>
-        `;
+    async function reactToEntry(entryId,emoji){
+      if(!currentUser||!entryId)return;
+      try{const ref=doc(db,'artifacts',appId,'public','data','entries',entryId);await updateDoc(ref,{[`reactions.${currentUser.uid}`]:emoji});}catch(err){console.error('Erro ao reagir:',err);showToast('Não foi possível registrar a reação.','error');}
+    }
+    function reactionCounts(reactions){const map={'🔥':0,'😂':0,'🤢':0};Object.values(reactions||{}).forEach(v=>{if(map[v]!==undefined)map[v]++;});return map;}
+    function renderFeed(yearEntries){
+      const container=document.getElementById('feed-list');
+      if(!yearEntries.length){container.innerHTML=`<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;return;}
+      container.innerHTML=yearEntries.slice(0,40).map(entry=>{
+        const isOwner=currentUser&&entry.uid===currentUser.uid, prof=allProfiles[entry.uid]||{}, name=prof.displayName||entry.userName||'Competidor', avatar=prof.photoURL||entry.userPhoto||getAvatarFallback(name), fColor=getFlavorColor(entry.flavor), counts=reactionCounts(entry.reactions), mine=currentUser?(entry.reactions||{})[currentUser.uid]:null;
+        return `<div class="bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3 flex items-start gap-3 group flavor-accent" style="--flavor-color:${fColor}"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5"/><div class="flex-1 min-w-0"><p class="text-sm text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> bebeu 1 <span class="font-semibold" style="color:${fColor}">${escapeHtml(entry.flavor||'Monster')}</span></p>${entry.note?`<p class="text-xs text-gray-400 italic mt-1 break-words">"${escapeHtml(entry.note)}"</p>`:''}<p class="text-xs text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p><div class="flex items-center gap-1.5 mt-2">${['🔥','😂','🤢'].map(em=>`<button type="button" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction="${em}" class="reaction-btn px-2 py-1 rounded-lg text-xs border ${mine===em?'border-[#39ff14]/40 bg-[#39ff14]/8 text-white':'border-[#26262b] text-gray-500'} hover:text-white hover:border-[#39ff14]/30 transition" aria-label="Reagir ${em}">${em} <span class="text-[10px]">${counts[em]}</span></button>`).join('')}</div></div>${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(entry.flavor||'Monster')}" class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0" title="Apagar meu registro"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>`:''}</div>`;
       }).join('');
-
-      // Bind eventos de exclusão
-      container.querySelectorAll('.delete-entry-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openConfirmModal(btn.dataset.deleteId, btn.dataset.deleteFlavor);
-        });
-      });
+      container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
+      container.querySelectorAll('.reaction-btn').forEach(btn=>btn.addEventListener('click',()=>reactToEntry(btn.dataset.reactionEntry,btn.dataset.reaction)));
     }
 
     // =========================================================================
     // 8. EVENTOS E INICIALIZAÇÃO
     // =========================================================================
-
-    // ===== animações e sistemas novos =====
-    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const EASE = 'cubic-bezier(.2,.8,.2,1)';
-    const anima = (el, k, o) => { if (el && !calmo) return el.animate(k, { duration: 450, easing: EASE, fill: 'backwards', ...o }); };
-
-    function contar(el, de, ate) {
-      if (calmo || de === ate) return;
-      const t0 = performance.now();
-      const passo = t => {
-        const p = Math.max(0, Math.min(1, (t - t0) / 500));
-        el.textContent = Math.round(de + (ate - de) * p);
-        if (p < 1) requestAnimationFrame(passo);
-      };
-      el.textContent = de;
-      requestAnimationFrame(passo);
-    }
-
-    // ranking: linhas deslizam e barras crescem a partir do valor anterior
-    const antes = new Map();
-    let minhaPos = null;
-    const baseRank = renderLeaderboard;
-    renderLeaderboard = function (ranking) {
-      const box = document.getElementById('leaderboard-list');
-      const linhas = () => [...box.querySelectorAll('[data-profile-uid]')].map(b => [b.dataset.profileUid, b.closest('#leaderboard-list > div')]);
-      const tops = new Map(linhas().map(([id, el]) => [id, el.getBoundingClientRect().top - box.getBoundingClientRect().top]));
-      baseRank(ranking);
-      linhas().forEach(([id, el]) => {
-        const barra = el.querySelector('[style*="width:"]');
-        const w = barra.style.width;
-        const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
-        if (tops.has(id) && tops.get(id) !== top) anima(el, [{ transform: `translateY(${tops.get(id) - top}px)` }, { transform: 'none' }]);
-        if (antes.get(id) !== w) anima(barra, [{ width: antes.get(id) || '0%' }, { width: w }], { duration: 600 });
-        antes.set(id, w);
-      });
-      rivalidade(ranking);
-    };
-
-    function rivalidade(ranking) {
-      let el = document.getElementById('rival');
-      if (!el) {
-        el = document.createElement('p');
-        el.id = 'rival';
-        el.className = 'text-xs text-gray-400 mt-1';
-        document.getElementById('user-name').parentElement.appendChild(el);
-      }
-      const i = ranking.findIndex(u => u.uid === currentUser?.uid);
-      if (i < 0) { el.textContent = ''; return; }
-      const alvo = ranking[i - 1];
-      const falta = alvo ? alvo.count - ranking[i].count + 1 : 0;
-      el.textContent = alvo ? `Falta${falta > 1 ? 'm' : ''} ${falta} lata${falta > 1 ? 's' : ''} pra passar ${alvo.name}` : 'Você tá na liderança';
-      if (minhaPos?.ano === selectedYear && i > minhaPos.i && alvo) showToast(`${alvo.name} te passou no ranking!`, 'info');
-      minhaPos = { ano: selectedYear, i };
-    }
-
-    // pódio: sobe uma vez (3º, 2º, 1º); depois só os números contam
-    const totais = new Map();
-    let podioEntrou = false;
-    const basePodio = renderPodium;
-    renderPodium = function (ranking) {
-      basePodio(ranking);
-      if (!ranking.length) return;
-      const cols = [...document.getElementById('podium-container').children];
-      cols.forEach((col, i) => {
-        const id = col.querySelector('[data-profile-uid]')?.dataset.profileUid;
-        const num = col.querySelector('span.font-display');
-        if (!id || !num) return;
-        const n = Number(num.textContent);
-        contar(num, totais.get(id) ?? 0, n);
-        totais.set(id, n);
-        if (!podioEntrou) anima(col.lastElementChild, [{ transform: 'scaleY(0)', transformOrigin: 'bottom' }, { transform: 'scaleY(1)', transformOrigin: 'bottom' }], { delay: [120, 240, 0][i] });
-      });
-      podioEntrou = true;
-    };
-
-    // feed: cor do sabor e reações
-    const baseFeed = renderFeed;
-    renderFeed = function (lista) {
-      baseFeed(lista);
-      if (!lista.length) return;
-      [...document.querySelectorAll('img.mt-0\\.5')].forEach((img, i) => {
-        const card = img.parentElement, e = lista[i];
-        if (!e) return;
-        card.style.borderLeft = `3px solid ${getFlavorColor(e.flavor)}`;
-        const r = e.reactions || {};
-        const barra = document.createElement('div');
-        barra.className = 'reacoes';
-        ['🔥', '😂', '🤢'].forEach(emoji => {
-          const meu = r[currentUser?.uid] === emoji;
-          const qtd = Object.values(r).filter(v => v === emoji).length;
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = qtd ? `${emoji} ${qtd}` : emoji;
-          b.setAttribute('aria-pressed', meu);
-          b.onclick = async () => {
-            if (!currentUser) return;
-            try {
-              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'entries', e.id), { [`reactions.${currentUser.uid}`]: meu ? deleteField() : emoji });
-            } catch (err) { console.error(err); showToast('O banco não deixou salvar a reação.', 'error'); }
-          };
-          barra.appendChild(b);
-        });
-        card.children[1].appendChild(barra);
-      });
-    };
-
-    // cor do sabor no modal
-    const baseSabores = renderFlavorButtons;
-    renderFlavorButtons = function () {
-      baseSabores();
-      document.getElementById('register-modal').style.setProperty('--sabor', getFlavorColor(document.getElementById('selected-flavor').value));
-    };
-
-    // repetir último sabor
-    const rep = document.createElement('button');
-    rep.type = 'button';
-    rep.className = 'profile-action-btn';
-    rep.textContent = 'Repetir última';
-    document.getElementById('open-register-btn').after(rep);
-    rep.onclick = async () => {
-      const ultima = allEntries.filter(e => e.uid === currentUser?.uid).sort((a, b) => b.createdAt - a.createdAt)[0];
-      if (!ultima) return openRegisterModal();
-      rep.disabled = true;
-      ligarSom();
-      await addMonsterEntry(ultima.flavor, getTodayISO(), '');
-      rep.disabled = false;
-    };
-
-    // lata caindo, "tss", bolhas e +1
-    let som;
-    function ligarSom() { try { som ||= new AudioContext(); som.resume(); } catch {} }
-    document.getElementById('register-form').addEventListener('submit', ligarSom);
-    function tss() {
-      if (!som) return;
-      const buf = som.createBuffer(1, som.sampleRate * .35, som.sampleRate), d = buf.getChannelData(0);
-      d.forEach((_, i) => d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3) * .18);
-      const src = som.createBufferSource(), f = som.createBiquadFilter();
-      f.type = 'highpass'; f.frequency.value = 4000; src.buffer = buf;
-      src.connect(f).connect(som.destination); src.start();
-    }
-    function fx(tag, css, k, o) {
-      const el = document.createElement(tag);
-      el.className = 'fx'; el.style.cssText = css;
-      document.body.appendChild(el);
-      const a = anima(el, k, { fill: 'both', ...o });
-      if (a) a.onfinish = () => el.remove(); else el.remove();
-      return el;
-    }
-    function celebrar(sabor) {
-      tss();
-      const cor = getFlavorColor(sabor);
-      const lata = fx('img', 'left:calc(50% - 45px);top:38%;width:90px', [
-        { opacity: 0, transform: 'translateY(-80px)' }, { opacity: 1, transform: 'none', offset: .35 },
-        { opacity: 1, transform: 'none', offset: .75 }, { opacity: 0, transform: 'translateY(12px)' }], { duration: 1100 });
-      lata.src = 'monster-can.webp';
-      for (let i = 0; i < 14; i++) {
-        const s = 4 + Math.random() * 7;
-        fx('span', `left:${50 + (Math.random() - .5) * 26}%;top:52%;width:${s}px;height:${s}px;border-radius:50%;border:1px solid ${cor}`,
-          [{ opacity: .9, transform: 'none' }, { opacity: 0, transform: `translateY(${-90 - Math.random() * 120}px)` }],
-          { duration: 700 + Math.random() * 500, delay: 250 + Math.random() * 200 });
-      }
-      const alvo = document.getElementById('user-total-cans').getBoundingClientRect();
-      fx('b', `left:50%;top:45%;font-size:28px;color:${cor}`,
-        [{ opacity: 1, transform: 'none' }, { opacity: .2, transform: `translate(${alvo.left - innerWidth / 2}px,${alvo.top - innerHeight * .45}px) scale(.5)` }],
-        { duration: 700, delay: 600 }).textContent = '+1';
-    }
-
-    // arrastar o modal de registro pra baixo fecha
-    const painel = document.getElementById('register-modal').firstElementChild;
-    let y0 = null, dy = 0;
-    painel.addEventListener('touchstart', e => { dy = 0; y0 = painel.scrollTop === 0 && innerWidth < 640 ? e.touches[0].clientY : null; }, { passive: true });
-    painel.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); painel.style.transform = `translateY(${dy}px)`; }, { passive: true });
-    painel.addEventListener('touchend', () => { painel.style.transform = ''; if (y0 !== null && dy > 110) closeRegisterModal(); y0 = null; });
-
     document.getElementById('google-login-btn').addEventListener('click', handleGoogleLogin);
     document.getElementById('open-profile-btn').addEventListener('click', () => {
       if (currentUser) openProfileHub(currentUser.uid);
@@ -1872,6 +1798,7 @@
     });
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
     document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
+    document.getElementById('repeat-last-btn').addEventListener('click',async()=>{const btn=document.getElementById('repeat-last-btn');if(!currentUser||isSavingEntry)return;const flavor=btn.dataset.flavor;if(!flavor)return;btn.disabled=true;try{await addMonsterEntry(flavor,getTodayISO(),'');}finally{btn.disabled=false;updateRepeatLastButton();}});
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
     document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
 
@@ -1890,14 +1817,7 @@
       renderAll();
     });
 
-    document.getElementById('register-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const flavor = document.getElementById('selected-flavor').value;
-      const dateStr = document.getElementById('entry-date').value;
-      const note = document.getElementById('entry-note').value;
-      closeRegisterModal();
-      await addMonsterEntry(flavor, dateStr, note);
-    });
+    document.getElementById('register-form').addEventListener('submit',async(e)=>{e.preventDefault();if(isSavingEntry)return;const flavor=document.getElementById('selected-flavor').value;const dateStr=document.getElementById('entry-date').value;const note=document.getElementById('entry-note').value;closeRegisterModal();await addMonsterEntry(flavor,dateStr,note);});
 
     // Fechar modais clicando no fundo
     document.getElementById('register-modal').addEventListener('click', (e) => {
@@ -1924,6 +1844,7 @@
 
     // Iniciar
     renderFlavorButtons();
+    updateRepeatLastButton();
     renderAll();
     initAuth();
   </script>
