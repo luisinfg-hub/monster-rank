@@ -374,12 +374,30 @@
     .achievement-featured-card .achievement-hover-panel{left:6px;right:6px;bottom:6px;padding:8px 9px;}
     .profile-side-stack .profile-section{padding:15px 16px;border-radius:20px;}
     .profile-compact-comparison{border:1px solid #26262b;background:#0b0b0c;border-radius:14px;padding:9px 10px;}
-  </style>
+  
+    /* Lançamento mobile: sempre acessível, inclusive no navegador e no PWA. */
+    .register-modal-panel { max-height: 90dvh; overflow: hidden; }
+    .register-modal-header { flex: 0 0 auto; }
+    .register-form-scroll { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: max(8px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+    #mobile-open-register-btn { bottom: max(1rem, env(safe-area-inset-bottom)); }
+    #install-app-btn { bottom: max(1rem, env(safe-area-inset-bottom)); }
+    @media (max-width: 639px) {
+      #register-modal { align-items:flex-end; padding-bottom:0; }
+      #register-modal .register-modal-panel { width:100%; max-width:none; max-height:92dvh; border-bottom-left-radius:0; border-bottom-right-radius:0; }
+      #register-modal .register-modal-header { position:sticky; top:0; z-index:5; padding-bottom:10px; background:linear-gradient(180deg,#141416 0%,#141416 85%,rgba(20,20,22,.92) 100%); }
+      #register-modal .register-form-scroll { max-height:calc(92dvh - 78px); }
+      #brand-toggle { position:relative; z-index:6; }
+      .brand-toggle-btn { touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent; }
+    }
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
 
   <!-- Container de Notificações (Toast) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
+  <button id="mobile-open-register-btn" type="button" class="fixed left-4 bottom-4 z-[80] hidden items-center gap-2 rounded-2xl border border-[#39ff14]/50 bg-[#39ff14] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-black shadow-[0_0_24px_rgba(57,255,20,.28)] backdrop-blur-md transition active:scale-95 sm:hidden" aria-label="Lançar lata">
+    <span class="text-base font-black">＋</span><span>Lançar</span>
+  </button>
   <button id="install-app-btn" type="button" class="fixed right-4 bottom-4 z-[80] hidden items-center gap-2 rounded-2xl border border-[#39ff14]/40 bg-[#141416]/95 px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(57,255,20,.12)] backdrop-blur-md transition hover:border-[#39ff14] hover:bg-[#1a1a1e]" aria-label="Instalar Monster Rank">
     <span class="text-[#39ff14]">＋</span><span>Instalar app</span>
   </button>
@@ -446,25 +464,25 @@
 
   <!-- Modal de Registro Rápido (+1 Monster) -->
   <div id="register-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl p-6 max-w-md w-full shadow-2xl animate-in">
-      <div class="flex items-center justify-between mb-5">
-        <div class="flex items-center gap-2.5">
+    <div class="register-modal-panel bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl animate-in">
+      <div class="register-modal-header flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5 min-w-0">
           <span class="w-3 h-7 rounded-sm bg-[#39ff14] neon-glow inline-block"></span>
           <h3 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Registrar Lata</h3>
         </div>
-        <button id="close-register-modal" class="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-[#202026] transition" aria-label="Fechar">
+        <button id="close-register-modal" type="button" class="p-2 rounded-xl text-gray-300 hover:text-white hover:bg-[#202026] border border-transparent hover:border-[#39ff14]/30 transition shrink-0" aria-label="Fechar registro">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <form id="register-form" class="space-y-4">
+      <form id="register-form" class="register-form-scroll space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">O que você bebeu?</label>
           <div id="brand-toggle" class="grid grid-cols-2 gap-2">
-            <button id="brand-monster-btn" type="button" class="brand-toggle-btn active rounded-xl border border-[#39ff14] bg-[#39ff14]/10 px-3 py-2.5 text-sm font-bold text-white">MONSTER</button>
-            <button id="brand-redbull-btn" type="button" class="brand-toggle-btn redbull rounded-xl border border-[#26262b] bg-[#0b0b0c] px-3 py-2.5 text-sm font-bold text-gray-300">RED BULL · TRAIÇÃO</button>
+            <button id="brand-monster-btn" type="button" class="brand-toggle-btn active min-h-[48px] rounded-xl border border-[#39ff14] bg-[#39ff14]/10 px-3 py-2.5 text-sm font-bold text-white">MONSTER</button>
+            <button id="brand-redbull-btn" type="button" class="brand-toggle-btn redbull min-h-[48px] rounded-xl border border-[#26262b] bg-[#0b0b0c] px-3 py-2.5 text-sm font-bold text-gray-300">RED BULL · TRAIÇÃO</button>
           </div>
         </div>
 
@@ -1069,13 +1087,13 @@
       { id:'a01', name:'Primeira Lata', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🥫', description:'O começo de uma história que provavelmente não precisava começar.', asset:'achievement-01.webp', check: ctx => ctx.total >= 1 },
       { id:'a02', name:'Entrou no Ritmo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'⚡', description:'Já deixou de ser curiosidade e virou hábito.', asset:'achievement-02.webp', check: ctx => ctx.total >= 10 },
       { id:'a03', name:'Sem Medo', category:'Consumo', rarity:'Comum', rarityColor:'#9ca3af', icon:'🟢', description:'A latinha já faz parte da rotina.', asset:'achievement-03.webp', check: ctx => ctx.total >= 25 },
-      { id:'a04', name:'Aquecendo os Motores', category:'Consumo', rarity:'Raro', rarityColor:'#38bdf8', icon:'🔥', description:'Cinquenta. Ainda dá tempo de parar. Talvez.', check: ctx => ctx.total >= 50 },
-      { id:'a05', name:'Já Era', category:'Consumo', rarity:'Épico', rarityColor:'#c084fc', icon:'💀', description:'Você oficialmente perdeu a conta faz tempo.', check: ctx => ctx.total >= 100 },
-      { id:'a06', name:'Sem Salvação', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'☠️', description:'Nesse ponto, o mercado já conhece seu CPF.', check: ctx => ctx.total >= 250 },
-      { id:'a07', name:'Lenda do Monster', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Seu nome merece ficar gravado na lata.', check: ctx => ctx.total >= 500 },
-      { id:'a08', name:'Você É Monster', category:'Consumo', rarity:'Mítico', rarityColor:'#ef4444', icon:'💚', description:'Não é mais consumo. É identidade.', check: ctx => ctx.total >= 1000 },
-      { id:'a09', name:'Colecionador', category:'Coleção', rarity:'Comum', rarityColor:'#9ca3af', icon:'🎨', description:'Você não bebe Monster. Você explora o catálogo.', check: ctx => Object.keys(ctx.byFlavor).length >= 5 },
-      { id:'a10', name:'Explorador de Sabores', category:'Coleção', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌈', description:'Já provou coisa suficiente para ter opinião sobre tudo.', check: ctx => Object.keys(ctx.byFlavor).length >= 10 },
+      { id:'a04', name:'Aquecendo os Motores', category:'Consumo', rarity:'Raro', rarityColor:'#38bdf8', icon:'🔥', description:'Cinquenta. Ainda dá tempo de parar. Talvez.', asset:'/assets/04-Aquecendo-os-Motores.webp', check: ctx => ctx.total >= 50 },
+      { id:'a05', name:'Já Era', category:'Consumo', rarity:'Épico', rarityColor:'#c084fc', icon:'💀', description:'Você oficialmente perdeu a conta faz tempo.', asset:'/assets/05-Ja-Era.webp', check: ctx => ctx.total >= 100 },
+      { id:'a06', name:'Sem Salvação', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'☠️', description:'Nesse ponto, o mercado já conhece seu CPF.', asset:'/assets/06-Sem-Salvacao.webp', check: ctx => ctx.total >= 250 },
+      { id:'a07', name:'Lenda do Monster', category:'Consumo', rarity:'Lendário', rarityColor:'#fbbf24', icon:'👑', description:'Seu nome merece ficar gravado na lata.', asset:'/assets/07-Lenda-do-Monster.webp', check: ctx => ctx.total >= 500 },
+      { id:'a08', name:'Você É Monster', category:'Consumo', rarity:'Mítico', rarityColor:'#ef4444', icon:'💚', description:'Não é mais consumo. É identidade.', asset:'/assets/08-Voce-e-Monster.webp', check: ctx => ctx.total >= 1000 },
+      { id:'a09', name:'Colecionador', category:'Coleção', rarity:'Comum', rarityColor:'#9ca3af', icon:'🎨', description:'Você não bebe Monster. Você explora o catálogo.', asset:'/assets/09-Colecionador.webp', check: ctx => Object.keys(ctx.byFlavor).length >= 5 },
+      { id:'a10', name:'Explorador de Sabores', category:'Coleção', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌈', description:'Já provou coisa suficiente para ter opinião sobre tudo.', asset:'/assets/10-Explorador-de-Sabores.webp', check: ctx => Object.keys(ctx.byFlavor).length >= 10 },
       { id:'a12', name:'Original Lover', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🍏', description:'O clássico nunca sai de moda.', check: ctx => (ctx.byFlavor['Original Green'] || 0) >= 25 },
       { id:'a13', name:'Mango Master', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'🥭', description:'Manga virou estilo de vida.', check: ctx => (ctx.byFlavor['Mango Loco'] || 0) >= 25 },
       { id:'a14', name:'White Hunter', category:'Sabores', rarity:'Raro', rarityColor:'#38bdf8', icon:'⚪', description:'O branco venceu de novo.', check: ctx => (ctx.byFlavor['Ultra White'] || 0) >= 25 },
@@ -1521,6 +1539,12 @@
         showToast('Faça login com o Google para registrar uma lata!', 'info');
         return;
       }
+      document.getElementById('mobile-open-register-btn')?.classList.add('hidden');
+      document.getElementById('mobile-open-register-btn')?.classList.remove('flex');
+
+        showToast('Faça login com o Google para registrar uma lata!', 'info');
+        return;
+      }
       document.getElementById('entry-date').value = getTodayISO();
       document.getElementById('entry-note').value = '';
       document.getElementById('selected-brand').value='Monster';
@@ -1535,6 +1559,8 @@
     }
 
     function closeRegisterModal() {
+      const mobileLaunchBtn=document.getElementById('mobile-open-register-btn');
+      if (currentUser) { mobileLaunchBtn?.classList.remove('hidden'); mobileLaunchBtn?.classList.add('flex'); }
       const modal = document.getElementById('register-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -1618,6 +1644,7 @@
       const authBanner = document.getElementById('auth-banner');
       const heroCard = document.getElementById('user-hero-card');
       const logoutBtn = document.getElementById('header-logout-btn');
+      const mobileLaunchBtn = document.getElementById('mobile-open-register-btn');
 
       if (user) {
         const isAnon = user.isAnonymous;
@@ -1629,6 +1656,8 @@
         heroCard.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
         logoutBtn.classList.add('flex');
+        mobileLaunchBtn?.classList.remove('hidden');
+        mobileLaunchBtn?.classList.add('flex');
 
         const displayName = user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
         document.getElementById('user-name').textContent = displayName;
@@ -1641,6 +1670,8 @@
         heroCard.classList.add('hidden');
         logoutBtn.classList.add('hidden');
         logoutBtn.classList.remove('flex');
+        mobileLaunchBtn?.classList.add('hidden');
+        mobileLaunchBtn?.classList.remove('flex');
       }
     }
 
@@ -2119,6 +2150,7 @@
     });
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
     document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
+    document.getElementById('mobile-open-register-btn').addEventListener('click', openRegisterModal);
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
     document.getElementById('brand-monster-btn').addEventListener('click',()=>setRegistrationBrand('Monster'));
     document.getElementById('brand-redbull-btn').addEventListener('click',()=>setRegistrationBrand('Red Bull'));
