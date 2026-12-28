@@ -435,7 +435,7 @@
             <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Tamanho da lata</label>
             <div id="redbull-size-grid" class="grid grid-cols-3 gap-2"></div>
           </div>
-          <p class="text-[11px] text-gray-500">A Red Bull informa tamanhos comuns de 250 ml, 355 ml e 473 ml no Brasil. citeturn587542search2turn587542search0</p>
+          
         </div>
 
         <input type="hidden" id="selected-brand" value="Monster" />
@@ -1055,6 +1055,11 @@
       { id:'a26', name:'Sem Freio', category:'Frequência', rarity:'Épico', rarityColor:'#c084fc', icon:'📈', description:'O mês mal começou e você já resolveu acelerar.', check: ctx => Object.values(ctx.byMonth).some(count => count >= 10) },
       { id:'a27', name:'Coruja', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'🌙', description:'Você não estava dormindo. A Monster agradece.', check: ctx => ctx.entries.some(e => { if (!e.createdAt) return false; const h = new Date(e.createdAt).getHours(); return h >= 0 && h < 5; }) },
       { id:'a28', name:'Monster em Família', category:'Especial', rarity:'Raro', rarityColor:'#38bdf8', icon:'👨‍👩‍👧‍👦', description:'O caos foi organizado em família.', check: ctx => Object.values(ctx.uniqueUsersByDate).some(set => set.size >= 3 && set.has(ctx.uid)) },
+      { id:'a31', name:'Primeira Traição', category:'Traição', rarity:'Comum', rarityColor:'#ef4444', icon:'🐂', description:'Você olhou para a Monster... e escolheu o outro lado.', check: ctx => ctx.redBullTotal >= 1 },
+      { id:'a32', name:'Sem Culpa', category:'Traição', rarity:'Raro', rarityColor:'#f97316', icon:'🚨', description:'Uma traição já aconteceu. A segunda veio sem pensar.', check: ctx => ctx.redBullTotal >= 5 },
+      { id:'a33', name:'Caso Sério', category:'Traição', rarity:'Épico', rarityColor:'#dc2626', icon:'💔', description:'Já não foi acidente. Existe um relacionamento paralelo.', check: ctx => ctx.redBullTotal >= 15 },
+      { id:'a34', name:'Vida Dupla', category:'Traição', rarity:'Lendário', rarityColor:'#f43f5e', icon:'⚠️', description:'Monster de um lado, Red Bull do outro. Ninguém mais confia em você.', check: ctx => ctx.redBullTotal >= 30 },
+      { id:'a35', name:'Traidor Profissional', category:'Traição', rarity:'Mítico', rarityColor:'#be123c', icon:'🐂', description:'Você não trai mais por acidente. Você planeja a traição.', check: ctx => ctx.redBullTotal >= 50 },
       { id:'a29', name:'Coleção de Troféus', category:'Meta', rarity:'Épico', rarityColor:'#c084fc', icon:'🏆', description:'Você começou a montar seu inventário.', check: ctx => ctx.baseUnlockedCount >= 10 },
       { id:'a30', name:'Monstro Final', category:'Meta', rarity:'Mítico', rarityColor:'#ef4444', icon:'💀', description:'Poucos chegam até aqui. Você chegou.', check: ctx => ctx.baseUnlockedCount >= 20 }
     ];
@@ -1088,13 +1093,15 @@
         const top=getYearRanking(year)[0];if(top&&top.uid===uid)yearlyFirsts.add(year);
       }
       const selectedRank=getYearRanking(selectedYear).find(x=>x.uid===uid)?.rank||null;
-      return {...stats,total:monsterEntries.length,spent:monsterEntries.length*CAN_PRICE,byFlavor:monsterByFlavor,uid,selectedRank,firstPlaceYears:yearlyFirsts.size,monthsByYear,byMonth,uniqueUsersByDate,baseUnlockedCount:0};
+      const redBullTotal = stats.entries.filter(e => (e.brand || 'Monster') === 'Red Bull').length;
+      return {...stats,total:monsterEntries.length,spent:monsterEntries.length*CAN_PRICE,byFlavor:monsterByFlavor,redBullTotal,uid,selectedRank,firstPlaceYears:yearlyFirsts.size,monthsByYear,byMonth,uniqueUsersByDate,baseUnlockedCount:0};
     }
 
 
     function getAchievementStates(uid, stats) {
       const ctx = buildAchievementContext(uid, stats);
-      ctx.baseUnlockedCount = ACHIEVEMENTS.filter(a => a.id !== 'a29' && a.id !== 'a30').filter(a => a.check(ctx)).length;
+      const metaExcluded = new Set(['a29','a30','a31','a32','a33','a34','a35']);
+      ctx.baseUnlockedCount = ACHIEVEMENTS.filter(a => !metaExcluded.has(a.id)).filter(a => a.check(ctx)).length;
       return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
     }
 
@@ -1106,7 +1113,9 @@
       a16:'Registrar Monster em 7 dias diferentes', a17:'Registrar Monster em 30 dias diferentes', a18:'Registrar Monster em todos os meses do ano',
       a19:'Entrar no Top 3', a20:'Terminar o ano em 2º lugar', a21:'Terminar o ano em 1º lugar', a22:'Terminar 2 anos em 1º lugar',
       a23:'Gastar R$ 100', a24:'Gastar R$ 1.000', a25:'Gastar R$ 10.000', a26:'Registrar 10 Monster em um único mês',
-      a27:'Registrar uma lata entre 00h e 05h', a28:'3 pessoas registrarem no mesmo dia', a29:'Desbloquear 10 conquistas', a30:'Desbloquear 20 conquistas'
+      a27:'Registrar uma lata entre 00h e 05h', a28:'3 pessoas registrarem no mesmo dia', a29:'Desbloquear 10 conquistas', a30:'Desbloquear 20 conquistas',
+      a31:'Registrar 1 Red Bull', a32:'Registrar 5 Red Bull', a33:'Registrar 15 Red Bull',
+      a34:'Registrar 30 Red Bull', a35:'Registrar 50 Red Bull'
     };
     function getAchievementGoal(id){ return ACHIEVEMENT_GOALS[id] || 'Desbloqueio especial'; }
 
