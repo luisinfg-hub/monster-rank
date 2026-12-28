@@ -1212,6 +1212,7 @@
       const isPinned=Boolean(options.pinned);
       const pinButton=canPin ? '<button type="button" class="achievement-pin-btn '+(isPinned?'is-pinned':'')+'" data-pin-achievement="'+escapeHtml(a.id)+'" title="'+(isPinned?'Desfixar conquista':'Fixar conquista')+'" aria-label="'+(isPinned?'Desfixar conquista':'Fixar conquista')+'">'+(isPinned?'📌':'☆')+'</button>' : '';
       return '<article class="achievement-card '+(locked?'locked':'is-unlocked')+' '+(a.secret?'secret':'')+'" data-achievement-id="'+escapeHtml(a.id)+'" data-category="'+escapeHtml(a.category||'')+'" data-unlocked="'+(a.unlocked?'true':'false')+'" tabindex="0" aria-label="'+escapeHtml(title)+'">'+
+        pinButton+
         '<span class="achievement-state '+(locked?'text-gray-400':'text-[#39ff14]')+'">'+(locked?'🔒':'✓')+'</span>'+
         art+
         '<div class="achievement-info">'+
