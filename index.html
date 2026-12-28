@@ -179,17 +179,19 @@
     }
 
     /* Inventário de conquistas */
-    .achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    @media (min-width: 640px) { .achievement-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-    @media (min-width: 1024px) { .achievement-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
-    .achievement-card { position:relative; overflow:hidden; border:1px solid #26262b; background:linear-gradient(180deg,#121214,#0b0b0c); border-radius:18px; min-height:174px; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+    .achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    @media (min-width: 640px) { .achievement-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; } }
+    @media (min-width: 1024px) { .achievement-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; } }
+    .achievement-card { position:relative; overflow:hidden; border:1px solid #26262b; background:linear-gradient(180deg,#121214,#0b0b0c); border-radius:16px; min-height:0; transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s cubic-bezier(.2,.8,.2,1); }
     .achievement-card:hover { transform:translateY(-2px); border-color:rgba(57,255,20,.4); box-shadow:0 10px 26px rgba(0,0,0,.28); }
     .achievement-card.locked { filter:saturate(.35); opacity:.62; }
     .achievement-art { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
-    .achievement-placeholder { aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:40px; background:radial-gradient(circle at 50% 35%,rgba(57,255,20,.12),transparent 58%),#0b0b0c; }
-    .achievement-card .achievement-info { padding:9px 10px 11px; }
-    .achievement-rarity { font-size:9px; text-transform:uppercase; letter-spacing:.12em; font-weight:800; }
-    .achievement-state { position:absolute; right:8px; top:8px; border:1px solid rgba(255,255,255,.1); background:rgba(10,10,12,.78); backdrop-filter:blur(5px); border-radius:999px; padding:4px 7px; font-size:9px; font-weight:800; }
+    .achievement-placeholder { aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:34px; background:radial-gradient(circle at 50% 35%,rgba(57,255,20,.12),transparent 58%),#0b0b0c; }
+    .achievement-card .achievement-info { padding:8px 10px 10px; }
+    .achievement-card.secret .achievement-info { min-height:62px; }
+    .achievement-rarity { font-size:10px; text-transform:uppercase; letter-spacing:.11em; font-weight:800; }
+    .achievement-category-label { font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:#6b7280; font-weight:800; }
+    .achievement-state { position:absolute; right:8px; top:8px; border:1px solid rgba(255,255,255,.1); background:rgba(10,10,12,.82); backdrop-filter:blur(5px); border-radius:999px; padding:4px 7px; font-size:10px; font-weight:800; }
     .comparison-list { max-height:390px; overflow-y:auto; padding-right:4px; }
     .comparison-row { display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid #26262b; background:#0b0b0c; border-radius:14px; }
     .comparison-row.reached { border-color:rgba(57,255,20,.24); background:linear-gradient(90deg,rgba(57,255,20,.07),#0b0b0c); }
@@ -313,8 +315,10 @@
       max-height: calc(100vh - 12.5rem);
       overflow-y: auto;
       overscroll-behavior: contain;
-      scrollbar-width: thin;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .feed-scroll::-webkit-scrollbar { width: 0; height: 0; }
     @media (min-width: 1024px) { .feed-sticky { position: sticky; top: 5.5rem; } }
     .feed-card-compact {
       transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s cubic-bezier(.2,.8,.2,1), background-color .22s cubic-bezier(.2,.8,.2,1);
@@ -1060,6 +1064,10 @@
       { id:'a33', name:'Caso Sério', category:'Traição', rarity:'Épico', rarityColor:'#dc2626', icon:'💔', description:'Já não foi acidente. Existe um relacionamento paralelo.', check: ctx => ctx.redBullTotal >= 15 },
       { id:'a34', name:'Vida Dupla', category:'Traição', rarity:'Lendário', rarityColor:'#f43f5e', icon:'⚠️', description:'Monster de um lado, Red Bull do outro. Ninguém mais confia em você.', check: ctx => ctx.redBullTotal >= 30 },
       { id:'a35', name:'Traidor Profissional', category:'Traição', rarity:'Mítico', rarityColor:'#be123c', icon:'🐂', description:'Você não trai mais por acidente. Você planeja a traição.', check: ctx => ctx.redBullTotal >= 50 },
+      { id:'a36', name:'Dupla Personalidade', category:'Secreta', rarity:'Épico', rarityColor:'#f59e0b', icon:'⚡', secret:true, description:'Monster e Red Bull no mesmo dia. Você joga dos dois lados.', check: ctx => Object.values(ctx.brandsByDate || {}).some(v => v.monster && v.redbull) },
+      { id:'a37', name:'03:12', category:'Secreta', rarity:'Lendário', rarityColor:'#60a5fa', icon:'🕒', secret:true, description:'Você não precisava estar acordado. Mas estava.', check: ctx => ctx.entries.some(e => { if (!isMonsterEntry(e) || !e.createdAt) return false; const d = new Date(e.createdAt); return d.getHours() === 3 && d.getMinutes() === 12; }) },
+      { id:'a38', name:'Frutos Proibidos', category:'Secreta', rarity:'Lendário', rarityColor:'#ef4444', icon:'🍉', secret:true, description:'Melancia dos dois lados no mesmo dia. Isso já é relacionamento sério.', check: ctx => Object.values(ctx.melonByDate || {}).some(v => v.monsterWatermelon && v.redBullWatermelon) },
+      { id:'a39', name:'Duas Bandeiras', category:'Secreta', rarity:'Mítico', rarityColor:'#a855f7', icon:'🏁', secret:true, description:'Você alternou entre Monster e Red Bull em pelo menos 3 dias diferentes.', check: ctx => Object.values(ctx.brandsByDate || {}).filter(v => v.monster && v.redbull).length >= 3 },
       { id:'a29', name:'Coleção de Troféus', category:'Meta', rarity:'Épico', rarityColor:'#c084fc', icon:'🏆', description:'Você começou a montar seu inventário.', check: ctx => ctx.baseUnlockedCount >= 10 },
       { id:'a30', name:'Monstro Final', category:'Meta', rarity:'Mítico', rarityColor:'#ef4444', icon:'💀', description:'Poucos chegam até aqui. Você chegou.', check: ctx => ctx.baseUnlockedCount >= 20 }
     ];
@@ -1094,13 +1102,25 @@
       }
       const selectedRank=getYearRanking(selectedYear).find(x=>x.uid===uid)?.rank||null;
       const redBullTotal = stats.entries.filter(e => (e.brand || 'Monster') === 'Red Bull').length;
-      return {...stats,total:monsterEntries.length,spent:monsterEntries.length*CAN_PRICE,byFlavor:monsterByFlavor,redBullTotal,uid,selectedRank,firstPlaceYears:yearlyFirsts.size,monthsByYear,byMonth,uniqueUsersByDate,baseUnlockedCount:0};
+      const brandsByDate = {};
+      const melonByDate = {};
+      stats.entries.forEach(e => {
+        if (!e.date) return;
+        const brand = e.brand || 'Monster';
+        brandsByDate[e.date] ||= { monster:false, redbull:false };
+        if (brand === 'Monster') brandsByDate[e.date].monster = true;
+        if (brand === 'Red Bull') brandsByDate[e.date].redbull = true;
+        melonByDate[e.date] ||= { monsterWatermelon:false, redBullWatermelon:false };
+        if (brand === 'Monster' && e.flavor === 'Ultra Watermelon') melonByDate[e.date].monsterWatermelon = true;
+        if (brand === 'Red Bull' && e.flavor === 'Melancia Edition') melonByDate[e.date].redBullWatermelon = true;
+      });
+      return {...stats,total:monsterEntries.length,spent:monsterEntries.length*CAN_PRICE,byFlavor:monsterByFlavor,redBullTotal,brandsByDate,melonByDate,uid,selectedRank,firstPlaceYears:yearlyFirsts.size,monthsByYear,byMonth,uniqueUsersByDate,baseUnlockedCount:0};
     }
 
 
     function getAchievementStates(uid, stats) {
       const ctx = buildAchievementContext(uid, stats);
-      const metaExcluded = new Set(['a29','a30','a31','a32','a33','a34','a35']);
+      const metaExcluded = new Set(['a29','a30']);
       ctx.baseUnlockedCount = ACHIEVEMENTS.filter(a => !metaExcluded.has(a.id)).filter(a => a.check(ctx)).length;
       return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
     }
@@ -1115,27 +1135,34 @@
       a23:'Gastar R$ 100', a24:'Gastar R$ 1.000', a25:'Gastar R$ 10.000', a26:'Registrar 10 Monster em um único mês',
       a27:'Registrar uma lata entre 00h e 05h', a28:'3 pessoas registrarem no mesmo dia', a29:'Desbloquear 10 conquistas', a30:'Desbloquear 20 conquistas',
       a31:'Registrar 1 Red Bull', a32:'Registrar 5 Red Bull', a33:'Registrar 15 Red Bull',
-      a34:'Registrar 30 Red Bull', a35:'Registrar 50 Red Bull'
+      a34:'Registrar 30 Red Bull', a35:'Registrar 50 Red Bull',
+      a36:'Monster e Red Bull no mesmo dia', a37:'Monster às 03:12', a38:'Melancia Monster + Melancia Red Bull no mesmo dia', a39:'Monster e Red Bull em 3 dias diferentes'
     };
     function getAchievementGoal(id){ return ACHIEVEMENT_GOALS[id] || 'Desbloqueio especial'; }
 
     function renderAchievementCard(a) {
       const locked = !a.unlocked;
+      const secretLocked = a.secret && locked;
       const art = a.asset
         ? `<img class="achievement-art ${locked ? 'opacity-35 grayscale' : ''}" src="${escapeHtml(a.asset)}" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
-        : `<div class="achievement-placeholder ${locked ? 'grayscale' : ''}">${a.icon}</div>`;
-      return `<article class="achievement-card ${locked ? 'locked' : 'is-unlocked'}" data-achievement-id="${escapeHtml(a.id)}" tabindex="0" aria-label="${escapeHtml(a.name)}">
+        : `<div class="achievement-placeholder ${locked ? 'grayscale' : ''}">${secretLocked ? '❓' : a.icon}</div>`;
+      const title = secretLocked ? 'Conquista Secreta' : a.name;
+      const category = secretLocked ? '???' : a.category;
+      const rarity = secretLocked ? 'SECRETA' : a.rarity;
+      const description = secretLocked ? 'Descubra como desbloquear esta conquista secreta.' : a.description;
+      const goal = secretLocked ? 'Condição oculta' : getAchievementGoal(a.id);
+      return `<article class="achievement-card ${locked ? 'locked' : 'is-unlocked'} ${a.secret ? 'secret' : ''}" data-achievement-id="${escapeHtml(a.id)}" tabindex="0" aria-label="${escapeHtml(title)}">
         <span class="achievement-state ${locked ? 'text-gray-400' : 'text-[#39ff14]'}">${locked ? '🔒 BLOQUEADA' : '✓ DESBLOQUEADA'}</span>
         ${art}
         <div class="achievement-info">
-          <div class="flex items-center justify-between gap-2"><span class="achievement-rarity" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[9px] text-gray-600 uppercase tracking-wider">${escapeHtml(a.category)}</span></div>
-          <h5 class="font-display text-lg font-bold text-white leading-tight mt-1">${escapeHtml(a.name)}</h5>
-          <div class="text-[10px] text-gray-600 mt-1 uppercase tracking-wider font-bold">Clique para ver</div>
+          <div class="flex items-center justify-between gap-2"><span class="achievement-rarity" style="color:${secretLocked ? '#a3a3a3' : a.rarityColor}">${escapeHtml(rarity)}</span><span class="achievement-category-label">${escapeHtml(category)}</span></div>
+          <h5 class="font-display text-base sm:text-lg font-bold text-white leading-tight mt-1">${escapeHtml(title)}</h5>
+          <div class="text-[10px] text-gray-600 mt-1 uppercase tracking-wider font-bold">${secretLocked ? 'Descobrir' : 'Clique para ver'}</div>
         </div>
         <div class="achievement-hover-panel">
-          <p class="text-[10px] uppercase tracking-[.16em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</p>
-          <p class="text-xs text-white font-semibold mt-1 leading-snug">${escapeHtml(a.description)}</p>
-          <p class="text-[10px] text-gray-500 mt-2 leading-snug"><strong class="text-gray-300">Meta:</strong> ${escapeHtml(getAchievementGoal(a.id))}</p>
+          <p class="text-[10px] uppercase tracking-[.16em] font-bold" style="color:${secretLocked ? '#a3a3a3' : a.rarityColor}">${escapeHtml(rarity)}</p>
+          <p class="text-xs text-white font-semibold mt-1 leading-snug">${escapeHtml(description)}</p>
+          <p class="text-[10px] text-gray-500 mt-2 leading-snug"><strong class="text-gray-300">Meta:</strong> ${escapeHtml(goal)}</p>
         </div>
       </article>`;
     }
@@ -1187,7 +1214,11 @@
       profileContent.querySelectorAll('.achievement-card').forEach(card=>{
         const a=byId.get(card.dataset.achievementId); if(!a) return;
         const open=()=>{
-          if(!a.unlocked){ openAchievementReveal(a,false); return; }
+          if(!a.unlocked){
+            if(a.secret) return;
+            openAchievementReveal(a,false);
+            return;
+          }
           const key=achievementSeenKey(uid,a.id);
           const first=!localStorage.getItem(key);
           if(first) localStorage.setItem(key,'1');
@@ -2025,7 +2056,7 @@
         const myReaction=currentUser?(reactions[currentUser.uid]||''):'';
         const label=isRedBull?`Red Bull · ${entry.flavor||'Original'}`:(entry.flavor||'Monster');
         const sizeLabel=entry.sizeMl?` · ${entry.sizeMl} ml`:'';
-        return `<div class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5"><div class="flex items-start gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0"><div class="flex-1 min-w-0"><div class="flex items-start gap-2"><div class="flex-1 min-w-0"><p class="text-[12px] text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>${entry.note?`<p class="text-[11px] text-gray-500 italic mt-0.5 break-words">"${escapeHtml(entry.note)}"</p>`:''}<p class="text-[10px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(entry))}</p></div><span class="w-1 rounded-full h-9 shrink-0 mt-0.5" style="background:${fColor};opacity:.9"></span></div><div class="feed-reactions mt-1.5" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div></div>${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(label)}" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar meu registro">🗑️</button>`:''}</div></div>`;
+        return `<div class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5"><div class="flex items-start gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0"><div class="flex-1 min-w-0"><div class="flex items-start gap-2"><div class="flex-1 min-w-0"><p class="text-[12px] text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>${entry.note?`<p class="text-[11px] text-gray-500 italic mt-0.5 break-words">"${escapeHtml(entry.note)}"</p>`:''}<p class="text-[10px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(entry))}</p></div></div><div class="feed-reactions mt-1.5" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div></div>${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(label)}" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar meu registro" aria-label="Apagar meu registro">×</button>`:''}</div></div>`;
       }).join('');
       container.innerHTML=(eventCards+entryCards)||`<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
       container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
