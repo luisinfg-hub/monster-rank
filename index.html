@@ -200,6 +200,11 @@
     .achievement-card.secret .achievement-info { min-height:62px; }
     .achievement-rarity { font-size:10px; text-transform:uppercase; letter-spacing:.11em; font-weight:800; }
     .achievement-category-label { font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:#6b7280; font-weight:800; }
+    .achievement-pin-btn{position:absolute;left:8px;top:8px;z-index:4;width:28px;height:28px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(10,10,12,.84);backdrop-filter:blur(5px);color:#9ca3af;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s ease,border-color .18s ease,color .18s ease,background .18s ease;}
+    .achievement-pin-btn:hover{transform:translateY(-1px);border-color:rgba(57,255,20,.5);color:#fff;}
+    .achievement-pin-btn.is-pinned{border-color:rgba(57,255,20,.55);background:rgba(57,255,20,.12);color:#39ff14;}
+    @media (max-width:639px){.achievement-pin-btn{left:6px;top:6px;width:30px;height:30px;}}
+
     .achievement-state { position:absolute; right:8px; top:8px; border:1px solid rgba(255,255,255,.1); background:rgba(10,10,12,.82); backdrop-filter:blur(5px); border-radius:999px; padding:4px 7px; font-size:10px; font-weight:800; }
     .comparison-list { max-height:390px; overflow-y:auto; padding-right:4px; }
     .comparison-row { display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid #26262b; background:#0b0b0c; border-radius:14px; }
@@ -1192,7 +1197,7 @@
     };
     function getAchievementGoal(id){ return ACHIEVEMENT_GOALS[id] || 'Desbloqueio especial'; }
 
-    function renderAchievementCard(a) {
+    function renderAchievementCard(a, options = {}) {
       const locked=!a.unlocked;
       const secretLocked=a.secret&&locked;
       const art=a.asset
@@ -1203,6 +1208,9 @@
       const rarity=secretLocked?'SECRETA':a.rarity;
       const description=secretLocked?'Descubra como desbloquear esta conquista secreta.':a.description;
       const goal=secretLocked?'Condição oculta':getAchievementGoal(a.id);
+      const canPin=Boolean(options.canPin && a.unlocked);
+      const isPinned=Boolean(options.pinned);
+      const pinButton=canPin ? '<button type="button" class="achievement-pin-btn '+(isPinned?'is-pinned':'')+'" data-pin-achievement="'+escapeHtml(a.id)+'" title="'+(isPinned?'Desfixar conquista':'Fixar conquista')+'" aria-label="'+(isPinned?'Desfixar conquista':'Fixar conquista')+'">'+(isPinned?'📌':'☆')+'</button>' : '';
       return '<article class="achievement-card '+(locked?'locked':'is-unlocked')+' '+(a.secret?'secret':'')+'" data-achievement-id="'+escapeHtml(a.id)+'" data-category="'+escapeHtml(a.category||'')+'" data-unlocked="'+(a.unlocked?'true':'false')+'" tabindex="0" aria-label="'+escapeHtml(title)+'">'+
         '<span class="achievement-state '+(locked?'text-gray-400':'text-[#39ff14]')+'">'+(locked?'🔒':'✓')+'</span>'+
         art+
@@ -1261,14 +1269,30 @@
       const profileContent=document.getElementById('profile-hub-content');
       if(!profileContent) return;
       const byId=new Map(states.map(a=>[a.id,a]));
+      profileContent.querySelectorAll('[data-pin-achievement]').forEach(btn=>{
+        btn.addEventListener('click',async(event)=>{
+          event.preventDefault(); event.stopPropagation();
+          if(currentUser?.uid!==uid) return;
+          const id=btn.dataset.pinAchievement;
+          const current=Array.isArray(allProfiles[uid]?.achievementPins)?[...allProfiles[uid].achievementPins]:[];
+          const index=current.indexOf(id);
+          let next;
+          if(index>=0){ current.splice(index,1); next=current; }
+          else {
+            if(current.length>=4){ showToast('Você pode fixar no máximo 4 conquistas.','info'); return; }
+            next=[...current,id];
+          }
+          try{
+            await setDoc(doc(db,'artifacts',appId,'public','data','profiles',uid),{achievementPins:next},{merge:true});
+            allProfiles[uid]={...(allProfiles[uid]||{}),achievementPins:next};
+            openProfileHub(uid);
+          }catch(err){ console.error('Erro ao salvar conquistas fixadas:',err); showToast('Não consegui salvar essa fixação.','error'); }
+        });
+      });
       profileContent.querySelectorAll('.achievement-card').forEach(card=>{
         const a=byId.get(card.dataset.achievementId); if(!a) return;
         const open=()=>{
-          if(!a.unlocked){
-            if(a.secret) return;
-            openAchievementReveal(a,false);
-            return;
-          }
+          if(!a.unlocked){ if(a.secret) return; openAchievementReveal(a,false); return; }
           const key=achievementSeenKey(uid,a.id);
           const first=!localStorage.getItem(key);
           if(first) localStorage.setItem(key,'1');
@@ -1388,10 +1412,18 @@
       const comparison=getComparison(stats.spent);
       const achievementStates=getAchievementStates(uid,stats);
       const unlockedCount=achievementStates.filter(a=>a.unlocked).length;
-      const latestUnlocked=achievementStates.filter(a=>a.unlocked).sort((a,b)=>{let ta=0,tb=0;try{ta=Number(localStorage.getItem(achievementSeenKey(uid,a.id)+'_unlocked_at')||0);tb=Number(localStorage.getItem(achievementSeenKey(uid,b.id)+'_unlocked_at')||0);}catch(_){ }return tb-ta||a.id.localeCompare(b.id);}).slice(0,4);
-      const renderAchievementMini=a=>`<div class="achievement-featured-card">${renderAchievementCard(a)}</div>`;
-      const latestAchievementGrid=latestUnlocked.length?latestUnlocked.map(renderAchievementMini).join(''):'<div class="col-span-full py-8 text-center text-sm text-gray-500">Nenhuma conquista desbloqueada ainda.</div>';
-      const achievementGrid=achievementStates.map(renderAchievementCard).join('');
+      const savedPins=Array.isArray(profile.achievementPins)?profile.achievementPins:[];
+      const pinnedUnlocked=savedPins.map(id=>achievementStates.find(a=>a.id===id)).filter(a=>a&&a.unlocked).slice(0,4);
+      const pinnedIds=new Set(pinnedUnlocked.map(a=>a.id));
+      const latestUnlocked=achievementStates.filter(a=>a.unlocked&&!pinnedIds.has(a.id)).sort((a,b)=>{let ta=0,tb=0;try{ta=Number(localStorage.getItem(achievementSeenKey(uid,a.id)+'_unlocked_at')||0);tb=Number(localStorage.getItem(achievementSeenKey(uid,b.id)+'_unlocked_at')||0);}catch(_){ }return tb-ta||a.id.localeCompare(b.id);});
+      const featuredUnlocked=[...pinnedUnlocked,...latestUnlocked].slice(0,4);
+      const featuredIds=new Set(featuredUnlocked.map(a=>a.id));
+      const canPinAchievements=currentUser?.uid===uid;
+      const renderAchievementMini=a=>'<div class="achievement-featured-card">'+renderAchievementCard(a,{canPin:canPinAchievements,pinned:pinnedIds.has(a.id)})+'</div>';
+      const latestAchievementGrid=featuredUnlocked.length?featuredUnlocked.map(renderAchievementMini).join(''):'<div class="col-span-full py-8 text-center text-sm text-gray-500">Nenhuma conquista desbloqueada ainda.</div>';
+      const remainingAchievements=achievementStates.filter(a=>!featuredIds.has(a.id));
+      const achievementGrid=remainingAchievements.map(a=>renderAchievementCard(a,{canPin:canPinAchievements,pinned:pinnedIds.has(a.id)})).join('');
+      const remainingAchievementCount=remainingAchievements.length;
       document.getElementById('profile-modal-title').textContent=name;
       const container=document.getElementById('profile-hub-content');
 
@@ -1412,14 +1444,14 @@
       container.innerHTML=`
         <div class="space-y-5">
           <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">${escapeHtml(profile.email||'')}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/38</span></p></div></div></div></section>
-          <section class="profile-section"><div class="flex items-end justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas recentes</p><h4 class="font-display text-xl sm:text-2xl font-bold text-white">Últimas conquistas</h4></div><span class="text-xs text-gray-500">${unlockedCount}/38</span></div><div class="achievement-featured-grid">${latestAchievementGrid}</div><div class="mt-3 text-center"><button type="button" id="profile-achievements-toggle" class="profile-inline-action">Ver todas (38)</button></div><div id="profile-all-achievements" class="achievement-all-grid profile-hidden-list is-collapsed mt-3" style="max-height:0"><div class="achievement-grid">${achievementGrid}</div></div></section>
+          <section class="profile-section"><div class="flex items-end justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas em destaque</p><h4 class="font-display text-xl sm:text-2xl font-bold text-white">Últimas 4 desbloqueadas</h4></div><span class="text-xs text-gray-500">${unlockedCount}/38</span></div><div class="achievement-featured-grid">${latestAchievementGrid}</div><div class="mt-3 text-center"><button type="button" id="profile-achievements-toggle" class="profile-inline-action">Ver restantes (${remainingAchievementCount})</button></div><div id="profile-all-achievements" class="achievement-all-grid profile-hidden-list is-collapsed mt-3" style="max-height:0"><div class="achievement-grid">${achievementGrid}</div></div></section>
           <div class="profile-main-grid"><div class="min-w-0">${monthChart}<section class="profile-section mt-4"><div class="flex items-end justify-between gap-4 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p><h4 class="font-display text-xl font-bold text-white mt-1">Registros recentes</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div><div class="profile-history-scroll">${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>${olderRows?`<div id="profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">${olderRows}</div><div class="mt-3 text-center"><button type="button" id="profile-entries-toggle" class="profile-inline-action">Ver mais (${olderEntries.length})</button></div>`:''}</section></div>
             <aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Gasto</p><h4 class="font-display text-xl font-bold text-white">Comparativos</h4></div><p class="text-sm font-bold text-emerald-300">${formatBRL(stats.spent)}</p></div>${currentComparisonHtml}${nextComparisonHtml}${previousComparisons.length?`<div class="mt-3 text-center"><button type="button" id="profile-comparisons-toggle" class="profile-inline-action">Ver anteriores (${previousComparisons.length})</button></div><div id="profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">${previousComparisonRows}</div>`:''}</section></aside></div>
         </div>`;
       bindAchievementCards(uid,achievementStates);
       const achToggle=document.getElementById('profile-achievements-toggle');
       const allAchievements=document.getElementById('profile-all-achievements');
-      if(achToggle&&allAchievements){achToggle.addEventListener('click',()=>{const collapsed=allAchievements.classList.toggle('is-collapsed');achToggle.textContent=collapsed?'Ver todas (38)':'Mostrar menos';allAchievements.style.maxHeight=collapsed?'0':allAchievements.scrollHeight+'px';});}
+      if(achToggle&&allAchievements){achToggle.addEventListener('click',()=>{const collapsed=allAchievements.classList.toggle('is-collapsed');achToggle.textContent=collapsed?'Ver restantes ('+remainingAchievementCount+')':'Mostrar menos';allAchievements.style.maxHeight=collapsed?'0':allAchievements.scrollHeight+'px';});}
       const entryToggle=document.getElementById('profile-entries-toggle');
       const olderEntriesEl=document.getElementById('profile-older-entries');
       if(entryToggle&&olderEntriesEl){entryToggle.addEventListener('click',()=>{const collapsed=olderEntriesEl.classList.toggle('is-collapsed');entryToggle.textContent=collapsed?'Ver mais ('+olderEntries.length+')':'Mostrar menos';olderEntriesEl.style.maxHeight=collapsed?'0':olderEntriesEl.scrollHeight+'px';});}
