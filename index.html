@@ -350,6 +350,17 @@
 .profile-hidden-list.is-collapsed{max-height:0!important;opacity:0;pointer-events:none;}
 .profile-history-scroll{scrollbar-width:none;-ms-overflow-style:none;}
 .profile-history-scroll::-webkit-scrollbar{width:0;height:0;}
+  
+    #profile-hub-content,.profile-history-scroll,.profile-hidden-list,.achievement-all-grid,.comparison-history-scroll{scrollbar-width:none;-ms-overflow-style:none;}
+    #profile-hub-content::-webkit-scrollbar,.profile-history-scroll::-webkit-scrollbar,.profile-hidden-list::-webkit-scrollbar,.achievement-all-grid::-webkit-scrollbar,.comparison-history-scroll::-webkit-scrollbar{width:0;height:0;}
+    .achievement-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    @media (min-width:640px){.achievement-featured-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+    .achievement-featured-card .achievement-art,.achievement-featured-card .achievement-placeholder{aspect-ratio:1/.82;}
+    .achievement-featured-card .achievement-info{padding:7px 8px 8px;min-height:0;}
+    .achievement-featured-card .achievement-info h5{font-size:13px;min-height:0;}
+    .achievement-featured-card .achievement-state{right:6px;top:6px;padding:3px 6px;font-size:8px;}
+    .achievement-featured-card .achievement-hover-panel{left:7px;right:7px;bottom:7px;padding:8px 9px;}
+    .profile-compact-comparison{border:1px solid #26262b;background:#0b0b0c;border-radius:18px;padding:12px;}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -921,6 +932,7 @@
       const next = achievementUnlockQueue.shift();
       if (!next) { achievementUnlockRunning = false; achievementUnlockTimer = null; return; }
       achievementUnlockRunning = true;
+      if (currentUser) { try { localStorage.setItem(achievementSeenKey(currentUser.uid, next.id) + '_unlocked_at', String(Date.now())); } catch (_) {} }
       openAchievementReveal(next, true);
       achievementUnlockTimer = setTimeout(() => {
         achievementUnlockTimer = null;
@@ -1345,109 +1357,54 @@
 
     function openProfileHub(uid) {
       if (!uid) return;
-      const profile = allProfiles[uid] || {};
-      const stats = getProfileStats(uid);
-      const name = profile.displayName || 'Competidor';
-      const avatar = profile.photoURL || getAvatarFallback(name);
-      const comparison = getComparison(stats.spent);
-      const achievementStates = getAchievementStates(uid, stats);
-      const unlockedCount = achievementStates.filter(a => a.unlocked).length;
-      document.getElementById('profile-modal-title').textContent = name;
-      const container = document.getElementById('profile-hub-content');
+      const profile=allProfiles[uid]||{};
+      const stats=getProfileStats(uid);
+      const name=profile.displayName||'Competidor';
+      const avatar=profile.photoURL||getAvatarFallback(name);
+      const comparison=getComparison(stats.spent);
+      const achievementStates=getAchievementStates(uid,stats);
+      const unlockedCount=achievementStates.filter(a=>a.unlocked).length;
+      const latestUnlocked=achievementStates.filter(a=>a.unlocked).sort((a,b)=>{let ta=0,tb=0;try{ta=Number(localStorage.getItem(achievementSeenKey(uid,a.id)+'_unlocked_at')||0);tb=Number(localStorage.getItem(achievementSeenKey(uid,b.id)+'_unlocked_at')||0);}catch(_){ }return tb-ta||a.id.localeCompare(b.id);}).slice(0,4);
+      const renderAchievementMini=a=>`<div class="achievement-featured-card">${renderAchievementCard(a)}</div>`;
+      const latestAchievementGrid=latestUnlocked.length?latestUnlocked.map(renderAchievementMini).join(''):'<div class="col-span-full py-8 text-center text-sm text-gray-500">Nenhuma conquista desbloqueada ainda.</div>';
+      const achievementGrid=achievementStates.map(renderAchievementCard).join('');
+      document.getElementById('profile-modal-title').textContent=name;
+      const container=document.getElementById('profile-hub-content');
 
-      const flavorRows = Object.entries(stats.byFlavor).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([flavor,count],idx)=>{
-        const color=getFlavorColor(flavor);
-        return `<div class="flex items-center gap-3 py-2.5 border-b border-[#26262b] last:border-0"><span class="font-display text-lg font-bold w-6 text-center text-gray-500">#${idx+1}</span><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color};box-shadow:0 0 10px ${color}55"></span><span class="text-sm text-white flex-1 min-w-0 truncate">${escapeHtml(flavor)}</span><span class="font-display font-bold text-[#39ff14]">${count}</span><span class="text-[10px] text-gray-500">latas</span></div>`;
-      }).join('');
-
-      const yearRows = Object.entries(stats.byYear).sort((a,b)=>Number(b[0])-Number(a[0])).slice(0,6).map(([year,count])=>`
-        <div class="bg-[#0b0b0c] border border-[#26262b] rounded-xl px-3 py-2.5 flex items-center justify-between"><span class="text-xs font-semibold text-gray-300">${escapeHtml(year)}</span><span class="font-display font-bold text-white">${count} <span class="text-[10px] text-gray-500 font-sans">latas</span></span></div>`).join('');
-
+      const flavorRows=Object.entries(stats.byFlavor).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([flavor,count],idx)=>{const color=getFlavorColor(flavor);return `<div class="flex items-center gap-3 py-2.5 border-b border-[#26262b] last:border-0"><span class="font-display text-lg font-bold w-6 text-center text-gray-500">#${idx+1}</span><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color};box-shadow:0 0 10px ${color}55"></span><span class="text-sm text-white flex-1 min-w-0 truncate">${escapeHtml(flavor)}</span><span class="font-display font-bold text-[#39ff14]">${count}</span><span class="text-[10px] text-gray-500">latas</span></div>`;}).join('');
+      const yearRows=Object.entries(stats.byYear).sort((a,b)=>Number(b[0])-Number(a[0])).slice(0,6).map(([year,count])=>`<div class="bg-[#0b0b0c] border border-[#26262b] rounded-xl px-3 py-2.5 flex items-center justify-between"><span class="text-xs font-semibold text-gray-300">${escapeHtml(year)}</span><span class="font-display font-bold text-white">${count} <span class="text-[10px] text-gray-500 font-sans">latas</span></span></div>`).join('');
       const monthChart=renderMonthChart(stats,uid);
       const recentEntries=stats.entries.slice(0,3);
       const olderEntries=stats.entries.slice(3);
-      const renderRecentEntry=(entry)=>{
-        const rawDate=entry.date||""; const dateObj=rawDate?new Date(rawDate+"T12:00:00"):null;
-        const dateLabel=dateObj&&!Number.isNaN(dateObj.getTime())?dateObj.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}).replace(".",""):formatDateFull(rawDate);
-        const isRedBull=(entry.brand||"Monster")==="Red Bull";
-        const label=isRedBull?("Red Bull • "+(entry.flavor||"Original")):(entry.flavor||"Monster");
-        const color=isRedBull?"#ef4444":getFlavorColor(entry.flavor||"Monster");
-        return "<div class=\"flex items-center gap-3 py-2.5 border-b border-[#26262b] last:border-0\"><div class=\"w-11 shrink-0 text-center\"><p class=\"text-[9px] uppercase tracking-wider text-gray-600\">"+escapeHtml(dateLabel)+"</p><div class=\"mt-1 w-2 h-2 rounded-full mx-auto\" style=\"background:"+color+";box-shadow:0 0 10px "+color+"66\"></div></div><div class=\"min-w-0 flex-1\"><p class=\"text-sm font-semibold text-white truncate\">"+escapeHtml(label)+"</p>"+(entry.note?"<p class=\"text-[10px] text-gray-500 truncate\">"+escapeHtml(entry.note)+"</p>":"")+"</div><span class=\"text-[10px] font-bold "+(isRedBull?"text-red-400":"text-[#39ff14]")+"\">"+(isRedBull?"TRAIDOR":"+R$ 10")+"</span></div>";
-      };
-      const recentRows=recentEntries.map(renderRecentEntry).join("");
-      const olderRows=olderEntries.map(renderRecentEntry).join("");
-
+      const renderRecentEntry=entry=>{const rawDate=entry.date||'';const dateObj=rawDate?new Date(rawDate+'T12:00:00'):null;const dateLabel=dateObj&&!Number.isNaN(dateObj.getTime())?dateObj.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.',''):formatDateFull(rawDate);const isRedBull=(entry.brand||'Monster')==='Red Bull';const label=isRedBull?`Red Bull • ${entry.flavor||'Original'}`:(entry.flavor||'Monster');const color=isRedBull?'#ef4444':getFlavorColor(entry.flavor||'Monster');return `<div class="flex items-center gap-3 py-2.5 border-b border-[#26262b] last:border-0"><div class="w-11 shrink-0 text-center"><p class="text-[9px] uppercase tracking-wider text-gray-600">${escapeHtml(dateLabel)}</p><div class="mt-1 w-2 h-2 rounded-full mx-auto" style="background:${color};box-shadow:0 0 10px ${color}66"></div></div><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-white truncate">${escapeHtml(label)}</p>${entry.note?`<p class="text-[10px] text-gray-500 truncate">${escapeHtml(entry.note)}</p>`:''}</div><span class="text-[10px] font-bold ${isRedBull?'text-red-400':'text-[#39ff14]'}">${isRedBull?'TRAIDOR':'+R$ 10'}</span></div>`;};
+      const recentRows=recentEntries.map(renderRecentEntry).join('');
+      const olderRows=olderEntries.map(renderRecentEntry).join('');
       const currentComparison=comparison.reached;
       const nextComparison=comparison.next;
       const previousComparisons=COMPARISONS.filter(item=>stats.spent>=item.value).slice(0,-1).reverse();
-      const currentComparisonHtml=currentComparison
-        ? "<div class=\"comparison-preview p-4\"><div class=\"flex items-center gap-3\"><span class=\"text-3xl\">"+currentComparison.emoji+"</span><div class=\"min-w-0 flex-1\"><p class=\"text-[9px] uppercase tracking-[.16em] text-[#39ff14] font-bold\">Marco atual</p><p class=\"text-base font-bold text-white mt-0.5\">"+escapeHtml(currentComparison.label)+"</p><p class=\"text-xs text-gray-500 mt-0.5\">"+formatBRL(currentComparison.value)+"</p></div><span class=\"text-[#39ff14] font-bold\">✓</span></div></div>"
-        : "<div class=\"comparison-preview p-4\"><p class=\"text-[9px] uppercase tracking-[.16em] text-gray-500 font-bold\">Marco atual</p><p class=\"text-sm text-gray-400 mt-1\">Ainda não atingiu o primeiro comparativo.</p></div>";
-      const nextComparisonHtml=nextComparison
-        ? "<div class=\"comparison-preview comparison-next p-4 mt-2\"><div class=\"flex items-center gap-3\"><span class=\"text-2xl\">❓</span><div class=\"min-w-0 flex-1\"><p class=\"text-[9px] uppercase tracking-[.16em] text-cyan-300 font-bold\">Próximo marco</p><p class=\"text-base font-bold text-white mt-0.5\">???</p><p class=\"text-xs text-gray-500 mt-0.5\">Faltam <strong class=\"text-cyan-300\">"+formatBRL(nextComparison.value-stats.spent)+"</strong> para o próximo nível.</p></div></div></div>"
-        : "<div class=\"comparison-preview p-4 mt-2\"><p class=\"text-sm font-semibold text-[#39ff14]\">Todos os comparativos foram alcançados. 😂</p></div>";
-      const previousComparisonRows=previousComparisons.map(item=>"<div class=\"comparison-row reached\"><div class=\"text-lg w-7 text-center shrink-0\">"+item.emoji+"</div><div class=\"comparison-value\">"+formatBRL(item.value)+"</div><div class=\"comparison-label\">"+escapeHtml(item.label)+"</div><div class=\"comparison-status text-[#39ff14]\">✓</div></div>").join("");
-      const achievementGrid=achievementStates.map(renderAchievementCard).join("");
+      const currentComparisonHtml=currentComparison?`<div class="profile-compact-comparison"><div class="flex items-center gap-3"><span class="text-2xl">${currentComparison.emoji}</span><div class="min-w-0 flex-1"><p class="text-[9px] uppercase tracking-[.16em] text-[#39ff14] font-bold">Marco atual</p><p class="text-sm font-bold text-white mt-0.5">${escapeHtml(currentComparison.label)}</p><p class="text-[10px] text-gray-500">${formatBRL(currentComparison.value)}</p></div><span class="text-[#39ff14] font-bold">✓</span></div></div>`:`<div class="profile-compact-comparison"><p class="text-[9px] uppercase tracking-[.16em] text-gray-500 font-bold">Marco atual</p><p class="text-sm text-gray-400 mt-1">Ainda não atingiu o primeiro.</p></div>`;
+      const nextComparisonHtml=nextComparison?`<div class="profile-compact-comparison mt-2"><div class="flex items-center gap-3"><span class="text-xl">❓</span><div class="min-w-0 flex-1"><p class="text-[9px] uppercase tracking-[.16em] text-cyan-300 font-bold">Próximo</p><p class="text-sm font-bold text-white">???</p><p class="text-[10px] text-gray-500">Faltam <strong class="text-cyan-300">${formatBRL(nextComparison.value-stats.spent)}</strong></p></div></div></div>`:'';
+      const previousComparisonRows=previousComparisons.map(item=>`<div class="comparison-row reached"><div class="text-lg w-7 text-center shrink-0">${item.emoji}</div><div class="comparison-value">${formatBRL(item.value)}</div><div class="comparison-label">${escapeHtml(item.label)}</div><div class="comparison-status text-[#39ff14]">✓</div></div>`).join('');
       container.innerHTML=`
         <div class="space-y-5">
           <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">${escapeHtml(profile.email||'')}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/38</span></p></div></div></div></section>
-
-          <section class="profile-section">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-3">
-              <div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Inventário</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Conquistas</h4><p class="text-xs text-gray-500 mt-1">Primeira linha visível. O restante fica atrás de "Ver todas".</p></div>
-              <div class="shrink-0 rounded-xl border border-[#39ff14]/20 bg-[#39ff14]/5 px-3 py-2 text-right"><p class="text-[9px] uppercase tracking-widest text-gray-500">Desbloqueadas</p><p class="font-display text-2xl font-bold text-[#39ff14]">${unlockedCount}<span class="text-sm text-gray-500">/38</span></p></div>
-            </div>
-            <div class="achievement-grid preview">${achievementGrid}</div>
-            <div class="mt-3 text-center"><button type="button" id="profile-achievements-toggle" class="profile-inline-action">Ver todas (38)</button></div>
-          </section>
-          <div class="profile-main-grid"><section>${monthChart}<div class="profile-section mt-4">
-            <div class="flex items-end justify-between gap-4 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p><h4 class="font-display text-2xl font-bold text-white mt-1">Registros recentes</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div>
-            <div class="profile-history-scroll">${recentRows || "<div class=\"py-8 text-center text-sm text-gray-500\">Ainda não há lançamentos.</div>"}</div>
-            ${olderRows ? `<div id="profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">${olderRows}</div><div class="mt-3 text-center"><button type="button" id="profile-entries-toggle" class="profile-inline-action">Ver mais (${olderEntries.length})</button></div>` : ""}
-          </div></section><aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-2xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-2xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section></aside></div>
-
-          <section class="profile-section">
-            <div class="comparison-header-line"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Dinheiro queimado</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Comparativos</h4><p class="text-xs text-gray-500 mt-1">O atual aparece. O próximo fica em segredo. 😂</p></div><div class="shrink-0 text-right"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto atual</p><p class="font-display text-2xl font-bold text-emerald-300">${formatBRL(stats.spent)}</p></div></div>
-            ${currentComparisonHtml}
-            ${nextComparisonHtml}
-            ${previousComparisons.length ? `<div class="mt-3 text-center"><button type="button" id="profile-comparisons-toggle" class="profile-inline-action">Ver marcos anteriores (${previousComparisons.length})</button></div><div id="profile-comparison-history" class="profile-hidden-list profile-history-scroll mt-3 is-collapsed" style="max-height:0">${previousComparisonRows}</div>` : ""}
-          </section>
+          <section class="profile-section"><div class="flex items-end justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas recentes</p><h4 class="font-display text-xl sm:text-2xl font-bold text-white">Últimas 4 desbloqueadas</h4></div><span class="text-xs text-gray-500">${unlockedCount}/38</span></div><div class="achievement-featured-grid">${latestAchievementGrid}</div><div class="mt-3 text-center"><button type="button" id="profile-achievements-toggle" class="profile-inline-action">Ver todas (38)</button></div><div id="profile-all-achievements" class="achievement-all-grid profile-hidden-list is-collapsed mt-3" style="max-height:0"><div class="achievement-grid">${achievementGrid}</div></div></section>
+          <div class="profile-main-grid"><section>${monthChart}<div class="profile-section mt-4"><div class="flex items-end justify-between gap-4 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p><h4 class="font-display text-xl font-bold text-white mt-1">Registros recentes</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div><div class="profile-history-scroll">${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>${olderRows?`<div id="profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">${olderRows}</div><div class="mt-3 text-center"><button type="button" id="profile-entries-toggle" class="profile-inline-action">Ver mais (${olderEntries.length})</button></div>`:''}</div></section>
+            <aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Gasto</p><h4 class="font-display text-xl font-bold text-white">Comparativos</h4></div><p class="text-sm font-bold text-emerald-300">${formatBRL(stats.spent)}</p></div>${currentComparisonHtml}${nextComparisonHtml}${previousComparisons.length?`<div class="mt-3 text-center"><button type="button" id="profile-comparisons-toggle" class="profile-inline-action">Ver anteriores (${previousComparisons.length})</button></div><div id="profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">${previousComparisonRows}</div>`:''}</section></aside></div>
         </div>`;
-      bindAchievementCards(uid, achievementStates);
-
-      const achToggle=document.getElementById("profile-achievements-toggle");
-      const achGrid=document.querySelector(".achievement-grid.preview");
-      if(achToggle && achGrid){
-        achToggle.addEventListener("click",()=>{
-          const expanded=achGrid.classList.toggle("preview")===false;
-          achToggle.textContent=expanded?"Mostrar menos":"Ver todas (38)";
-        });
-      }
-
-      const entryToggle=document.getElementById("profile-entries-toggle");
-      const olderEntriesEl=document.getElementById("profile-older-entries");
-      if(entryToggle && olderEntriesEl){
-        entryToggle.addEventListener("click",()=>{
-          const collapsed=olderEntriesEl.classList.toggle("is-collapsed");
-          entryToggle.textContent=collapsed?"Ver mais ("+olderEntries.length+")":"Mostrar menos";
-          olderEntriesEl.style.maxHeight=collapsed?"0":olderEntriesEl.scrollHeight+"px";
-        });
-      }
-
-      const comparisonToggle=document.getElementById("profile-comparisons-toggle");
-      const comparisonHistory=document.getElementById("profile-comparison-history");
-      if(comparisonToggle && comparisonHistory){
-        comparisonToggle.addEventListener("click",()=>{
-          const collapsed=comparisonHistory.classList.toggle("is-collapsed");
-          comparisonToggle.textContent=collapsed?"Ver marcos anteriores ("+previousComparisons.length+")":"Ocultar marcos anteriores";
-          comparisonHistory.style.maxHeight=collapsed?"0":comparisonHistory.scrollHeight+"px";
-        });
-      }
-      bindMonthChart(stats, uid);
-      const modal=document.getElementById('profile-modal');
-      modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('profile-open');
+      bindAchievementCards(uid,achievementStates);
+      const achToggle=document.getElementById('profile-achievements-toggle');
+      const allAchievements=document.getElementById('profile-all-achievements');
+      if(achToggle&&allAchievements){achToggle.addEventListener('click',()=>{const collapsed=allAchievements.classList.toggle('is-collapsed');achToggle.textContent=collapsed?'Ver todas (38)':'Mostrar menos';allAchievements.style.maxHeight=collapsed?'0':allAchievements.scrollHeight+'px';});}
+      const entryToggle=document.getElementById('profile-entries-toggle');
+      const olderEntriesEl=document.getElementById('profile-older-entries');
+      if(entryToggle&&olderEntriesEl){entryToggle.addEventListener('click',()=>{const collapsed=olderEntriesEl.classList.toggle('is-collapsed');entryToggle.textContent=collapsed?'Ver mais ('+olderEntries.length+')':'Mostrar menos';olderEntriesEl.style.maxHeight=collapsed?'0':olderEntriesEl.scrollHeight+'px';});}
+      const comparisonToggle=document.getElementById('profile-comparisons-toggle');
+      const comparisonHistory=document.getElementById('profile-comparison-history');
+      if(comparisonToggle&&comparisonHistory){comparisonToggle.addEventListener('click',()=>{const collapsed=comparisonHistory.classList.toggle('is-collapsed');comparisonToggle.textContent=collapsed?'Ver anteriores ('+previousComparisons.length+')':'Ocultar anteriores';comparisonHistory.style.maxHeight=collapsed?'0':comparisonHistory.scrollHeight+'px';});}
+      bindMonthChart(stats,uid);
+      const modal=document.getElementById('profile-modal'); modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('profile-open');
     }
-
     function closeProfileHub() {
       const modal = document.getElementById('profile-modal');
       modal.classList.add('hidden');
