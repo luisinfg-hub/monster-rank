@@ -1,0 +1,44 @@
+name: Rebuild real logo assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/_b64/**"
+      - ".github/workflows/rebuild-real-assets.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rebuild binary assets
+        run: |
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+
+          def rebuild(prefix, output):
+              parts = sorted(Path("assets/_b64").glob(prefix + "-*.txt"),
+                             key=lambda p: int(p.stem.rsplit("-", 1)[1]))
+              data = "".join(p.read_text().strip() for p in parts)
+              Path(output).write_bytes(base64.b64decode(data))
+
+          rebuild("icon", "assets/monster-rank-icon-real.png")
+          rebuild("logo", "assets/monster-rank-logo-real.webp")
+          PY
+
+      - name: Commit binary assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/monster-rank-icon-real.png assets/monster-rank-logo-real.webp
+          git diff --cached --quiet && exit 0
+          git commit -m "Reconstrói logo e ícone reais"
+          git push
