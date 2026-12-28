@@ -297,91 +297,16 @@
 
     @media (max-width:640px){ .profile-section{padding:16px;border-radius:22px;} .comparison-row{grid-template-columns:30px 76px minmax(0,1fr) auto;gap:8px;padding:10px;} .comparison-label{font-size:11px;} .comparison-value{font-size:17px;} #achievement-unlock-container{left:16px;right:16px;bottom:16px;width:auto;} .achievement-unlock-media{width:62px;height:62px;} }
 
-  
+
     :root { --motion-ease: cubic-bezier(.2,.8,.2,1); }
-
-    @keyframes modalSlideUp {
-      from { opacity: 0; transform: translateY(18px) scale(.995); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes modalCenterIn {
-      from { opacity: 0; transform: translateY(8px) scale(.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .modal-motion { animation: modalSlideUp 280ms var(--motion-ease) both; }
-    @media (min-width: 640px) {
-      .modal-motion { animation-name: modalCenterIn; }
-    }
-
-    @keyframes achievementLift {
-      from { opacity: 0; transform: translateY(14px) scale(.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .achievement-reveal-card.reveal-lift { animation: achievementLift 300ms var(--motion-ease) both; }
-
-    @keyframes counterPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 rgba(0,0,0,0); }
-      35% { transform: scale(1.12); box-shadow: 0 0 0 8px color-mix(in srgb, var(--pulse-color) 18%, transparent); color: var(--pulse-color); }
-      100% { transform: scale(1); box-shadow: 0 0 0 rgba(0,0,0,0); }
-    }
-    .counter-pulse { animation: counterPulse 280ms var(--motion-ease); }
-
-    .profile-action-btn {
-      width:42px; height:42px; min-width:42px; padding:0;
-      border:1px solid #26262b; border-radius:12px; background:#141416;
-      color:#9ca3af; display:inline-flex; align-items:center; justify-content:center;
-      transition: transform 200ms var(--motion-ease), border-color 200ms var(--motion-ease),
-                  background 200ms var(--motion-ease), color 200ms var(--motion-ease);
-    }
-    .profile-action-btn:hover { transform:translateY(-1px); border-color:#3a3a42; background:#1a1a1f; color:#fff; }
-    .profile-action-btn svg { color:#7d858c; }
-
-    .feed-item { position:relative; border-left:3px solid var(--feed-color); }
-    .feed-reaction-btn {
-      min-width:32px; height:30px; padding:0 7px; border-radius:9px;
-      border:1px solid #26262b; background:#0f0f11; color:#9ca3af;
-      font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:4px;
-      transition: transform 180ms var(--motion-ease), border-color 180ms var(--motion-ease), color 180ms var(--motion-ease), background 180ms var(--motion-ease);
-    }
-    .feed-reaction-btn:hover { transform:translateY(-1px); border-color:#3a3a42; color:#fff; }
-    .feed-reaction-btn.is-selected { border-color:var(--reaction-color); background:color-mix(in srgb, var(--reaction-color) 10%, #0f0f11); color:#fff; }
-    .undo-entry-bar {
-      position:fixed; left:50%; bottom:20px; transform:translateX(-50%);
-      z-index:110; display:flex; align-items:center; gap:12px; max-width:calc(100vw - 24px);
-      padding:10px 12px; border:1px solid #2d2d34; border-radius:14px;
-      background:rgba(20,20,22,.97); backdrop-filter:blur(12px);
-      box-shadow:0 16px 40px rgba(0,0,0,.42);
-      animation:modalSlideUp 240ms var(--motion-ease) both;
-    }
-    .undo-entry-bar.hidden { display:none; }
-    .undo-entry-bar button {
-      border:1px solid rgba(57,255,20,.35); background:rgba(57,255,20,.08);
-      color:#39ff14; border-radius:9px; padding:6px 10px; font-size:11px; font-weight:800;
-      transition: background 180ms var(--motion-ease), border-color 180ms var(--motion-ease);
-    }
-    .undo-entry-bar button:hover { background:rgba(57,255,20,.14); border-color:rgba(57,255,20,.65); }
-
-    .ranking-row {
-      will-change: transform;
-      transition: border-color 180ms var(--motion-ease), background 180ms var(--motion-ease);
-    }
-    .ranking-count, .podium-count { display:inline-block; }
-    .rank-bar { transition: width 300ms var(--motion-ease), background 200ms var(--motion-ease); }
-    .podium-count.value-change { animation:counterPulse 300ms var(--motion-ease); }
-
-    /* Leitura mínima em telas pequenas: rótulos muito pequenos deixam de ser miniatura. */
-    #profile-hub-content [class*="text-[9px]"],
-    #profile-hub-content [class*="text-[10px]"] { font-size:12px !important; }
-
+    .podium-slot img, #leaderboard-list > div { transition: transform 200ms var(--motion-ease), border-color 200ms var(--motion-ease), background-color 200ms var(--motion-ease); }
+    #leaderboard-list > div:hover { transform: translateY(-1px); }
+    .modal-motion-safe { animation: modalSafeIn 260ms var(--motion-ease) both; }
+    @keyframes modalSafeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.001ms !important;
-      }
+      *, *::before, *::after { animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
     }
-</style>
+  </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
 
@@ -418,7 +343,7 @@
   <!-- Modal de descoberta de conquista -->
   <div id="achievement-reveal-modal" class="hidden fixed inset-0 items-center justify-center p-3 sm:p-5">
     <div class="achievement-reveal-backdrop" data-close-achievement></div>
-    <div id="achievement-reveal-stage" class="achievement-reveal-stage modal-motion">
+    <div id="achievement-reveal-stage" class="achievement-reveal-stage">
       <button type="button" class="achievement-reveal-close" data-close-achievement aria-label="Fechar conquista">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
@@ -427,7 +352,7 @@
 
   <!-- Hub de Perfil do Competidor -->
   <div id="profile-modal" class="profile-modal-layer fixed inset-0 z-[90] hidden items-center justify-center bg-black/95 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl w-full max-w-6xl max-h-[96vh] overflow-hidden shadow-2xl modal-motion flex flex-col">
+    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl w-full max-w-6xl max-h-[96vh] overflow-hidden shadow-2xl animate-in flex flex-col">
       <div class="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-[#26262b] shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <span class="w-2.5 h-7 rounded-sm bg-[#39ff14] neon-glow"></span>
@@ -450,7 +375,7 @@
 
   <!-- Modal de Registro Rápido (+1 Monster) -->
   <div id="register-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl p-6 max-w-md w-full shadow-2xl modal-motion">
+    <div class="bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl p-6 max-w-md w-full shadow-2xl animate-in">
       <div class="flex items-center justify-between mb-5">
         <div class="flex items-center gap-2.5">
           <span class="w-3 h-7 rounded-sm bg-[#39ff14] neon-glow inline-block"></span>
@@ -627,7 +552,7 @@
             <h2 id="user-name" class="text-xl sm:text-2xl font-bold text-white truncate">Carregando...</h2>
             <p id="user-email" class="text-xs text-gray-400 truncate"></p>
             <div class="flex items-center gap-3 mt-1.5 text-xs text-gray-300">
-              <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14] text-sm">0</strong></span><span class="text-gray-600">•</span><span id="rivalry-note" class="text-gray-400">Aguardando dados do ranking</span>
+              <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14] text-sm">0</strong></span>
               <span class="text-gray-600">•</span>
               <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
             </div>
@@ -647,15 +572,6 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0"/>
             </svg>
             <span>Perfil</span>
-          </button>
-          <button
-            id="repeat-last-btn"
-            type="button"
-            class="profile-action-btn hidden"
-            aria-label="Repetir última lata"
-            title="Repetir última lata"
-          >
-            <span class="font-display text-xl leading-none">↻</span>
           </button>
           <button
             id="open-register-btn"
@@ -787,11 +703,6 @@
     </div>
   </main>
 
-  <div id="undo-entry-toast" class="undo-entry-bar hidden" role="status" aria-live="polite">
-    <span id="undo-entry-text" class="text-xs text-gray-200">Lata registrada.</span>
-    <button id="undo-entry-btn" type="button">DESFAZER</button>
-  </div>
-
   <!-- Rodapé -->
   <footer class="border-t border-[#1f1f24] py-6 text-center text-xs text-gray-500">
     <p>Monster Rank • Beba com moderação ⚡ (1 lata padrão = 473ml)</p>
@@ -815,8 +726,6 @@
       doc,
       addDoc,
       setDoc,
-      updateDoc,
-      deleteField,
       deleteDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -883,11 +792,6 @@
     let profileChartUid = null;
     let profileChartMonth = null;
     let profileChartTooltipTimer = null;
-    let lastUndoEntry = null;
-    let lastUndoTimer = null;
-    let isSavingEntry = false;
-    let lastRankSnapshot = null;
-    let profileExportUid = null;
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -945,13 +849,10 @@
       achievementUnlockRunning = true;
       openAchievementReveal(next, true);
       playAchievementChime();
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && navigator.vibrate) {
-        navigator.vibrate(40);
-      }
-      clearTimeout(achievementUnlockTimer);
-      achievementUnlockTimer = setTimeout(() => {
-        closeAchievementReveal(false);
-        setTimeout(showNextAchievementUnlock, 240);
+      if (navigator.vibrate) navigator.vibrate([60, 40, 80, 40, 120]);
+      setTimeout(() => {
+        closeAchievementReveal();
+        setTimeout(showNextAchievementUnlock, 260);
       }, 5200);
     }
 
@@ -1187,41 +1088,37 @@
       const stage=document.getElementById('achievement-reveal-stage');
       if(!modal || !stage) return;
       stage.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
-      const art=a.asset
-        ? `<img src="${escapeHtml(a.asset)}" class="achievement-reveal-art" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">`
-        : `<div class="achievement-reveal-art flex items-center justify-center text-[96px]">${a.icon}</div>`;
+      const art=a.asset ? `<img src="${escapeHtml(a.asset)}" class="achievement-reveal-art" alt="${escapeHtml(a.name)}" onerror="this.style.display='none'">` : `<div class="achievement-reveal-art flex items-center justify-center text-[96px]">${a.icon}</div>`;
+      const shards=Array.from({length:12},(_,i)=>{
+        const angle=(Math.PI*2*i/12);
+        const x=Math.round(Math.cos(angle)*(130+(i%3)*38));
+        const y=Math.round(Math.sin(angle)*(150+(i%2)*45));
+        const r=Math.round((i%2?1:-1)*(25+i*9));
+        return `<span class="achievement-shard" style="--x:${x}px;--y:${y}px;--r:${r}deg;--delay:${(i*0.018).toFixed(2)}s"></span>`;
+      }).join('');
+      const crack=`<svg class="achievement-crack" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0 L47 20 L55 31 L48 45 L58 57 L47 72 L53 100 M47 20 L30 16 M55 31 L73 20 M48 45 L27 55 M58 57 L77 67 M47 72 L33 86"/></svg>`;
       const card=document.createElement('div');
-      card.className=`achievement-reveal-card achievement-reveal-runtime ${animate?'reveal-lift':'instant'}`;
+      card.className=`achievement-reveal-card achievement-reveal-runtime ${animate?'':'instant'}`;
       card.innerHTML=`
         ${art}
         <div class="achievement-reveal-content">
-          <div class="flex items-center justify-between gap-3"><span class="text-xs uppercase tracking-[.2em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-xs uppercase tracking-[.16em] text-gray-500">${escapeHtml(a.category)}</span></div>
+          <div class="flex items-center justify-between gap-3"><span class="text-[10px] uppercase tracking-[.2em] font-bold" style="color:${a.rarityColor}">${escapeHtml(a.rarity)}</span><span class="text-[10px] uppercase tracking-[.16em] text-gray-500">${escapeHtml(a.category)}</span></div>
           <h3 class="text-white mt-2">${escapeHtml(a.name)}</h3>
           <p class="text-sm text-gray-400 mt-2 leading-relaxed">${escapeHtml(a.description)}</p>
-          <div class="mt-3 rounded-xl border border-[#26262b] bg-[#0b0b0c] px-3 py-2"><p class="text-xs uppercase tracking-[.16em] text-gray-500 font-bold">Desbloqueia quando</p><p class="text-sm text-white font-semibold mt-1">${escapeHtml(getAchievementGoal(a.id))}</p></div>
+          <div class="mt-3 rounded-xl border border-[#26262b] bg-[#0b0b0c] px-3 py-2"><p class="text-[9px] uppercase tracking-[.16em] text-gray-600 font-bold">Desbloqueia quando</p><p class="text-xs text-white font-semibold mt-1">${escapeHtml(getAchievementGoal(a.id))}</p></div>
         </div>`;
       stage.appendChild(card);
       if(animate){
-        const label=document.createElement('div');
-        label.className='achievement-reveal-label achievement-reveal-runtime';
-        label.textContent='CONQUISTA DESBLOQUEADA';
-        stage.appendChild(label);
+        const shardWrap=document.createElement('div'); shardWrap.className='achievement-shards achievement-reveal-runtime'; shardWrap.innerHTML=shards+crack; stage.appendChild(shardWrap);
+        const label=document.createElement('div'); label.className='achievement-reveal-label achievement-reveal-runtime'; label.textContent='CONQUISTA DESBLOQUEADA'; stage.appendChild(label);
       }
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 
-    function closeAchievementReveal(manual=true){
-      clearTimeout(achievementUnlockTimer);
-      achievementUnlockTimer = null;
+    function closeAchievementReveal(){
       const modal=document.getElementById('achievement-reveal-modal');
-      if(!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if(!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex');
       document.getElementById('achievement-reveal-stage')?.querySelectorAll('.achievement-reveal-runtime').forEach(el=>el.remove());
-      if(manual){
-        achievementUnlockRunning = false;
-        achievementUnlockQueue = [];
-      }
     }
 
     function bindAchievementCards(uid, states){
@@ -1344,7 +1241,6 @@
 
     function openProfileHub(uid) {
       if (!uid) return;
-      profileExportUid = uid;
       const profile = allProfiles[uid] || {};
       const stats = getProfileStats(uid);
       const name = profile.displayName || 'Competidor';
@@ -1380,7 +1276,7 @@
 
       container.innerHTML=`
         <div class="space-y-5">
-          <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-xs text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div><div class="flex items-center gap-2 mt-3"><button type="button" id="export-profile-history" class="px-3 py-2 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-xs font-semibold text-gray-300 hover:text-white hover:border-[#3a3a42] transition">Exportar histórico</button></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div></div></div></section>
+          <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">${escapeHtml(profile.email||'')}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div></div></div></section>
 
           <section class="profile-section"><div class="flex items-end justify-between gap-4 mb-4"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Inventário</p><h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">Conquistas</h4><p class="text-xs text-gray-500 mt-1">Medalhas desbloqueadas ficam expostas no perfil.</p></div><div class="shrink-0 rounded-xl border border-[#39ff14]/20 bg-[#39ff14]/5 px-3 py-2 text-right"><p class="text-[9px] uppercase tracking-widest text-gray-500">Desbloqueadas</p><p class="font-display text-2xl font-bold text-[#39ff14]">${unlockedCount}<span class="text-sm text-gray-500">/29</span></p></div></div><div class="achievement-grid max-h-[620px] overflow-y-auto pr-1">${achievementGrid}</div></section>
 
@@ -1433,11 +1329,9 @@
         btn.type = 'button';
         btn.className = `flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition ${
           isSelected
-            ? 'text-white'
+            ? 'bg-[#39ff14]/15 border-[#39ff14] text-white'
             : 'bg-[#0b0b0c] border-[#26262b] text-gray-300 hover:border-gray-500'
         }`;
-        btn.style.borderColor = isSelected ? flavor.color : '';
-        btn.style.background = isSelected ? `${flavor.color}18` : '';
         btn.innerHTML = `
           <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${flavor.color}"></span>
           <span class="truncate">${escapeHtml(flavor.short)}</span>
@@ -1448,28 +1342,6 @@
         });
         grid.appendChild(btn);
       });
-
-      const selected = FLAVORS.find(f => f.name === hiddenInput.value) || FLAVORS[0];
-      const submit = document.getElementById('submit-entry-btn');
-      if (submit) {
-        submit.style.setProperty('--flavor-color', selected.color);
-        submit.style.background = `linear-gradient(135deg, ${selected.color} 0%, #80ff00 100%)`;
-        submit.style.boxShadow = `0 0 22px ${selected.color}35`;
-      }
-    }
-
-    function updateRepeatLastButton() {
-      const btn = document.getElementById('repeat-last-btn');
-      if (!btn) return;
-      if (!currentUser) { btn.classList.add('hidden'); return; }
-      const latest = [...allEntries]
-        .filter(e => e.uid === currentUser.uid)
-        .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
-      if (!latest) { btn.classList.add('hidden'); return; }
-      btn.classList.remove('hidden');
-      btn.dataset.flavor = latest.flavor || 'Original Green';
-      btn.disabled = isSavingEntry;
-      btn.style.opacity = isSavingEntry ? '.5' : '1';
     }
 
     function openRegisterModal() {
@@ -1556,13 +1428,12 @@
         await setDoc(profileRef, {
           uid: user.uid,
           displayName: user.displayName || 'Primo Competidor',
+          email: user.email || '',
           photoURL: user.photoURL || '',
-          email: deleteField(),
           updatedAt: Date.now()
         }, { merge: true });
       } catch (err) {
         console.error('Erro ao salvar perfil:', err);
-        showToast(`Não foi possível atualizar seu perfil: ${err?.code || 'erro desconhecido'}`, 'error');
       }
     }
 
@@ -1660,62 +1531,17 @@
     }
 
     // Adicionar novo registro
-    function pulseCounters(flavor) {
-      const color = getFlavorColor(flavor);
-      ['user-total-cans','stat-total-cans'].forEach(id=>{
-        const el=document.getElementById(id);
-        if(!el) return;
-        el.style.setProperty('--pulse-color', color);
-        el.classList.remove('counter-pulse');
-        void el.offsetWidth;
-        el.classList.add('counter-pulse');
-      });
-    }
-
-    function showUndoBar(entry, flavor) {
-      lastUndoEntry = entry;
-      const bar = document.getElementById('undo-entry-toast');
-      const text = document.getElementById('undo-entry-text');
-      if (!bar || !text) return;
-      text.textContent = `${flavor} registrado.`;
-      bar.classList.remove('hidden');
-      clearTimeout(lastUndoTimer);
-      lastUndoTimer = setTimeout(() => {
-        bar.classList.add('hidden');
-        lastUndoEntry = null;
-      }, 5200);
-    }
-
-    async function undoLastEntry() {
-      if (!lastUndoEntry || !currentUser) return;
-      const target = lastUndoEntry;
-      lastUndoEntry = null;
-      clearTimeout(lastUndoTimer);
-      document.getElementById('undo-entry-toast')?.classList.add('hidden');
-      try {
-        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'entries', target.id));
-        showToast('Último lançamento desfeito.', 'info');
-      } catch (err) {
-        console.error('Erro ao desfazer lançamento:', err);
-        showToast('Não foi possível desfazer o lançamento.', 'error');
-      }
-    }
-
     async function addMonsterEntry(flavor, dateStr, note) {
       if (!currentUser) {
         showToast('Você precisa estar conectado para registrar.', 'error');
         return;
       }
-      if (isSavingEntry) return;
-      isSavingEntry = true;
-      updateRepeatLastButton();
-
       const year = (dateStr || getTodayISO()).slice(0, 4);
       const displayName = currentUser.displayName || (currentUser.isAnonymous ? 'Convidado' : 'Competidor');
       const entriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'entries');
 
       try {
-        const ref = await addDoc(entriesCol, {
+        await addDoc(entriesCol, {
           uid: currentUser.uid,
           userName: displayName,
           userPhoto: currentUser.photoURL || '',
@@ -1723,13 +1549,10 @@
           date: dateStr || getTodayISO(),
           year,
           note: note.trim(),
-          reactions: {},
           createdAt: Date.now()
         });
         await saveUserProfile(currentUser);
         showToast(`+1 ${flavor} registrado! ⚡`, 'success');
-        pulseCounters(flavor);
-        showUndoBar({id:ref.id, flavor}, flavor);
         if (year !== selectedYear) {
           selectedYear = year;
           document.getElementById('year-selector').value = year;
@@ -1737,10 +1560,7 @@
         }
       } catch (err) {
         console.error('Erro ao registrar lata:', err);
-        showToast(`Erro ao salvar no banco de dados: ${err?.code || 'erro desconhecido'}`, 'error');
-      } finally {
-        isSavingEntry = false;
-        updateRepeatLastButton();
+        showToast('Erro ao salvar no banco de dados.', 'error');
       }
     }
 
@@ -1760,66 +1580,6 @@
     // =========================================================================
     // 7. CÁLCULO E RENDERIZAÇÃO DO DASHBOARD
     // =========================================================================
-
-    function checkRivalry(ranking) {
-      if (!currentUser || !ranking.length) return;
-      const me = ranking.find(r => r.uid === currentUser.uid);
-      if (!me) return;
-      const rank = ranking.findIndex(r => r.uid === currentUser.uid) + 1;
-      const previous = lastRankSnapshot?.find(r => r.uid === currentUser.uid);
-      if (previous && previous.rank > rank) {
-        showToast(`Você passou ${previous.rank - rank} posição${previous.rank-rank===1?'':'ões'}! 🏆`, 'success');
-      } else if (previous && previous.rank < rank) {
-        const passed = ranking[rank - 2];
-        if (passed) showToast(`${passed.name} passou você. Faltam ${Math.max(0, passed.count - me.count)} latas.`, 'info');
-      }
-      const note = document.getElementById('rivalry-note');
-      if (note) {
-        if (rank === 1) note.textContent = 'Você está no topo. 👑';
-        else {
-          const ahead = ranking[rank - 2];
-          const gap = Math.max(0, ahead.count - me.count);
-          note.textContent = `Faltam ${gap} lata${gap===1?'':'s'} para passar ${ahead.name}.`;
-        }
-      }
-      lastRankSnapshot = ranking.map(r=>({uid:r.uid,rank:r.rank||ranking.findIndex(x=>x.uid===r.uid)+1,count:r.count}));
-    }
-
-    async function reactToEntry(entryId, emoji) {
-      if (!currentUser || !entryId) return;
-      try {
-        const entryRef = doc(db, 'artifacts', appId, 'public', 'data', 'entries', entryId);
-        await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: emoji });
-      } catch (err) {
-        console.error('Erro ao reagir:', err);
-        showToast(`Não foi possível reagir: ${err?.code || 'erro desconhecido'}`, 'error');
-      }
-    }
-
-    function exportProfileHistory(uid) {
-      const stats = getProfileStats(uid);
-      const profile = allProfiles[uid] || {};
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        profile: { uid, displayName: profile.displayName || 'Competidor', photoURL: profile.photoURL || '' },
-        total: stats.total,
-        liters: stats.liters,
-        estimatedSpent: stats.spent,
-        favoriteFlavor: stats.favoriteFlavor,
-        entries: stats.entries
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `monster-rank-${uid}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Histórico exportado.', 'success');
-    }
-
     function renderAll() {
       // Atualizar labels do ano
       document.getElementById('banner-year').textContent = selectedYear;
@@ -1889,141 +1649,137 @@
       renderLeaderboard(ranking);
       renderFlavorRanking(globalFlavorCount);
       renderFeed(yearEntries);
-      updateRepeatLastButton();
-      checkRivalry(ranking);
     }
 
     function renderPodium(ranking) {
       const container = document.getElementById('podium-container');
-      if (!ranking.length) {
-        container.innerHTML = `<div class="col-span-3 text-center py-10 text-gray-500 text-sm">Nenhuma lata registrada em ${selectedYear} ainda.<br/><span class="text-[#39ff14]">Clique em +1 MONSTER para estrear o pódio!</span></div>`;
-        lastPodiumSnapshot = null;
+      if (ranking.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-3 text-center py-10 text-gray-500 text-sm">
+            Nenhuma lata registrada em ${selectedYear} ainda.<br/>
+            <span class="text-[#39ff14]">Clique em +1 MONSTER para estrear o pódio!</span>
+          </div>
+        `;
         return;
       }
 
+      const first = ranking[0] || null;
+      const second = ranking[1] || null;
+      const third = ranking[2] || null;
+
+      // Ordem visual: 2º (esquerda), 1º (centro mais alto), 3º (direita)
       const slots = [
-        {data:ranking[1]||null,pos:2,height:'h-24 sm:h-28',color:'#d1d5db',label:'2º'},
-        {data:ranking[0]||null,pos:1,height:'h-32 sm:h-40',color:'#fbbf24',label:'1º'},
-        {data:ranking[2]||null,pos:3,height:'h-20 sm:h-24',color:'#d97706',label:'3º'}
+        { data: second, pos: 2, height: 'h-24 sm:h-28', color: '#d1d5db', border: 'border-gray-400', label: '2º' },
+        { data: first, pos: 1, height: 'h-32 sm:h-40', color: '#fbbf24', border: 'border-amber-400', label: '1º' },
+        { data: third, pos: 3, height: 'h-20 sm:h-24', color: '#d97706', border: 'border-amber-700', label: '3º' }
       ];
-      const initial = !container.querySelector('.podium-slot');
 
-      if (initial) {
-        container.innerHTML = '';
-        slots.forEach(slot=>{
-          const el=document.createElement('div');
-          el.className='podium-slot flex flex-col items-center justify-end';
-          el.dataset.podiumPos=slot.pos;
-          container.appendChild(el);
-        });
-      }
-
-      const previous = lastPodiumSnapshot || {};
-      slots.forEach(slot=>{
-        const el=container.querySelector(`[data-podium-pos="${slot.pos}"]`);
-        if(!el) return;
-        if(!slot.data){
-          el.innerHTML=`<div class="w-12 h-12 rounded-full bg-[#1f1f24] border border-dashed border-gray-600 mb-2 flex items-center justify-center text-gray-500 text-sm font-bold">${slot.label}</div><div class="w-full ${slot.height} rounded-t-2xl bg-[#1a1a1f] border border-b-0 border-[#26262b] flex items-center justify-center text-xs text-gray-500">Vago</div>`;
-          return;
-        }
-        const old=previous[slot.pos];
-        const countChanged=old && old.uid===slot.data.uid && old.count!==slot.data.count;
-        const avatar=slot.data.photo||getAvatarFallback(slot.data.name);
-        el.innerHTML=`<div class="relative mb-2"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(slot.data.name)}'" alt="${escapeHtml(slot.data.name)}" class="${slot.pos===1?'w-16 h-16 sm:w-20 sm:h-20':'w-12 h-12 sm:w-16 sm:h-16'} rounded-full object-cover border-2 shadow-lg" style="border-color:${slot.color}"><span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-black" style="background:${slot.color}">${slot.label}</span></div><p class="text-xs sm:text-sm font-bold text-white truncate max-w-full px-1 mt-1 text-center">${escapeHtml(slot.data.name)}</p><button type="button" data-profile-uid="${escapeHtml(slot.data.uid)}" class="profile-link-btn mt-1.5 px-2 py-1 rounded-lg text-[11px] font-bold text-gray-500 hover:text-white transition" aria-label="Abrir perfil de ${escapeHtml(slot.data.name)}">Perfil</button><div class="w-full ${slot.height} mt-2 rounded-t-2xl border border-b-0 flex flex-col items-center justify-center px-1" style="background:linear-gradient(180deg,${slot.color}22 0%,#141416 100%);border-color:${slot.color}55;"><span class="podium-count font-display text-2xl sm:text-4xl font-bold leading-none ${countChanged?'value-change':''}" style="color:${slot.color}">${slot.data.count}</span><span class="text-xs text-gray-400 uppercase tracking-wider mt-0.5">${slot.data.count===1?'lata':'latas'}</span></div>`;
-      });
-
-      container.querySelectorAll('.profile-link-btn').forEach(btn=>{
-        btn.addEventListener('click',()=>openProfileHub(btn.dataset.profileUid));
-      });
-      lastPodiumSnapshot = Object.fromEntries(slots.filter(s=>s.data).map(s=>[s.pos,{uid:s.data.uid,count:s.data.count}]));
-    }
-
-    function buildLeaderboardRow(user, idx, maxCount) {
-      const row=document.createElement('div');
-      row.className='ranking-row bg-[#0b0b0c] border rounded-2xl p-3.5 sm:p-4';
-      row.dataset.rankingRow=user.uid;
-      row.innerHTML=`
-        <div class="flex items-center gap-3">
-          <span class="rank-position font-display text-xl sm:text-2xl font-bold w-8 text-center shrink-0"></span>
-          <img class="rank-avatar w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border border-[#26262b] shrink-0" alt="">
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <p class="rank-name font-semibold text-sm sm:text-base text-white truncate"></p>
-              <div class="flex items-center gap-2 shrink-0">
-                <p class="ranking-count font-display text-xl sm:text-2xl font-bold leading-none"></p>
-                <button type="button" data-profile-uid="${escapeHtml(user.uid)}" class="profile-link-btn px-2 py-1 rounded-lg text-[11px] font-bold text-gray-500 hover:text-white transition">Perfil</button>
-              </div>
+      container.innerHTML = slots.map(slot => {
+        if (!slot.data) {
+          return `
+            <div class="flex flex-col items-center justify-end opacity-40">
+              <div class="w-12 h-12 rounded-full bg-[#1f1f24] border border-dashed border-gray-600 mb-2 flex items-center justify-center text-gray-500 text-sm font-bold">${slot.label}</div>
+              <div class="w-full ${slot.height} rounded-t-2xl bg-[#1a1a1f] border border-b-0 border-[#26262b] flex items-center justify-center text-xs text-gray-500">Vago</div>
             </div>
-            <p class="rank-favorite text-xs text-gray-400 mt-1 truncate"></p>
-            <div class="w-full h-2 bg-[#1c1c20] rounded-full mt-2 overflow-hidden"><div class="rank-bar h-full rounded-full"></div></div>
+          `;
+        }
+        const avatar = slot.data.photo || getAvatarFallback(slot.data.name);
+        return `
+          <div class="flex flex-col items-center justify-end">
+            <div class="relative mb-2">
+              <img
+                src="${escapeHtml(avatar)}"
+                onerror="this.src='${getAvatarFallback(slot.data.name)}'"
+                alt="${escapeHtml(slot.data.name)}"
+                class="${slot.pos === 1 ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-16 sm:h-16'} rounded-full object-cover border-2 ${slot.border} shadow-lg"
+              />
+              <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-black" style="background:${slot.color}">
+                ${slot.label}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-white truncate max-w-full px-1 mt-1 text-center">${escapeHtml(slot.data.name)}</p>
+            <button type="button" data-profile-uid="${escapeHtml(slot.data.uid)}" class="profile-link-btn mt-1.5 px-2.5 py-1 rounded-lg border border-[#26262b] text-[9px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 transition">Perfil</button>
+            <div class="w-full ${slot.height} mt-2 rounded-t-2xl border border-b-0 flex flex-col items-center justify-center px-1"
+                 style="background: linear-gradient(180deg, ${slot.color}22 0%, #141416 100%); border-color: ${slot.color}55;">
+              <span class="font-display text-2xl sm:text-4xl font-bold leading-none" style="color:${slot.color}">${slot.data.count}</span>
+              <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mt-0.5">${slot.data.count === 1 ? 'lata' : 'latas'}</span>
+            </div>
           </div>
-        </div>`;
-      updateLeaderboardRow(row,user,idx,maxCount);
-      row.querySelector('.profile-link-btn').addEventListener('click',e=>{e.stopPropagation();openProfileHub(user.uid);});
-      return row;
-    }
+        `;
+      }).join('');
 
-    function updateLeaderboardRow(row,user,idx,maxCount){
-      const isMe=currentUser && user.uid===currentUser.uid;
-      const pct=Math.max(4,Math.round((user.count/(maxCount||1))*100));
-      row.style.borderColor=isMe?'rgba(57,255,20,.6)':'#26262b';
-      row.dataset.index=idx;
-      const position=row.querySelector('.rank-position');
-      position.textContent=`#${idx+1}`;
-      position.className=`rank-position font-display text-xl sm:text-2xl font-bold w-8 text-center shrink-0 ${idx===0?'text-amber-400':idx===1?'text-gray-300':idx===2?'text-amber-600':'text-gray-500'}`;
-      const img=row.querySelector('.rank-avatar'); img.src=user.photo||getAvatarFallback(user.name); img.alt=user.name; img.onerror=()=>{img.src=getAvatarFallback(user.name);};
-      row.querySelector('.rank-name').innerHTML=`${escapeHtml(user.name)} ${isMe?'<span class="text-[11px] ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>':''}`;
-      row.querySelector('.ranking-count').innerHTML=`${user.count} <span class="text-xs text-gray-400 font-sans font-normal">${user.count===1?'lata':'latas'}</span>`;
-      row.querySelector('.ranking-count').style.color=isMe?'#39ff14':'#d1d5db';
-      row.querySelector('.rank-favorite').innerHTML=`Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span>`;
-      const bar=row.querySelector('.rank-bar'); bar.style.width=`${pct}%`; bar.style.background=isMe?'linear-gradient(90deg,#39ff14,#80ff00)':'#3a3a40';
+      container.querySelectorAll('.profile-link-btn').forEach(btn => {
+        btn.addEventListener('click', () => openProfileHub(btn.dataset.profileUid));
+      });
     }
 
     function renderLeaderboard(ranking) {
-      const container=document.getElementById('leaderboard-list');
-      if(!ranking.length){container.innerHTML=`<p class="text-sm text-gray-500 text-center py-6">Aguardando o primeiro competidor de ${selectedYear}...</p>`;return;}
-      const maxCount=ranking[0].count||1;
-      const visible=leaderboardExpanded?ranking:ranking.slice(0,5);
+      const container = document.getElementById('leaderboard-list');
+      if (ranking.length === 0) {
+        container.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">Aguardando o primeiro competidor de ${selectedYear}...</p>`;
+        return;
+      }
 
-      const oldRows=new Map([...container.querySelectorAll('[data-ranking-row]')].map(el=>[el.dataset.rankingRow,el]));
-      const oldRects=new Map([...container.querySelectorAll('[data-ranking-row]')].map(el=>[el.dataset.rankingRow,el.getBoundingClientRect()]));
-      const keep=new Set(visible.map(u=>u.uid));
-      [...oldRows.values()].forEach(el=>{if(!keep.has(el.dataset.rankingRow))el.remove();});
+      const maxCount = ranking[0].count || 1;
+      const visibleRanking = leaderboardExpanded ? ranking : ranking.slice(0, 5);
 
-      const fragment=document.createDocumentFragment();
-      visible.forEach((user,idx)=>{
-        const row=oldRows.get(user.uid)||buildLeaderboardRow(user,idx,maxCount);
-        updateLeaderboardRow(row,user,idx,maxCount);
-        fragment.appendChild(row);
-      });
-      container.appendChild(fragment);
+      container.innerHTML = visibleRanking.map((user, idx) => {
+        const pct = Math.max(4, Math.round((user.count / maxCount) * 100));
+        const isMe = currentUser && user.uid === currentUser.uid;
+        const avatar = user.photo || getAvatarFallback(user.name);
+        const posColor = idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-gray-300' : idx === 2 ? 'text-amber-600' : 'text-gray-500';
 
-      requestAnimationFrame(()=>{
-        container.querySelectorAll('[data-ranking-row]').forEach(row=>{
-          const old=oldRects.get(row.dataset.rankingRow);
-          if(!old) return;
-          const now=row.getBoundingClientRect();
-          const dy=old.top-now.top;
-          if(Math.abs(dy)>1){
-            row.style.transition='none';
-            row.style.transform=`translateY(${dy}px)`;
-            requestAnimationFrame(()=>{
-              row.style.transition='transform 300ms var(--motion-ease)';
-              row.style.transform='translateY(0)';
-            });
-          }
+        return `
+          <div class="bg-[#0b0b0c] border ${isMe ? 'border-[#39ff14]/60' : 'border-[#26262b]'} rounded-2xl p-3.5 sm:p-4 transition hover:border-[#39ff14]/40">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-xl sm:text-2xl font-bold w-8 text-center shrink-0 ${posColor}">#${idx + 1}</span>
+              <img
+                src="${escapeHtml(avatar)}"
+                onerror="this.src='${getAvatarFallback(user.name)}'"
+                alt="${escapeHtml(user.name)}"
+                class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border border-[#26262b] shrink-0"
+              />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-semibold text-sm sm:text-base text-white truncate">
+                    ${escapeHtml(user.name)} ${isMe ? '<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>' : ''}
+                  </p>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <p class="font-display text-xl sm:text-2xl font-bold text-[#39ff14] leading-none">
+                      ${user.count} <span class="text-xs text-gray-400 font-sans font-normal">${user.count === 1 ? 'lata' : 'latas'}</span>
+                    </p>
+                    <button type="button" data-profile-uid="${escapeHtml(user.uid)}" class="profile-link-btn px-2.5 py-1.5 rounded-lg border border-[#26262b] text-[10px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition">Perfil</button>
+                  </div>
+                </div>
+                <p class="text-[11px] text-gray-400 mt-0.5 truncate">
+                  Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span>
+                </p>
+                <div class="w-full h-2 bg-[#1c1c20] rounded-full mt-2 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, #39ff14 0%, #80ff00 100%);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.profile-link-btn').forEach(btn => {
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          openProfileHub(btn.dataset.profileUid);
         });
       });
 
-      container.parentElement.querySelector('.leaderboard-footer')?.remove();
-      if(ranking.length>5){
-        const footer=document.createElement('div');
-        footer.className='leaderboard-footer';
-        const button=document.createElement('button');
-        button.type='button'; button.className='w-full mt-3 px-4 py-2.5 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-xs font-bold text-gray-300 hover:text-white hover:border-[#39ff14]/50 transition';
-        button.textContent=leaderboardExpanded?'Mostrar menos':`Ver todos (${ranking.length})`;
-        button.addEventListener('click',()=>{leaderboardExpanded=!leaderboardExpanded;renderLeaderboard(ranking);});
-        footer.appendChild(button); container.parentElement.appendChild(footer);
+      if (ranking.length > 5) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'w-full mt-3 px-4 py-2.5 rounded-xl border border-[#26262b] bg-[#0b0b0c] text-xs font-bold text-gray-300 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition';
+        button.textContent = leaderboardExpanded ? 'Mostrar menos' : `Ver todos (${ranking.length})`;
+        button.addEventListener('click', () => {
+          leaderboardExpanded = !leaderboardExpanded;
+          renderLeaderboard(ranking);
+        });
+        container.appendChild(button);
       }
     }
 
@@ -2098,33 +1854,44 @@
         const name = prof.displayName || entry.userName || 'Competidor';
         const avatar = prof.photoURL || entry.userPhoto || getAvatarFallback(name);
         const fColor = getFlavorColor(entry.flavor);
-        const reactions = entry.reactions || {};
-        const counts = { '🔥':0, '😂':0, '🤢':0 };
-        Object.values(reactions).forEach(v=>{ if (counts[v] !== undefined) counts[v]++; });
-        const myReaction = currentUser ? reactions[currentUser.uid] : '';
 
         return `
-          <div class="feed-item bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3 pl-4 flex items-start gap-3 group" style="--feed-color:${fColor}">
-            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5"/>
+          <div class="bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3 flex items-start gap-3 group">
+            <img
+              src="${escapeHtml(avatar)}"
+              onerror="this.src='${getAvatarFallback(name)}'"
+              alt="${escapeHtml(name)}"
+              class="w-9 h-9 rounded-full object-cover border border-[#26262b] shrink-0 mt-0.5"
+            />
             <div class="flex-1 min-w-0">
               <p class="text-xs sm:text-sm text-gray-300 leading-snug">
                 <strong class="text-white">${escapeHtml(name)}</strong> bebeu 1
                 <span class="font-semibold" style="color:${fColor}">${escapeHtml(entry.flavor || 'Monster')}</span>
               </p>
               ${entry.note ? `<p class="text-xs text-gray-400 italic mt-1 break-words">"${escapeHtml(entry.note)}"</p>` : ''}
-              <p class="text-xs text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
-              <div class="flex items-center gap-1.5 mt-2">
-                ${['🔥','😂','🤢'].map(emoji=>`<button type="button" class="feed-reaction-btn ${myReaction===emoji?'is-selected':''}" style="--reaction-color:${emoji==='🔥'?'#fb7185':emoji==='😂'?'#fbbf24':'#84cc16'}" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction="${emoji}" aria-label="Reagir ${emoji}">${emoji}<span>${counts[emoji]}</span></button>`).join('')}
-              </div>
+              <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
             </div>
-            ${isOwner ? `<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(entry.flavor || 'Monster')}" class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0" title="Apagar meu registro"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 01-1-1h4a1 1 0 011 1v3M4 7h16"/></svg></button>` : ''}
+            ${isOwner ? `
+              <button
+                data-delete-id="${escapeHtml(entry.id)}"
+                data-delete-flavor="${escapeHtml(entry.flavor || 'Monster')}"
+                class="delete-entry-btn p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
+                title="Apagar meu registro"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            ` : ''}
           </div>
         `;
       }).join('');
 
-      container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
-      container.querySelectorAll('[data-reaction-entry]').forEach(btn=>{
-        btn.addEventListener('click',()=>reactToEntry(btn.dataset.reactionEntry,btn.dataset.reaction));
+      // Bind eventos de exclusão
+      container.querySelectorAll('.delete-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfirmModal(btn.dataset.deleteId, btn.dataset.deleteFlavor);
+        });
       });
     }
 
@@ -2137,27 +1904,18 @@
       else showToast('Faça login para abrir seu perfil.', 'info');
     });
     document.getElementById('close-profile-modal').addEventListener('click', closeProfileHub);
-    document.getElementById('profile-hub-content').addEventListener('click', (event) => { if (event.target.id === 'export-profile-history') exportProfileHistory(profileExportUid); });
     document.getElementById('profile-modal').addEventListener('click', (event) => {
       if (event.target.id === 'profile-modal') closeProfileHub();
     });
-    document.querySelectorAll('[data-close-achievement]').forEach(el => el.addEventListener('click', () => closeAchievementReveal(true)));
+    document.querySelectorAll('[data-close-achievement]').forEach(el => el.addEventListener('click', closeAchievementReveal));
     document.getElementById('achievement-reveal-modal').addEventListener('click', (event) => {
-      if (event.target.id === 'achievement-reveal-modal' || event.target.dataset.closeAchievement !== undefined) closeAchievementReveal(true);
+      if (event.target.id === 'achievement-reveal-modal' || event.target.dataset.closeAchievement !== undefined) closeAchievementReveal();
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeAchievementReveal(true);
+      if (event.key === 'Escape') closeAchievementReveal();
     });
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
     document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
-    document.getElementById('repeat-last-btn').addEventListener('click', async()=>{
-      const btn=document.getElementById('repeat-last-btn');
-      if(!currentUser || isSavingEntry || !btn.dataset.flavor) return;
-      btn.disabled=true;
-      await addMonsterEntry(btn.dataset.flavor, getTodayISO(), '');
-      updateRepeatLastButton();
-    });
-    document.getElementById('undo-entry-btn').addEventListener('click', undoLastEntry);
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
     document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
 
@@ -2178,16 +1936,11 @@
 
     document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (isSavingEntry) return;
-      const submit = document.getElementById('submit-entry-btn');
       const flavor = document.getElementById('selected-flavor').value;
       const dateStr = document.getElementById('entry-date').value;
       const note = document.getElementById('entry-note').value;
-      submit.disabled = true;
-      submit.style.opacity = '.55';
       closeRegisterModal();
-      try { await addMonsterEntry(flavor, dateStr, note); }
-      finally { submit.disabled = false; submit.style.opacity = '1'; }
+      await addMonsterEntry(flavor, dateStr, note);
     });
 
     // Fechar modais clicando no fundo
@@ -2205,7 +1958,6 @@
       currentUser = user;
       updateUserUI(user);
       if (user) {
-        updateRepeatLastButton();
         subscribeToData();
       } else {
         allEntries = [];
@@ -2216,7 +1968,6 @@
 
     // Iniciar
     renderFlavorButtons();
-    updateRepeatLastButton();
     renderAll();
     initAuth();
   </script>
