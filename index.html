@@ -9,8 +9,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/webp" sizes="192x192" href="/assets/branding/icon-192.webp">
-  <link rel="apple-touch-icon" href="/assets/branding/icon-192.webp">
+  <link rel="icon" type="image/svg+xml" href="/assets/monster-rank-icon.svg">
+  <link rel="apple-touch-icon" href="/assets/monster-rank-icon.svg">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Rajdhani (esportivo/gamer) -->
@@ -377,6 +377,9 @@
 
   <!-- Container de Notificações (Toast) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
+  <button id="install-app-btn" type="button" class="fixed right-4 bottom-4 z-[80] hidden items-center gap-2 rounded-2xl border border-[#39ff14]/40 bg-[#141416]/95 px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(57,255,20,.12)] backdrop-blur-md transition hover:border-[#39ff14] hover:bg-[#1a1a1e]" aria-label="Instalar Monster Rank">
+    <span class="text-[#39ff14]">＋</span><span>Instalar app</span>
+  </button>
 
   <div id="achievement-unlock-container" class="fixed left-4 bottom-4 z-[120] pointer-events-none"></div>
 
@@ -524,9 +527,9 @@
       <!-- Logo Monster Rank -->
       <a href="/" class="flex items-center shrink-0" aria-label="Monster Rank">
         <img
-          src="/assets/branding/monster-rank-logo.webp"
+          src="/assets/monster-rank-logo.svg"
           alt="Monster Rank"
-          class="block h-10 sm:h-12 w-[138px] sm:w-[190px] object-contain object-left"
+          class="block h-10 sm:h-12 w-[170px] sm:w-[215px] object-contain object-left"
         />
       </a>
 
@@ -2178,6 +2181,44 @@
         });
       });
     }
+  </script>
+
+  <script>
+    (() => {
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('install-app-btn');
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (installBtn) installBtn.classList.remove('hidden');
+        if (installBtn) installBtn.classList.add('flex');
+      });
+
+      installBtn?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('flex');
+        try {
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+        } catch (_) {}
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBtn?.classList.add('hidden');
+        installBtn?.classList.remove('flex');
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+        });
+      }
+    })();
   </script>
 </body>
 </html>
