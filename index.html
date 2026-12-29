@@ -403,19 +403,61 @@
       #auth-banner h2{font-size:2.45rem;}
     }
 
-    /* Navegação por abas — Liquid Glass */
+    /* Navegação por abas — Liquid Glass 2.0: indicador único, leve e fluido */
     .liquid-tabs{
+      --tab-index:0;
+      position:relative;
       display:grid;
       grid-template-columns:repeat(3,minmax(0,1fr));
       gap:4px;
-      border:1px solid rgba(255,255,255,.10);
-      background:linear-gradient(120deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
-      backdrop-filter:blur(22px) saturate(150%);
-      -webkit-backdrop-filter:blur(22px) saturate(150%);
+      border:1px solid rgba(255,255,255,.11);
+      background:
+        radial-gradient(circle at 18% 0%,rgba(255,255,255,.10),transparent 34%),
+        linear-gradient(120deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+      backdrop-filter:blur(14px) saturate(145%);
+      -webkit-backdrop-filter:blur(14px) saturate(145%);
       border-radius:22px;
-      box-shadow:0 12px 36px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.06);
+      box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08);
+      isolation:isolate;
+      overflow:hidden;
+    }
+    .liquid-tabs::before{
+      content:'';
+      position:absolute;
+      z-index:0;
+      top:4px;
+      bottom:4px;
+      left:4px;
+      width:calc((100% - 8px)/3);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:17px;
+      background:
+        radial-gradient(circle at 25% 10%,rgba(255,255,255,.13),transparent 42%),
+        linear-gradient(135deg,rgba(57,255,20,.14),rgba(255,255,255,.055));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.12),
+        inset 0 -1px 0 rgba(0,0,0,.12),
+        0 7px 20px rgba(0,0,0,.18),
+        0 0 24px rgba(57,255,20,.08);
+      transform:translateX(calc(var(--tab-index) * 100%));
+      transition:transform .48s cubic-bezier(.22,.8,.2,1);
+      pointer-events:none;
+      will-change:transform;
+    }
+    .liquid-tabs::after{
+      content:'';
+      position:absolute;
+      z-index:0;
+      left:10%;
+      right:10%;
+      top:0;
+      height:1px;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+      opacity:.65;
+      pointer-events:none;
     }
     .liquid-tab-btn{
+      z-index:1;
       min-height:46px;
       border-radius:17px;
       color:#71717a;
@@ -426,29 +468,21 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      gap:7px;
+      gap:8px;
       position:relative;
-      transition:color .25s ease,transform .25s ease,background .25s ease,box-shadow .25s ease;
+      transition:color .32s cubic-bezier(.22,.8,.2,1),transform .32s cubic-bezier(.22,.8,.2,1);
+      -webkit-tap-highlight-color:transparent;
     }
     .liquid-tab-btn:hover{color:#fff;}
-    .liquid-tab-btn.is-active{
-      color:#fff;
-      background:linear-gradient(135deg,rgba(57,255,20,.14),rgba(255,255,255,.06));
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 24px rgba(57,255,20,.08);
+    .liquid-tab-btn:active{transform:scale(.97);}
+    .liquid-tab-btn.is-active{color:#fff;}
+    .liquid-tab-btn.is-active::after{display:none;}
+    .tab-icon{
+      width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;
+      opacity:.72;transition:opacity .32s ease,transform .32s cubic-bezier(.22,.8,.2,1);
     }
-    .liquid-tab-btn.is-active::after{
-      content:'';
-      position:absolute;
-      left:18%;
-      right:18%;
-      bottom:3px;
-      height:2px;
-      border-radius:999px;
-      background:linear-gradient(90deg,transparent,#39ff14,transparent);
-      filter:blur(.2px);
-      box-shadow:0 0 12px rgba(57,255,20,.8);
-    }
-    .tab-icon{font-size:12px;opacity:.85;}
+    .tab-icon svg{width:17px;height:17px;display:block;stroke:currentColor;}
+    .liquid-tab-btn.is-active .tab-icon{opacity:1;transform:translateY(-.5px) scale(1.04);}
     .app-tab-track{
       display:flex;
       width:100%;
@@ -459,6 +493,7 @@
       overscroll-behavior-x:contain;
       -webkit-overflow-scrolling:touch;
       scrollbar-width:none;
+      scroll-padding:0;
     }
     .app-tab-track::-webkit-scrollbar{display:none;}
     .app-tab-page{
@@ -466,19 +501,21 @@
       width:100%;
       scroll-snap-align:start;
       scroll-snap-stop:always;
-      opacity:.64;
-      transform:scale(.985);
-      filter:blur(1.5px);
-      transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1),filter .38s ease;
+      opacity:.72;
+      transform:scale(.992);
+      transition:opacity .42s cubic-bezier(.22,.8,.2,1),transform .48s cubic-bezier(.22,.8,.2,1);
       padding-bottom:22px;
+      will-change:opacity,transform;
     }
-    .app-tab-page.is-active{opacity:1;transform:scale(1);filter:none;}
+    .app-tab-page.is-active{opacity:1;transform:scale(1);}
     .glass-panel,.stats-glass-card,.profile-glass-card,.profile-stat-glass{
       border:1px solid rgba(255,255,255,.09);
-      background:linear-gradient(145deg,rgba(24,24,27,.88),rgba(12,12,14,.76));
-      backdrop-filter:blur(20px) saturate(135%);
-      -webkit-backdrop-filter:blur(20px) saturate(135%);
-      box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+      background:
+        radial-gradient(circle at 15% 0%,rgba(255,255,255,.045),transparent 34%),
+        linear-gradient(145deg,rgba(24,24,27,.82),rgba(12,12,14,.72));
+      backdrop-filter:blur(16px) saturate(132%);
+      -webkit-backdrop-filter:blur(16px) saturate(132%);
+      box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035);
     }
     .glass-panel{border-radius:26px;}
     .page-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:2px 2px;}
@@ -498,25 +535,22 @@
     .profile-stat-glass strong{display:block;margin-top:6px;font-family:'Rajdhani',sans-serif;font-size:25px;line-height:1;color:#fff;}
     .feed-post-input{
       width:100%;resize:vertical;min-height:82px;background:rgba(0,0,0,.20);border:1px solid rgba(255,255,255,.08);
-      border-radius:16px;padding:12px 13px;color:#fff;outline:none;font-size:13px;line-height:1.5;
-      transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
-    }
-    .feed-post-input::placeholder{color:#52525b;}
-    .feed-post-input:focus{border-color:rgba(57,255,20,.38);background:rgba(0,0,0,.28);box-shadow:0 0 0 3px rgba(57,255,20,.06);}
-    .feed-post-submit{
-      display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;
-      background:linear-gradient(135deg,#39ff14,#80ff00);color:#071006;font-size:10px;font-weight:900;
-      text-transform:uppercase;letter-spacing:.12em;box-shadow:0 8px 22px rgba(57,255,20,.12);
-      transition:transform .2s ease,box-shadow .2s ease,opacity .2s ease;
-    }
-    .feed-post-submit:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(57,255,20,.2);}
-    .feed-post-submit:disabled{opacity:.5;transform:none;cursor:wait;}
-    .feed-card-compact.manual-post{padding:12px 13px;}
+    .profile-achievement-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:hidden;}
+    .profile-achievement-mini{position:relative;min-width:0;border:1px solid rgba(57,255,20,.18);background:linear-gradient(145deg,rgba(57,255,20,.06),rgba(255,255,255,.025));border-radius:16px;overflow:hidden;transition:transform .24s cubic-bezier(.22,.8,.2,1),border-color .24s ease,box-shadow .24s ease;}
+    .profile-achievement-mini:hover{transform:translateY(-2px);border-color:rgba(57,255,20,.45);box-shadow:0 12px 24px rgba(0,0,0,.22);}
+    .profile-achievement-mini img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;}
+    .profile-achievement-mini .mini-label{padding:7px 8px 8px;font-size:10px;font-weight:800;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .profile-achievement-empty{grid-column:1/-1;min-height:86px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(255,255,255,.10);border-radius:16px;color:#71717a;font-size:12px;padding:16px;}
+    .feed-load-more{display:flex;align-items:center;justify-content:center;min-height:42px;color:#71717a;font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;}
+    .feed-load-more .feed-loader-dot{width:5px;height:5px;border-radius:999px;background:#39ff14;box-shadow:0 0 12px rgba(57,255,20,.7);animation:feedPulse 1s ease-in-out infinite;}
+    @keyframes feedPulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
     @media(max-width:639px){
-      .liquid-tab-btn{min-height:44px;font-size:9px;letter-spacing:.08em;}
-      .tab-icon{font-size:11px;}
-      .glass-panel{border-radius:22px;}
-      .page-heading{align-items:center;}
+      .liquid-tabs{backdrop-filter:blur(10px) saturate(135%);-webkit-backdrop-filter:blur(10px) saturate(135%);}
+      .profile-achievement-preview{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+      .profile-achievement-mini .mini-label{font-size:9px;}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .liquid-tabs::before,.app-tab-page,.profile-achievement-mini,.feed-load-more .feed-loader-dot{transition:none!important;animation:none!important;}
     }
 
 </style>
@@ -758,13 +792,13 @@
       <div class="sticky top-[65px] sm:top-[72px] z-30 px-3 sm:px-4 pt-3">
         <nav id="app-tabs-nav" class="liquid-tabs mx-auto max-w-2xl p-1" aria-label="Seções do Monster Rank">
           <button type="button" class="liquid-tab-btn is-active" data-tab-target="0" aria-label="Ranking">
-            <span class="tab-icon">🏆</span><span>Ranking</span>
+            <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10l-1 7a4 4 0 0 1-8 0L7 4Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 6H4a4 4 0 0 0 4 5M17 6h3a4 4 0 0 1-4 5M9 4V2h6v2"/></svg></span><span>Ranking</span>
           </button>
           <button type="button" class="liquid-tab-btn" data-tab-target="1" aria-label="Feed">
-            <span class="tab-icon">◉</span><span>Feed</span>
+            <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5h14M5 10h14M5 15h9"/><circle cx="18" cy="17" r="3"/></svg></span><span>Feed</span>
           </button>
           <button type="button" class="liquid-tab-btn" data-tab-target="2" aria-label="Perfil">
-            <span class="tab-icon">●</span><span>Perfil</span>
+            <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 21a7 7 0 0 1 14 0"/></svg></span><span>Perfil</span>
           </button>
         </nav>
       </div>
@@ -904,10 +938,11 @@
             </section>
 
             <section class="glass-panel p-4 sm:p-5">
-              <div class="flex items-center justify-between gap-3">
-                <div><p class="eyebrow">Atalho</p><h2 class="font-display text-2xl font-bold text-white">Seu perfil completo</h2><p class="text-xs text-gray-500 mt-1">Conquistas, histórico, comparativos e tudo mais em um só lugar.</p></div>
-                <button type="button" id="profile-tab-open-full" class="profile-inline-action shrink-0">Abrir</button>
+              <div class="flex items-center justify-between gap-3 mb-3">
+                <div><p class="eyebrow">Coleção</p><h2 class="font-display text-2xl font-bold text-white">Conquistas desbloqueadas</h2></div>
+                <button type="button" id="profile-tab-open-full" class="profile-inline-action shrink-0 inline-flex items-center gap-1.5"><span>Abrir perfil</span><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg></button>
               </div>
+              <div id="profile-achievement-preview" class="profile-achievement-preview"></div>
             </section>
           </div>
         </section>
@@ -1034,6 +1069,10 @@
     let registrationBrand = 'Monster';
     let registrationSizeMl = 473;
     let achievementFeedEvents = [];
+    let feedVisibleCount = 10;
+    let feedVisibleYear = selectedYear;
+    let feedObserver = null;
+    let feedLoadingMore = false;
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -2029,6 +2068,7 @@
       renderPodium(ranking);
       renderLeaderboard(ranking);
       renderFlavorRanking(globalFlavorCount);
+      renderProfileAchievementPreview();
       renderFeed(yearEntries);
     }
 
@@ -2269,15 +2309,58 @@
       achievementFeedEvents=achievementFeedEvents.slice(0,8);
     }
 
+    function renderProfileAchievementPreview(){
+      const container=document.getElementById('profile-achievement-preview');
+      if(!container || !currentUser) return;
+      const states=getAchievementStates(currentUser.uid,getProfileStats(currentUser.uid));
+      const unlocked=states.filter(a=>a.unlocked);
+      if(!unlocked.length){
+        container.innerHTML='<div class="profile-achievement-empty">Ainda não há conquistas desbloqueadas. Registre sua próxima lata e comece sua coleção.</div>';
+        return;
+      }
+      const pins=Array.isArray(allProfiles[currentUser.uid]?.achievementPins)?allProfiles[currentUser.uid].achievementPins:[];
+      const pinned=pins.map(id=>unlocked.find(a=>a.id===id)).filter(Boolean);
+      const rest=unlocked.filter(a=>!pins.includes(a.id));
+      const shown=[...pinned,...rest].slice(0,6);
+      container.innerHTML=shown.map(a=>{
+        const art=a.asset?'<img src="'+escapeHtml(a.asset)+'" alt="'+escapeHtml(a.name)+'" loading="lazy">':'<div class="aspect-square flex items-center justify-center text-3xl bg-[#0b0b0c]">'+escapeHtml(a.icon||'🏆')+'</div>';
+        return '<button type="button" class="profile-achievement-mini text-left" data-preview-achievement="'+escapeHtml(a.id)+'">'+art+'<div class="mini-label">'+escapeHtml(a.name)+'</div></button>';
+      }).join('');
+      container.querySelectorAll('[data-preview-achievement]').forEach(btn=>btn.addEventListener('click',()=>{
+        const a=states.find(x=>x.id===btn.dataset.previewAchievement);
+        if(a) openAchievementReveal(a,false);
+      }));
+    }
+
+    function setupFeedObserver(){
+      if(feedObserver){feedObserver.disconnect();feedObserver=null;}
+      const sentinel=document.getElementById('feed-load-sentinel');
+      if(!sentinel) return;
+      feedObserver=new IntersectionObserver(entries=>{
+        if(entries[0]?.isIntersecting && !feedLoadingMore){
+          feedLoadingMore=true;
+          sentinel.innerHTML='<div class="feed-load-more"><span class="feed-loader-dot"></span><span class="ml-2">Carregando mais</span></div>';
+          setTimeout(()=>{
+            feedVisibleCount+=10;
+            feedLoadingMore=false;
+            const yearEntries=allEntries.filter(e=>String(e.year||(e.date||'').slice(0,4))===String(selectedYear)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+            renderFeed(yearEntries);
+          },180);
+        }
+      },{root:null,rootMargin:'420px 0px',threshold:0});
+      feedObserver.observe(sentinel);
+    }
+
     function renderFeed(yearEntries){
       const container=document.getElementById('feed-list');
+      if(feedVisibleYear!==selectedYear){feedVisibleYear=selectedYear;feedVisibleCount=10;}
       const emojis=['🔥','😂','🤢'];
       const eventCards=achievementFeedEvents.slice(0,3).map(ev=>{
         const avatar=ev.photo||getAvatarFallback(ev.name), a=ev.achievement;
         const art=a.asset?`<img src="${escapeHtml(a.asset)}" class="w-8 h-8 rounded-lg object-cover border border-[#39ff14]/20" alt="${escapeHtml(a.name)}">`:`<span class="text-lg">${a.icon}</span>`;
         return `<div class="feed-event-card feed-card-compact border rounded-xl p-2.5"><div class="flex items-center gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(ev.name)}'" alt="${escapeHtml(ev.name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b]"><div class="min-w-0 flex-1"><p class="text-[10px] text-[#39ff14] uppercase tracking-wider font-bold">🏆 Conquista desbloqueada</p><p class="text-xs text-white mt-0.5"><strong>${escapeHtml(ev.name)}</strong> desbloqueou <span class="text-[#39ff14] font-semibold">${escapeHtml(a.name)}</span></p></div>${art}</div></div>`;
       }).join('');
-      const entryCards=yearEntries.slice(0,12).map(entry=>{
+      const entryCards=yearEntries.slice(0,feedVisibleCount).map(entry=>{
         const isOwner=currentUser&&entry.uid===currentUser.uid;
         const prof=allProfiles[entry.uid]||{};
         const name=prof.displayName||entry.userName||'Competidor';
@@ -2308,8 +2391,11 @@
         const sizeLabel=entry.sizeMl?` · ${entry.sizeMl} ml`:'';
         return `<div class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5"><div class="flex items-start gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0"><div class="flex-1 min-w-0"><div class="flex items-start gap-2"><div class="flex-1 min-w-0"><p class="text-[12px] text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>${entry.note?`<p class="text-[11px] text-gray-500 italic mt-0.5 break-words">"${escapeHtml(entry.note)}"</p>`:''}<p class="text-[10px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(entry))}</p></div></div><div class="feed-reactions mt-1.5" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div></div>${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(label)}" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar meu registro" aria-label="Apagar meu registro">×</button>`:''}</div></div>`;
       }).join('');
+      const hasMore=yearEntries.length>feedVisibleCount;
       container.innerHTML=(eventCards+entryCards)||`<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
+      if(hasMore) container.insertAdjacentHTML('beforeend','<div id="feed-load-sentinel" class="pt-1 pb-2"><div class="feed-load-more">Role para carregar mais</div></div>');
       container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
+      setupFeedObserver();
       container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
         const entry=allEntries.find(e=>e.id===btn.dataset.reactionEntry);
         if(entry?.reactions?.[currentUser?.uid]===btn.dataset.reactionEmoji) btn.classList.add('active');
@@ -2350,12 +2436,18 @@
       const buttons=[...document.querySelectorAll('.liquid-tab-btn')];
       const pages=[...document.querySelectorAll('.app-tab-page')];
       if(!track||!buttons.length||!pages.length)return;
+      const setActiveVisual=(index)=>{
+        track.parentElement?.style.setProperty('--tab-index',String(index));
+        const nav=document.getElementById('app-tabs-nav');
+        nav?.style.setProperty('--tab-index',String(index));
+        buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===index));
+        pages.forEach((page,i)=>page.classList.toggle('is-active',i===index));
+      };
       const activate=(index,behavior='smooth')=>{
         const target=pages[index];
         if(!target)return;
+        setActiveVisual(index);
         track.scrollTo({left:index*track.clientWidth,behavior});
-        buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===index));
-        pages.forEach((page,i)=>page.classList.toggle('is-active',i===index));
       };
       buttons.forEach(btn=>btn.addEventListener('click',()=>activate(Number(btn.dataset.tabTarget||0))));
       activate(0,'auto');
@@ -2365,6 +2457,8 @@
         ticking=true;
         requestAnimationFrame(()=>{
           const index=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/Math.max(track.clientWidth,1))));
+          const nav=document.getElementById('app-tabs-nav');
+          nav?.style.setProperty('--tab-index',String(index));
           buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===index));
           pages.forEach((page,i)=>page.classList.toggle('is-active',i===index));
           ticking=false;
