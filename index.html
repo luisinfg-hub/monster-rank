@@ -3438,6 +3438,7 @@
         if(file) photoURL=await compressProfileImage(file);
         await saveUserProfile(currentUser,{displayName:name,username,bio,photoURL});
         allProfiles[currentUser.uid]={...(allProfiles[currentUser.uid]||{}),uid:currentUser.uid,displayName:name,username,bio,photoURL,email:currentUser.email||''};
+        syncCurrentUserAvatarNodes(currentUser.uid,photoURL,name);
         updateUserUI(currentUser);
         renderAll();
         closeEditProfileModal();
@@ -3572,6 +3573,11 @@
       return normalizeUsername(profile.username) || usernameFromName(profile.displayName||user?.displayName||'competidor');
     }
 
+    function syncCurrentUserAvatarNodes(uid,photoURL,name='Competidor'){
+      if(!uid||!photoURL)return;
+      const selector='[data-profile-avatar-uid="'+uid+'"]';
+      document.querySelectorAll(selector).forEach(img=>{img.src=photoURL;img.alt=name;img.onerror=()=>{img.src=getAvatarFallback(name);};});
+    }
     function updateUserUI(user) {
       const authBanner = document.getElementById('auth-banner');
       const heroCard = document.getElementById('user-hero-card');
@@ -3643,6 +3649,11 @@
         const map={};
         snapshot.forEach(d=>{map[d.id]=d.data();});
         allProfiles=map;
+        if(currentUser){
+          const liveProfile=map[currentUser.uid]||{};
+          syncCurrentUserAvatarNodes(currentUser.uid,liveProfile.photoURL||currentUser.photoURL||'',liveProfile.displayName||currentUser.displayName||'Competidor');
+          updateUserUI(currentUser);
+        }
         renderAll();
       },(error)=>{
         console.error('Erro ao ouvir perfis:',error);
@@ -3893,7 +3904,7 @@
       return `
         <div class="feed-comment-compose" data-comment-editor data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}">
           <div class="feed-comment-box">
-            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="" class="w-8 h-8 rounded-xl object-cover border border-[#26262b] shrink-0">
+            <img data-profile-avatar-uid="${escapeHtml(currentUser?.uid||'')}" data-profile-avatar-uid="${escapeHtml(comment.uid)}" src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="" class="w-8 h-8 rounded-xl object-cover border border-[#26262b] shrink-0">
             <textarea class="feed-comment-input" rows="1" maxlength="280" data-comment-input data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}" placeholder="${parentId?'Responder comentário…':'Escreva um comentário…'}"></textarea>
             <button type="button" class="feed-comment-send" data-comment-submit data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}">Enviar</button>
           </div>
@@ -4237,7 +4248,7 @@
           return `
             <article class="feed-card-compact manual-post bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5">
               <div class="flex items-start gap-3">
-                <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
+                <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-white">${escapeHtml(name)}</p>${isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':''}</div><p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p></div>
@@ -4255,7 +4266,7 @@
           return `
             <article class="feed-card-compact feed-event-card feed-achievement-post bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-3.5" data-achievement-post-id="${escapeHtml(entry.id)}" tabindex="0" role="button" aria-label="Ver detalhes da conquista ${escapeHtml(entry.achievementName||'')}" title="Clique para ver a conquista">
               <div class="flex items-start gap-3">
-                <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
+                <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-white">${escapeHtml(name)}</p>${isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':''}</div><p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p></div></div>
                   <div class="mt-3 rounded-2xl border border-[#39ff14]/18 bg-gradient-to-br from-[#39ff14]/[.06] to-transparent p-3"><div class="flex items-start gap-3">${entry.achievementAsset?`<img src="${escapeHtml(entry.achievementAsset)}" alt="${escapeHtml(entry.achievementName||'Conquista')}" loading="lazy" decoding="async" class="w-16 h-16 rounded-2xl object-cover border border-[#39ff14]/20 shrink-0">`:'<div class="w-16 h-16 rounded-2xl bg-[#0b0b0c] flex items-center justify-center text-2xl shrink-0">🏆</div>'}<div class="min-w-0"><p class="text-[10px] uppercase tracking-[.16em] font-black text-[#39ff14]">Conquista desbloqueada</p><p class="font-display text-xl font-bold text-white mt-1">${escapeHtml(entry.achievementName||'Nova conquista')}</p>${entry.achievementDescription?`<p class="text-xs text-gray-400 leading-5 mt-1">${escapeHtml(entry.achievementDescription)}</p>`:''}</div></div></div>
@@ -5013,7 +5024,7 @@
 
         return `<article class="feed-card-compact ${isAchievement ? 'feed-achievement-post' : ''} ${isPinned ? 'border-[#39ff14]/45 shadow-[0_0_22px_rgba(57,255,20,.06)]' : 'border-[#26262b]'} bg-[#0b0b0c] border rounded-2xl p-3.5" data-profile-post-id="${escapeHtml(entry.id)}">
           <div class="flex items-start gap-3">
-            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
+            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" data-profile-avatar-uid="${escapeHtml(entry.uid)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
