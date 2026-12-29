@@ -2211,15 +2211,11 @@
     }
 
 
-    /* MOBILE FEED COMPOSER — ajuste final */
+    /* MOBILE FEED COMPOSER — geometria estável */
     @media(max-width:639px){
       .app-tab-page[data-tab-page="1"] .feed-social-composer{
         position:relative!important;
         inset:auto!important;
-        left:auto!important;
-        top:auto!important;
-        right:auto!important;
-        bottom:auto!important;
         transform:none!important;
         display:block!important;
         width:100%!important;
@@ -2239,8 +2235,7 @@
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer-main{
         position:relative!important;
-        display:grid!important;
-        grid-template-columns:32px minmax(0,1fr) 30px auto 32px!important;
+        display:flex!important;
         align-items:center!important;
         width:100%!important;
         height:36px!important;
@@ -2251,7 +2246,7 @@
       }
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer .social-composer-avatar{
-        display:block!important;
+        flex:0 0 32px!important;
         width:32px!important;
         height:32px!important;
         min-width:32px!important;
@@ -2261,8 +2256,8 @@
       }
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer .social-composer-input{
-        display:block!important;
-        width:100%!important;
+        flex:1 1 auto!important;
+        width:auto!important;
         min-width:0!important;
         max-width:none!important;
         height:36px!important;
@@ -2287,36 +2282,26 @@
       }
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-media,
+      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-publish,
       .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-launch{
-        position:static!important;
-        display:inline-flex!important;
-        align-items:center!important;
-        justify-content:center!important;
         flex:0 0 auto!important;
         margin:0!important;
-        padding:0!important;
-        border-radius:50%!important;
         box-sizing:border-box!important;
+        align-items:center!important;
+        justify-content:center!important;
       }
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-media{
+        display:inline-flex!important;
         width:30px!important;
         min-width:30px!important;
         height:30px!important;
         min-height:30px!important;
+        padding:0!important;
         border:0!important;
+        border-radius:50%!important;
         background:rgba(255,255,255,.045)!important;
         color:#b4b4bb!important;
-      }
-
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-launch{
-        width:32px!important;
-        min-width:32px!important;
-        height:32px!important;
-        min-height:32px!important;
-        border:1px solid rgba(57,255,20,.24)!important;
-        background:rgba(57,255,20,.09)!important;
-        color:#39ff14!important;
       }
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-publish{
@@ -2325,7 +2310,6 @@
         min-width:54px!important;
         height:30px!important;
         min-height:30px!important;
-        margin:0!important;
         padding:0 9px!important;
         border:0!important;
         border-radius:999px!important;
@@ -2335,8 +2319,19 @@
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-publish.is-visible{
         display:inline-flex!important;
-        align-items:center!important;
-        justify-content:center!important;
+      }
+
+      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-launch{
+        display:inline-flex!important;
+        width:32px!important;
+        min-width:32px!important;
+        height:32px!important;
+        min-height:32px!important;
+        padding:0!important;
+        border:1px solid rgba(57,255,20,.24)!important;
+        border-radius:50%!important;
+        background:rgba(57,255,20,.09)!important;
+        color:#39ff14!important;
       }
 
       .app-tab-page[data-tab-page="1"] .feed-social-composer .social-media-picker{
