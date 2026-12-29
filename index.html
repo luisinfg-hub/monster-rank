@@ -3059,10 +3059,21 @@
       const name=allProfiles[currentUser?.uid]?.displayName||currentUser?.displayName||'M';
       const avatar=allProfiles[currentUser?.uid]?.photoURL||currentUser?.photoURL||getAvatarFallback(name);
       return `
-        <div class="feed-comment-box">
-          <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="" class="w-8 h-8 rounded-xl object-cover border border-[#26262b] shrink-0">
-          <textarea class="feed-comment-input" rows="1" maxlength="280" data-comment-input data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}" placeholder="${parentId?'Responder comentário…':'Escreva um comentário…'}"></textarea>
-          <button type="button" class="feed-comment-send" data-comment-submit data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}">Enviar</button>
+        <div class="feed-comment-compose" data-comment-editor data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}">
+          <div class="feed-comment-box">
+            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="" class="w-8 h-8 rounded-xl object-cover border border-[#26262b] shrink-0">
+            <textarea class="feed-comment-input" rows="1" maxlength="280" data-comment-input data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}" placeholder="${parentId?'Responder comentário…':'Escreva um comentário…'}"></textarea>
+            <button type="button" class="feed-comment-send" data-comment-submit data-entry-id="${escapeHtml(entryId)}" data-parent-id="${escapeHtml(parentId)}">Enviar</button>
+          </div>
+          <div class="feed-comment-tools">
+            <button type="button" class="feed-comment-tool" data-comment-media-trigger>📷 Foto/GIF</button>
+            <button type="button" class="feed-comment-tool" data-comment-sticker-trigger>✨ Figurinha</button>
+            <input type="file" accept="image/*" class="hidden" data-comment-media-input>
+          </div>
+          <div class="feed-comment-media-picker hidden" data-comment-sticker-picker>
+            ${COMMENT_STICKERS.map(s=>`<button type="button" class="feed-sticker-option" data-comment-sticker="${escapeHtml(s.id)}"><img src="${escapeHtml(getCommentStickerDataUrl(s.id))}" alt="${escapeHtml(s.label)}" loading="lazy" decoding="async"></button>`).join('')}
+          </div>
+          <div class="feed-comment-attachment-preview hidden" data-comment-media-preview></div>
         </div>
       `;
     }
@@ -3077,7 +3088,8 @@
             <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="" class="w-8 h-8 rounded-xl object-cover border border-[#26262b] shrink-0">
             <div class="feed-comment-body">
               <div class="feed-comment-meta"><span class="feed-comment-name">${escapeHtml(name)}</span><span class="feed-comment-time">${escapeHtml(formatRelativeDate(comment))}</span></div>
-              <p class="feed-comment-text">${escapeHtml(comment.text||'')}</p>
+              ${comment.text?`<p class="feed-comment-text">${escapeHtml(comment.text)}</p>`:''}
+              ${comment.attachmentType==='sticker'&&comment.stickerId?getCommentStickerPreviewHtml(comment.stickerId):comment.attachmentData?`<img src="${escapeHtml(comment.attachmentData)}" alt="${comment.attachmentType==='gif'?'GIF do comentário':'Foto do comentário'}" class="feed-comment-media ${comment.attachmentType==='gif'?'is-gif':''}" loading="lazy" decoding="async">`:''}
               <div class="feed-comment-actions"><button type="button" class="feed-comment-action" data-reply-trigger="${escapeHtml(comment.id)}">Responder</button></div>
               <div class="feed-reply-editor" data-reply-editor="${escapeHtml(comment.id)}" data-entry-id="${escapeHtml(entryId)}">${renderCommentEditor(entryId,comment.id)}</div>
             </div>
