@@ -3809,7 +3809,7 @@
           const secret=card.classList.contains('secret');
           card.style.display=filter==='all'||(filter==='unlocked'&&unlocked)||(filter==='locked'&&!unlocked&&!secret)||(filter==='secret'&&secret)?'':'none';
         });
-      });
+      }));
       container.querySelector('[data-public-full-info]')?.addEventListener('click',()=>{
         const details=document.getElementById('public-profile-details');
         if(!details) return;
