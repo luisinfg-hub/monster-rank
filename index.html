@@ -635,6 +635,81 @@
     .login-grid-bg{background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:32px 32px;}
     .login-logo-wrap{box-shadow:0 0 45px rgba(57,255,20,.09),inset 0 0 28px rgba(57,255,20,.04);}
     .login-google-btn{min-height:56px;}    .login-google-btn:focus-visible{outline:2px solid #39ff14;outline-offset:3px;}
+    .profile-feed-list{display:block!important;}
+    .profile-feed-list>article{margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:17px 2px!important;}
+    .profile-feed-list>article+article{border-top:1px solid rgba(255,255,255,.07)!important;}
+    .profile-feed-list>article:hover{transform:none!important;background:transparent!important;}
+    .profile-feed-list .feed-post-media{border-radius:14px;}
+    .profile-feed-list .feed-achievement-post{border-color:transparent!important;}
+
+    .achievement-card.locked{filter:none!important;opacity:1!important;}
+    .achievement-locked-placeholder{
+      width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+      background:#26272b!important;color:#737780!important;
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .achievement-locked-mark{font-size:32px;filter:grayscale(1);opacity:.55;}
+    .achievement-card.locked .achievement-info{color:#8b8f96!important;}
+    .achievement-card.locked .achievement-info h5{color:#a0a4aa!important;}
+    .achievement-card.locked .achievement-rarity,.achievement-card.locked .achievement-category-label{color:#6f737a!important;}
+
+    /* Feed composer: mobile fica em uma única linha, sem o campo "entortar" ou empurrar os botões. */
+    @media(max-width:639px){
+      .app-tab-page[data-tab-page="1"] .social-composer{
+        width:100%!important;max-width:none!important;box-sizing:border-box!important;
+        border-radius:18px!important;margin:0 0 14px!important;padding:7px 8px!important;
+        overflow:visible!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-main{
+        display:flex!important;align-items:center!important;width:100%!important;min-width:0!important;gap:7px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-avatar{
+        width:34px!important;height:34px!important;flex:0 0 34px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-input{
+        display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;
+        height:34px!important;line-height:34px!important;padding:0 11px!important;
+        overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-actions{
+        display:flex!important;align-items:center!important;gap:3px!important;
+        flex:0 0 auto!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-btn{
+        flex:0 0 auto!important;width:28px!important;height:28px!important;min-width:28px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-publish{
+        min-width:60px!important;width:auto!important;padding:0 9px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-launch-round{
+        width:34px!important;height:34px!important;min-width:34px!important;
+      }
+    }
+
+    /* Perfil público: mesma linguagem visual do nosso perfil, em formato de rede social. */
+    .public-profile-clean{display:block;}
+    .public-profile-clean .public-profile-head{display:flex;align-items:center;gap:15px;}
+    .public-profile-clean .public-profile-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid rgba(57,255,20,.75);box-shadow:0 0 26px rgba(57,255,20,.12);flex:0 0 auto;}
+    .public-profile-clean .public-profile-name{font:800 28px/1 'Rajdhani',sans-serif;color:#fff;letter-spacing:.02em;}
+    .public-profile-clean .public-profile-handle{margin-top:4px;color:#71717a;font-size:12px;word-break:break-word;}
+    .public-profile-clean .public-profile-bio{margin-top:8px;color:#d4d4d8;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;}
+    .public-profile-clean .public-profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px;}
+    .public-profile-clean .public-profile-stat{padding:10px 6px;text-align:center;border:1px solid rgba(255,255,255,.06);background:#0d0d10;border-radius:13px;}
+    .public-profile-clean .public-profile-stat strong{display:block;font:800 21px/1 'Rajdhani',sans-serif;color:#fff;}
+    .public-profile-clean .public-profile-stat span{display:block;margin-top:4px;color:#71717a;font-size:8px;text-transform:uppercase;letter-spacing:.11em;font-weight:900;}
+    .public-profile-clean .public-profile-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px;}
+    .public-profile-clean .public-profile-section-title h4{font:800 18px/1 'Rajdhani',sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.04em;}
+    .public-profile-clean .public-profile-section-title span{font-size:10px;color:#71717a;}
+    @media(max-width:639px){
+      .public-profile-clean .public-profile-head{align-items:flex-start;gap:12px;}
+      .public-profile-clean .public-profile-avatar{width:74px;height:74px;}
+      .public-profile-clean .public-profile-name{font-size:25px;}
+      .public-profile-clean .public-profile-stats{gap:5px;margin-top:14px;}
+      .public-profile-clean .public-profile-stat{padding:9px 4px;border-radius:11px;}
+      .public-profile-clean .public-profile-stat strong{font-size:19px;}
+      .public-profile-clean .public-profile-stat span{font-size:7px;}
+    }
+
     @media (max-width:639px){
       #auth-banner{border-radius:1.5rem;}
       #auth-banner .login-panel{padding:1.1rem;}
@@ -2414,7 +2489,7 @@
                 <h3>Publicações</h3>
                 <span id="profile-post-count" class="profile-clean-count">0 posts</span>
               </div>
-              <div id="profile-posts-list" class="space-y-2.5"></div>
+              <div id="profile-posts-list" class="profile-feed-list"></div>
             </section>
           </div>
         </section>
@@ -2979,11 +3054,11 @@
     function renderAchievementCard(a, options = {}) {
       const locked=!a.unlocked;
       const secretLocked=a.secret&&locked;
-      const art=secretLocked
-        ? '<div class="achievement-art-wrap achievement-secret-placeholder"><div class="achievement-secret-mark">?</div></div>'
+      const art=locked
+        ? '<div class="achievement-art-wrap achievement-locked-placeholder"><div class="achievement-locked-mark">🔒</div></div>'
         : a.asset
-          ? '<div class="achievement-art-wrap"><img class="achievement-art '+(locked?'opacity-35 grayscale':'')+'" src="'+escapeHtml(a.asset)+'" alt="'+escapeHtml(a.name)+'" onerror="this.style.display=\'none\'"></div>'
-          : '<div class="achievement-art-wrap"><div class="achievement-placeholder '+(locked?'grayscale':'')+'">'+a.icon+'</div></div>';
+          ? '<div class="achievement-art-wrap"><img class="achievement-art" src="'+escapeHtml(a.asset)+'" alt="'+escapeHtml(a.name)+'" onerror="this.style.display=\'none\'"></div>'
+          : '<div class="achievement-art-wrap"><div class="achievement-placeholder">'+a.icon+'</div></div>';
       const title=secretLocked?'Conquista Secreta':a.name;
       const category=secretLocked?'???':a.category;
       const rarity=secretLocked?'SECRETA':a.rarity;
@@ -3202,6 +3277,44 @@
       });
     }
 
+    function renderPublicProfilePosts(uid){
+      const posts=allEntries
+        .filter(e=>e.uid===uid && (e.type==='post'||e.type==='achievement'))
+        .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      if(!posts.length) return '<div class="py-8 text-center text-sm text-gray-500">Nenhuma publicação ainda.</div>';
+
+      const profile=allProfiles[uid]||{};
+      const name=profile.displayName||'Competidor';
+      const avatar=profile.photoURL||getAvatarFallback(name);
+      const pinnedId=profile.pinnedPostId||'';
+      const ordered=[...posts.filter(p=>p.id===pinnedId),...posts.filter(p=>p.id!==pinnedId)];
+      const emojis=['🔥','😂','🤢'];
+
+      return ordered.slice(0,30).map(entry=>{
+        const isAchievement=entry.type==='achievement';
+        const isPinned=entry.id===pinnedId;
+        const reactions=entry.reactions||{};
+        const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
+        const body=isAchievement
+          ? '<div class="mt-3 rounded-2xl border border-[#39ff14]/18 bg-gradient-to-br from-[#39ff14]/[.06] to-transparent p-3"><div class="flex items-start gap-3">'+
+            (entry.achievementAsset?'<img src="'+escapeHtml(entry.achievementAsset)+'" alt="'+escapeHtml(entry.achievementName||'Conquista')+'" class="w-16 h-16 rounded-2xl object-cover border border-[#39ff14]/20 shrink-0">':'<div class="w-16 h-16 rounded-2xl bg-[#0b0b0c] flex items-center justify-center text-2xl shrink-0">🏆</div>')+
+            '<div class="min-w-0"><p class="text-[10px] uppercase tracking-[.16em] font-black text-[#39ff14]">Conquista desbloqueada</p><p class="font-display text-xl font-bold text-white mt-1">'+escapeHtml(entry.achievementName||'Nova conquista')+'</p>'+
+            (entry.achievementDescription?'<p class="text-xs text-gray-400 leading-5 mt-1">'+escapeHtml(entry.achievementDescription)+'</p>':'')+
+            '</div></div></div>'
+          : '<div class="mt-3">'+(entry.postText?'<p class="text-sm leading-6 text-gray-200 whitespace-pre-wrap break-words">'+escapeHtml(entry.postText)+'</p>':'')+renderPostMedia(entry,name)+'</div>';
+
+        return '<article class="feed-card-compact public-profile-post '+(isAchievement?'feed-achievement-post ':'')+'" data-public-profile-post="'+escapeHtml(entry.id)+'">'+
+          '<div class="flex items-start gap-3">'+
+          '<img src="'+escapeHtml(avatar)+'" onerror="this.src=\''+getAvatarFallback(name)+'\''" alt="'+escapeHtml(name)+'" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">'+
+          '<div class="min-w-0 flex-1">'+
+          '<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-white">'+escapeHtml(name)+'</p>'+(isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':'')+'</div><p class="text-[10px] text-gray-600 mt-0.5">'+escapeHtml(formatRelativeDate(entry))+'</p></div></div>'+
+          body+
+          '<div class="feed-reactions mt-3" aria-label="Reações">'+
+          emojis.map(emoji=>'<button type="button" class="feed-reaction-btn" data-public-reaction-entry="'+escapeHtml(entry.id)+'" data-reaction-emoji="'+emoji+'">'+emoji+' <span>'+counts[emoji]+'</span></button>').join('')+
+          '</div></div></div></article>';
+      }).join('');
+    }
+
     function openProfileHub(uid) {
       if (!uid) return;
       const profile=allProfiles[uid]||{};
@@ -3227,6 +3340,13 @@
       document.getElementById('profile-modal-title').textContent=name;
       const container=document.getElementById('profile-hub-content');
 
+      const bindPublicProfileReactions=()=>{
+        container.querySelectorAll('[data-public-reaction-entry]').forEach(btn=>{
+          const entry=getFeedEntryById(btn.dataset.publicReactionEntry);
+          if((entry?.reactions?.[currentUser?.uid]||'')===btn.dataset.reactionEmoji) btn.classList.add('active');
+          btn.addEventListener('click',()=>toggleReaction(btn.dataset.publicReactionEntry,btn.dataset.reactionEmoji));
+        });
+      };
       const flavorRows=Object.entries(stats.byFlavor).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([flavor,count],idx)=>{const color=getFlavorColor(flavor);return `<div class="flex items-center gap-3 py-2.5 border-b border-[#26262b] last:border-0"><span class="font-display text-lg font-bold w-6 text-center text-gray-500">#${idx+1}</span><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color};box-shadow:0 0 10px ${color}55"></span><span class="text-sm text-white flex-1 min-w-0 truncate">${escapeHtml(flavor)}</span><span class="font-display font-bold text-[#39ff14]">${count}</span><span class="text-[10px] text-gray-500">latas</span></div>`;}).join('');
       const yearRows=Object.entries(stats.byYear).sort((a,b)=>Number(b[0])-Number(a[0])).slice(0,6).map(([year,count])=>`<div class="bg-[#0b0b0c] border border-[#26262b] rounded-xl px-3 py-2.5 flex items-center justify-between"><span class="text-xs font-semibold text-gray-300">${escapeHtml(year)}</span><span class="font-display font-bold text-white">${count} <span class="text-[10px] text-gray-500 font-sans">latas</span></span></div>`).join('');
       const monthChart=renderMonthChart(stats,uid);
@@ -3241,13 +3361,38 @@
       const currentComparisonHtml=currentComparison?`<div class="profile-compact-comparison"><div class="flex items-center gap-3"><span class="text-2xl">${currentComparison.emoji}</span><div class="min-w-0 flex-1"><p class="text-[9px] uppercase tracking-[.16em] text-[#39ff14] font-bold">Marco atual</p><p class="text-sm font-bold text-white mt-0.5">${escapeHtml(currentComparison.label)}</p><p class="text-[10px] text-gray-500">${formatBRL(currentComparison.value)}</p></div><span class="text-[#39ff14] font-bold">✓</span></div></div>`:`<div class="profile-compact-comparison"><p class="text-[9px] uppercase tracking-[.16em] text-gray-500 font-bold">Marco atual</p><p class="text-sm text-gray-400 mt-1">Ainda não atingiu o primeiro.</p></div>`;
       const nextComparisonHtml=nextComparison?`<div class="profile-compact-comparison mt-2"><div class="flex items-center gap-3"><span class="text-xl">❓</span><div class="min-w-0 flex-1"><p class="text-[9px] uppercase tracking-[.16em] text-cyan-300 font-bold">Próximo</p><p class="text-sm font-bold text-white">???</p><p class="text-[10px] text-gray-500">Faltam <strong class="text-cyan-300">${formatBRL(nextComparison.value-stats.spent)}</strong></p></div></div></div>`:'';
       const previousComparisonRows=previousComparisons.map(item=>`<div class="comparison-row reached"><div class="text-lg w-7 text-center shrink-0">${item.emoji}</div><div class="comparison-value">${formatBRL(item.value)}</div><div class="comparison-label">${escapeHtml(item.label)}</div><div class="comparison-status text-[#39ff14]">✓</div></div>`).join('');
+      const publicProfilePosts=renderPublicProfilePosts(uid);
+      const publicProfileHeader=`
+        <section class="profile-section public-profile-clean">
+          <div class="public-profile-head">
+            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="public-profile-avatar">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 min-w-0"><h2 class="public-profile-name">${escapeHtml(name)}</h2><span class="profile-verified-dot shrink-0">✓</span></div>
+              <p class="public-profile-handle">@${escapeHtml(getProfileUsername(profile))}</p>
+              ${profile.bio?'<p class="public-profile-bio">'+escapeHtml(profile.bio)+'</p>':''}
+            </div>
+          </div>
+          <div class="public-profile-stats">
+            <div class="public-profile-stat"><strong>${stats.total}</strong><span>Latas</span></div>
+            <div class="public-profile-stat"><strong>${stats.liters.toFixed(1).replace('.',',')}</strong><span>Litros</span></div>
+            <div class="public-profile-stat"><strong>${formatBRL(stats.spent)}</strong><span>Gasto</span></div>
+            <div class="public-profile-stat"><strong>${unlockedCount}/38</strong><span>Conquistas</span></div>
+          </div>
+        </section>`;
+
       container.innerHTML=`
         <div class="space-y-5">
+          ${publicProfileHeader}
+          <section class="profile-section public-profile-posts-section">
+            <div class="public-profile-section-title"><h4>Publicações</h4><span>${publicProfilePosts ? allEntries.filter(e=>e.uid===uid && (e.type==='post'||e.type==='achievement')).length : 0} posts</span></div>
+            <div class="profile-feed-list">${publicProfilePosts}</div>
+          </section>
           <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">@${escapeHtml(getProfileUsername(profile))}${profile.email?' · '+escapeHtml(profile.email):''}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/38</span></p></div></div></div></section>
           <section class="profile-section"><div class="flex items-end justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas em destaque</p><h4 class="font-display text-xl sm:text-2xl font-bold text-white">Últimas 4 desbloqueadas</h4></div><span class="text-xs text-gray-500">${unlockedCount}/38</span></div><div class="achievement-featured-grid">${latestAchievementGrid}</div><div class="mt-3 text-center"><button type="button" id="profile-achievements-toggle" class="profile-inline-action">Ver restantes (${remainingAchievementCount})</button></div><div id="profile-all-achievements" class="achievement-all-grid profile-hidden-list is-collapsed mt-3" style="max-height:0"><div class="achievement-filter-row" role="tablist" aria-label="Filtrar conquistas"><button type="button" class="achievement-filter-btn is-active" data-achievement-filter="all">Todas</button><button type="button" class="achievement-filter-btn" data-achievement-filter="unlocked">Desbloqueadas</button><button type="button" class="achievement-filter-btn" data-achievement-filter="locked">Bloqueadas</button><button type="button" class="achievement-filter-btn" data-achievement-filter="secret">Secretas</button></div><div class="achievement-grid mt-3">${achievementGrid}</div></div></section>
           <div class="profile-main-grid"><div class="min-w-0">${monthChart}<section class="profile-section mt-4"><div class="flex items-end justify-between gap-4 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p><h4 class="font-display text-xl font-bold text-white mt-1">Registros recentes</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div><div class="profile-history-scroll">${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>${olderRows?`<div id="profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">${olderRows}</div><div class="mt-3 text-center"><button type="button" id="profile-entries-toggle" class="profile-inline-action">Ver mais (${olderEntries.length})</button></div>`:''}</section></div>
             <aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Gasto</p><h4 class="font-display text-xl font-bold text-white">Comparativos</h4></div><p class="text-sm font-bold text-emerald-300">${formatBRL(stats.spent)}</p></div>${currentComparisonHtml}${nextComparisonHtml}${previousComparisons.length?`<div class="mt-3 text-center"><button type="button" id="profile-comparisons-toggle" class="profile-inline-action">Ver anteriores (${previousComparisons.length})</button></div><div id="profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">${previousComparisonRows}</div>`:''}</section></aside></div>
         </div>`;
+      bindPublicProfileReactions();
       bindAchievementCards(uid,achievementStates);
       const achToggle=document.getElementById('profile-achievements-toggle');
       const allAchievements=document.getElementById('profile-all-achievements');
