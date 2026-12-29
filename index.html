@@ -231,6 +231,38 @@
   
 
     /* Refinos do Hub de Perfil */
+    .social-composer{
+      position:sticky;
+      top:78px;
+      z-index:18;
+      border:1px solid rgba(255,255,255,.10);
+      background:linear-gradient(145deg,rgba(24,24,27,.94),rgba(10,10,12,.92));
+      backdrop-filter:blur(16px) saturate(140%);
+      -webkit-backdrop-filter:blur(16px) saturate(140%);
+      box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.04);
+      border-radius:22px;
+      padding:12px;
+    }
+    .social-composer-main{display:flex;align-items:center;gap:10px;}
+    .social-composer-avatar{width:38px;height:38px;border-radius:12px;object-fit:cover;border:1px solid rgba(57,255,20,.28);flex:0 0 auto;}
+    .social-composer-prompt{min-width:0;flex:1;color:#71717a;font-size:12px;}
+    .social-composer-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;}
+    .social-composer-btn{height:36px;padding:0 11px;border-radius:12px;border:1px solid #26262b;background:#0b0b0c;color:#d4d4d8;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;}
+    .social-composer-btn:hover{transform:translateY(-1px);border-color:rgba(57,255,20,.4);color:#fff;background:rgba(57,255,20,.07);}
+    .social-composer-btn.launch{background:rgba(57,255,20,.10);border-color:rgba(57,255,20,.34);color:#39ff14;}
+    .social-composer-editor{display:none;margin-top:10px;}
+    .social-composer.is-open .social-composer-editor{display:block;}
+    .social-composer-textarea{width:100%;min-height:76px;resize:none;border:1px solid #26262b;border-radius:16px;background:#09090b;color:#f3f4f6;padding:11px 12px;font-size:13px;line-height:1.45;outline:none;}
+    .social-composer-textarea:focus{border-color:rgba(57,255,20,.45);box-shadow:0 0 0 3px rgba(57,255,20,.06);}
+    .social-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px;}
+    .social-composer-submit{height:34px;padding:0 13px;border-radius:11px;background:#39ff14;color:#050505;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;}
+    @media(max-width:639px){
+      .social-composer{top:70px;padding:10px;border-radius:18px;}
+      .social-composer-main{align-items:flex-start;}
+      .social-composer-actions{flex:1;}
+      .social-composer-btn{flex:1;min-width:0;}
+    }
+
     .profile-action-btn { height:42px; min-width:42px; padding:0 11px; border:1px solid rgba(57,255,20,.24); border-radius:14px; background:linear-gradient(180deg,rgba(57,255,20,.07),rgba(57,255,20,.025)); color:#e5e7eb; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
     .profile-action-btn:hover { transform:translateY(-1px); border-color:rgba(57,255,20,.65); background:rgba(57,255,20,.11); box-shadow:0 0 20px rgba(57,255,20,.12); color:#fff; }
     .profile-action-btn svg { color:#39ff14; }
@@ -911,6 +943,29 @@
               <span id="participants-count" class="glass-chip">0 competidores</span>
             </div>
 
+            <section class="social-composer" data-social-composer>
+              <div class="social-composer-main">
+                <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
+                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que tá rolando na família?</button>
+                <div class="social-composer-actions">
+                  <button type="button" class="social-composer-btn" data-social-post-trigger>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
+                    Postar
+                  </button>
+                  <button type="button" class="social-composer-btn launch" data-social-launch>
+                    <span class="text-base leading-none">+</span> Lançar
+                  </button>
+                </div>
+              </div>
+              <div class="social-composer-editor">
+                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que tá rolando na família?"></textarea>
+                <div class="social-composer-bottom">
+                  <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
+                  <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
+                </div>
+              </div>
+            </section>
+
             <!-- Estatísticas gerais -->
             <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="stats-glass-card">
@@ -964,7 +1019,29 @@
               <span class="w-2.5 h-2.5 rounded-full bg-[#39ff14] shadow-[0_0_14px_rgba(57,255,20,.8)] animate-pulse"></span>
             </div>
 
-            <!-- Postagem manual -->
+            <section class="social-composer" data-social-composer>
+              <div class="social-composer-main">
+                <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
+                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que tá rolando na família?</button>
+                <div class="social-composer-actions">
+                  <button type="button" class="social-composer-btn" data-social-post-trigger>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
+                    Postar
+                  </button>
+                  <button type="button" class="social-composer-btn launch" data-social-launch>
+                    <span class="text-base leading-none">+</span> Lançar
+                  </button>
+                </div>
+              </div>
+              <div class="social-composer-editor">
+                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que tá rolando na família?"></textarea>
+                <div class="social-composer-bottom">
+                  <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
+                  <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
+                </div>
+              </div>
+            </section>
+
             <section class="glass-panel p-4 sm:p-5">
               <form id="feed-post-form">
                 <div class="flex items-start gap-3">
@@ -1015,18 +1092,16 @@
                         <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14]">0</strong></span>
                         <span class="text-gray-700">•</span>
                         <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
-                        <span class="text-gray-700">•</span>
-                        <span>Traições: <strong id="user-redbull-count" class="text-red-400">0</strong></span>
                       </div>
                     </div>
                   </div>
 
                   <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
                     <button id="open-profile-btn" type="button" class="profile-action-btn flex-1 sm:flex-none">Ver perfil</button>
-                    <button id="edit-profile-btn" type="button" class="profile-action-btn flex-1 sm:flex-none">Editar perfil</button>
-                    <button id="open-register-btn" type="button" class="btn-monster-plus px-5 py-3 rounded-2xl text-black font-display font-bold text-base sm:text-lg tracking-wider uppercase inline-flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(57,255,20,.2)]">
-                      <span class="w-7 h-7 rounded-full bg-black/15 flex items-center justify-center text-xl leading-none font-sans font-extrabold">+</span><span>Lançar bebida</span>
+                    <button id="edit-profile-btn" type="button" class="profile-action-btn w-11 sm:w-11 px-0 flex-none" aria-label="Editar perfil" title="Editar perfil">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m14.5 6.5 3 3M5 19l3.5-.8L19 7.7a2.12 2.12 0 0 0-3-3L5.5 15.2 5 19Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m14 7 3 3"/></svg>
                     </button>
+
                   </div>
                 </div>
               </div>
@@ -1037,7 +1112,6 @@
               <div class="profile-stat-glass"><p>Litros</p><strong id="profile-stat-liters">0,0</strong></div>
               <div class="profile-stat-glass"><p>Gasto</p><strong id="profile-stat-spent">R$ 0</strong></div>
               <div class="profile-stat-glass"><p>Conquistas</p><strong id="profile-stat-achievements">0/38</strong></div>
-              <div class="profile-stat-glass"><p class="text-red-400">Traições</p><strong id="profile-stat-redbull" class="text-red-400">0</strong></div>
             </section>
 
             <section class="glass-panel p-4 sm:p-5">
@@ -2042,9 +2116,13 @@
         const profileBio = profile.bio || '';
         const composerAvatar = document.getElementById('feed-composer-avatar');
         if (composerAvatar) {
-          composerAvatar.src = user.photoURL || getAvatarFallback(displayName);
+          composerAvatar.src = profilePhoto;
           composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(displayName); };
         }
+        document.querySelectorAll('[data-social-avatar]').forEach(img => {
+          img.src = profilePhoto;
+          img.onerror = () => { img.src = getAvatarFallback(displayName); };
+        });
         document.getElementById('user-name').textContent = displayName;
         document.getElementById('user-email').textContent = profile.email || user.email || (isAnon ? 'Entre com Google para usar sua foto e nome' : '');
         const bioEl = document.getElementById('user-bio');
@@ -2253,9 +2331,6 @@
         document.getElementById('profile-stat-liters').textContent = personalStats.liters.toFixed(1).replace('.', ',');
         document.getElementById('profile-stat-spent').textContent = formatBRL(personalStats.spent);
         document.getElementById('profile-stat-achievements').textContent = `${achievementCount}/38`;
-        const redBullCount = personalStats.entries.filter(e => (e.brand || 'Monster') === 'Red Bull').length;
-        document.getElementById('profile-stat-redbull').textContent = redBullCount;
-        document.getElementById('user-redbull-count').textContent = redBullCount;
         renderProfilePosts();
         const composerAvatar = document.getElementById('feed-composer-avatar');
         if (composerAvatar) {
@@ -2779,21 +2854,39 @@
     document.getElementById('google-login-btn').addEventListener('click', handleGoogleLogin);
     initAppTabs();
 
-    document.getElementById('feed-post-form')?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const input=document.getElementById('feed-post-input');
-      const button=document.getElementById('feed-post-submit');
-      if(button)button.disabled=true;
-      await createFeedPost(input?.value||'');
-      if(input)input.value='';
-      const count=document.getElementById('feed-post-count');
-      if(count)count.textContent='0/280';
-      if(button)button.disabled=false;
-    });
+    document.querySelectorAll('[data-social-composer]').forEach(composer=>{
+      const input=composer.querySelector('[data-social-input]');
+      const count=composer.querySelector('[data-social-count]');
+      const submit=composer.querySelector('[data-social-submit]');
 
-    document.getElementById('feed-post-input')?.addEventListener('input',(event)=>{
-      const count=document.getElementById('feed-post-count');
-      if(count)count.textContent=`${event.target.value.length}/280`;
+      composer.querySelectorAll('[data-social-post-trigger]').forEach(trigger=>{
+        trigger.addEventListener('click',()=>{
+          if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
+          composer.classList.add('is-open');
+          requestAnimationFrame(()=>input?.focus());
+        });
+      });
+
+      composer.querySelector('[data-social-launch]')?.addEventListener('click',()=>{
+        if(!currentUser){showToast('Faça login com o Google para lançar uma bebida.','info');return;}
+        openRegisterModal();
+      });
+
+      input?.addEventListener('input',()=>{
+        if(count) count.textContent=`${input.value.length}/280`;
+      });
+
+      submit?.addEventListener('click',async()=>{
+        if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
+        const text=String(input?.value||'').trim();
+        if(!text){input?.focus();return;}
+        submit.disabled=true;
+        await createFeedPost(text);
+        if(input) input.value='';
+        if(count) count.textContent='0/280';
+        composer.classList.remove('is-open');
+        submit.disabled=false;
+      });
     });
 
     document.getElementById('edit-profile-btn')?.addEventListener('click', openEditProfileModal);
@@ -2836,7 +2929,6 @@
     });
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
     document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
-    document.getElementById('mobile-open-register-btn').addEventListener('click', openRegisterModal);
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
     document.getElementById('brand-monster-btn').addEventListener('click',()=>setRegistrationBrand('Monster'));
     document.getElementById('brand-redbull-btn').addEventListener('click',()=>setRegistrationBrand('Red Bull'));
@@ -2903,7 +2995,8 @@
     (() => {
       let deferredInstallPrompt = null;
       const installBtn = document.getElementById('install-app-btn');
-      const installStorageKey = 'monster-rank-install-completed';
+      const installStorageKey = 'monster-rank-install-v2-completed';
+      const installSeenKey = 'monster-rank-install-v2-seen';
 
       const isStandalone = () =>
         window.matchMedia?.('(display-mode: standalone)').matches ||
@@ -2915,75 +3008,83 @@
         catch (_) { return false; }
       };
 
+      const setVisible = visible => {
+        installBtn?.classList.toggle('hidden', !visible);
+        installBtn?.classList.toggle('flex', !!visible);
+      };
+
       const markInstalled = () => {
         try { localStorage.setItem(installStorageKey, '1'); }
         catch (_) {}
         deferredInstallPrompt = null;
+        setVisible(false);
       };
 
-      const hideInstallButton = () => {
-        deferredInstallPrompt = null;
-        installBtn?.classList.add('hidden');
-        installBtn?.classList.remove('flex');
-      };
+      const shouldShowButton = () => !isStandalone() && !wasInstalled();
 
       const showInstallButton = () => {
-        if (isStandalone() || wasInstalled()) return hideInstallButton();
-        if (!deferredInstallPrompt) return hideInstallButton();
-        installBtn?.classList.remove('hidden');
-        installBtn?.classList.add('flex');
+        if(!shouldShowButton()) return markInstalled();
+        setVisible(true);
       };
 
-      hideInstallButton();
+      const hideInstallButton = () => setVisible(false);
 
-      window.addEventListener('beforeinstallprompt', (event) => {
-        if (isStandalone() || wasInstalled()) return;
+      // Primeira visita: o botão aparece mesmo antes do navegador entregar o prompt.
+      // Quando o beforeinstallprompt chegar, o clique passa a abrir a instalação nativa.
+      if(shouldShowButton()){
+        let seen=false;
+        try{ seen=localStorage.getItem(installSeenKey)==='1'; }catch(_){}
+        if(!seen){
+          try{ localStorage.setItem(installSeenKey,'1'); }catch(_){}
+        }
+        showInstallButton();
+      }else{
+        hideInstallButton();
+      }
+
+      window.addEventListener('beforeinstallprompt',event=>{
+        if(!shouldShowButton()) return;
         event.preventDefault();
-        deferredInstallPrompt = event;
+        deferredInstallPrompt=event;
         showInstallButton();
       });
 
-      installBtn?.addEventListener('click', async () => {
-        if (!deferredInstallPrompt || isStandalone()) return hideInstallButton();
+      installBtn?.addEventListener('click',async()=>{
+        if(!shouldShowButton()) return markInstalled();
+        if(!deferredInstallPrompt){
+          showToast?.('A instalação pode ser feita pelo menu do navegador: "Instalar app" ou "Adicionar à tela inicial".','info');
+          return;
+        }
 
-        const promptEvent = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-        hideInstallButton();
-
-        try {
+        const promptEvent=deferredInstallPrompt;
+        deferredInstallPrompt=null;
+        try{
           await promptEvent.prompt();
-          const choice = await promptEvent.userChoice;
-          if (choice?.outcome === 'accepted') {
+          const choice=await promptEvent.userChoice;
+          if(choice?.outcome==='accepted'){
             markInstalled();
-            hideInstallButton();
-          } else {
+          }else{
             showInstallButton();
           }
-        } catch (_) {
-          hideInstallButton();
+        }catch(_){
+          showInstallButton();
         }
       });
 
-      window.addEventListener('appinstalled', () => {
-        markInstalled();
-        hideInstallButton();
+      window.addEventListener('appinstalled',markInstalled);
+
+      const displayModeQuery=window.matchMedia?.('(display-mode: standalone)');
+      displayModeQuery?.addEventListener?.('change',event=>{
+        if(event.matches) markInstalled();
       });
 
-      const displayModeQuery = window.matchMedia?.('(display-mode: standalone)');
-      displayModeQuery?.addEventListener?.('change', (event) => {
-        if (event.matches) {
-          markInstalled();
-          hideInstallButton();
-        }
+      document.addEventListener('visibilitychange',()=>{
+        if(isStandalone()||wasInstalled()) hideInstallButton();
       });
 
-      document.addEventListener('visibilitychange', () => {
-        if (isStandalone() || wasInstalled()) hideInstallButton();
-      });
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+      if('serviceWorker' in navigator){
+        window.addEventListener('load',()=>{
+          navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
         });
       }
     })();
