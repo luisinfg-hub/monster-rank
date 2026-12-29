@@ -3680,6 +3680,8 @@
         ? publicUnlocked.map(a=>'<button type="button" class="public-instagram-achievement" data-public-achievement-id="'+escapeHtml(a.id)+'" aria-label="'+escapeHtml(a.name)+'" title="'+escapeHtml(a.name)+'"><img src="'+escapeHtml(a.asset||'')+'" alt="'+escapeHtml(a.name)+'" loading="lazy" decoding="async"></button>').join('')
         : '<div class="col-span-full py-8 text-center text-sm text-gray-500">Nenhuma conquista desbloqueada ainda.</div>';
 
+      const publicPostsMarkup=isOwnView?'':'<section class="public-instagram-section"><div class="public-instagram-section-head"><h3>Publicações</h3><span class="public-instagram-count">'+publicPosts.length+' '+(publicPosts.length===1?'post':'posts')+'</span></div><div class="public-instagram-posts profile-feed-list">'+publicProfilePosts+'</div></section>';
+
       container.innerHTML=`
         <div class="public-instagram-profile">
           <div class="public-instagram-topbar">
@@ -3778,24 +3780,6 @@
               </aside>
             </div>
 
-            <section class="profile-section mt-5">
-              <div class="flex items-end justify-between gap-3 mb-3">
-                <div>
-                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas</p>
-                  <h4 class="font-display text-xl sm:text-2xl font-bold text-white">Todas as conquistas</h4>
-                </div>
-                <span class="text-xs text-gray-500">${unlockedCount}/38</span>
-              </div>
-
-              <div class="achievement-filter-row" role="tablist" aria-label="Filtrar conquistas">
-                <button type="button" class="achievement-filter-btn is-active" data-public-achievement-filter="all">Todas</button>
-                <button type="button" class="achievement-filter-btn" data-public-achievement-filter="unlocked">Desbloqueadas</button>
-                <button type="button" class="achievement-filter-btn" data-public-achievement-filter="locked">Bloqueadas</button>
-                <button type="button" class="achievement-filter-btn" data-public-achievement-filter="secret">Secretas</button>
-              </div>
-
-              <div id="public-profile-achievement-grid" class="achievement-grid mt-3">${achievementGrid}</div>
-            </section>
           </section></section>
 
           <section class="public-instagram-section">
