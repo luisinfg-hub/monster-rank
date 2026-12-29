@@ -232,8 +232,8 @@
 
     /* Refinos do Hub de Perfil */
     .social-composer{
-      position:sticky;
-      top:78px;
+      position:relative;
+      top:auto;
       z-index:18;
       border:1px solid rgba(255,255,255,.10);
       background:linear-gradient(145deg,rgba(24,24,27,.94),rgba(10,10,12,.92));
@@ -314,7 +314,7 @@
     .social-composer-editor{margin-top:8px;}
     .social-composer-textarea{border-radius:15px;background:#09090b;}
     @media(max-width:639px){
-      .social-composer{padding:9px 10px;border-radius:20px;}
+      .social-composer{padding:9px 10px;border-radius:18px;}
       .social-composer-main{grid-template-columns:36px minmax(0,1fr);gap:9px;}
       .social-composer-prompt{min-height:36px;padding:0 12px;}
       .social-composer-actions{
@@ -335,7 +335,9 @@
       }
       .social-composer-btn svg{width:14px;height:14px;}
       .social-composer-btn.launch{background:rgba(57,255,20,.075);}
-      /* Mobile: abas independentes, scroll vertical nativo */
+
+      /* Celular: conteúdo continua com rolagem vertical normal. O swipe lateral
+         apenas troca de aba; não transforma o Feed inteiro em um carrossel. */
       .app-tab-track{
         display:block;
         width:100%;
@@ -350,22 +352,29 @@
         min-width:0;
         padding-bottom:24px;
       }
-      .app-tab-page.is-active{
-        display:block;
-      }
-      .app-tab-page:not(.is-active){
-        pointer-events:none;
-      }
+      .app-tab-page.is-active{display:block;}
+      .app-tab-page:not(.is-active){pointer-events:none;}
+
+      /* O bloco de postar/foto/lançar fica preso no topo do Feed.
+         O restante da página desce normalmente por baixo dele. */
       .app-tab-page[data-tab-page="1"] .page-inner{padding-top:0;}
       .app-tab-page[data-tab-page="1"] .social-composer{
         position:sticky;
-        left:auto;
         top:68px;
         width:auto;
-        transform:none;
         z-index:60;
-        margin:0 0 24px!important;
+        margin:0 0 16px!important;
+        padding:8px 9px;
+        border-radius:16px;
+        background:rgba(10,10,12,.96);
+        border-color:rgba(255,255,255,.11);
+        box-shadow:0 12px 28px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.045);
       }
+      .app-tab-page[data-tab-page="1"] .social-composer-main{gap:8px;}
+      .app-tab-page[data-tab-page="1"] .social-composer-avatar{width:34px;height:34px;}
+      .app-tab-page[data-tab-page="1"] .social-composer-prompt{min-height:34px;font-size:11px;}
+      .app-tab-page[data-tab-page="1"] .social-composer-actions{padding-top:6px;}
+      .app-tab-page[data-tab-page="1"] .social-composer-btn{height:30px;font-size:8.5px;}
     }
 
     .profile-action-btn { height:42px; min-width:42px; padding:0 11px; border:1px solid rgba(57,255,20,.24); border-radius:14px; background:linear-gradient(180deg,rgba(57,255,20,.07),rgba(57,255,20,.025)); color:#e5e7eb; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
@@ -3480,13 +3489,37 @@
         btn.addEventListener('click',()=>activate(Number(btn.dataset.tabTarget||0)));
       });
 
-      // Desktop mantém swipe horizontal entre abas.
+      // Desktop mantém o scroll horizontal nativo.
       track.addEventListener('scroll',()=>{
         if(isMobile())return;
         const width=pageWidth();
         const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/width)));
         if(nearest!==activeIndex)setActiveState(nearest);
       },{passive:true});
+
+      // Mobile: swipe lateral troca a aba, mas gesto vertical continua sendo
+      // a rolagem normal do Feed/Ranking/Perfil.
+      let touchStartX=0;
+      let touchStartY=0;
+      let touchTracking=false;
+      track.addEventListener('touchstart',(event)=>{
+        if(!isMobile() || !event.touches?.length) return;
+        const t=event.touches[0];
+        touchStartX=t.clientX;
+        touchStartY=t.clientY;
+        touchTracking=true;
+      },{passive:true});
+      track.addEventListener('touchend',(event)=>{
+        if(!isMobile() || !touchTracking || !event.changedTouches?.length) return;
+        touchTracking=false;
+        const t=event.changedTouches[0];
+        const dx=t.clientX-touchStartX;
+        const dy=t.clientY-touchStartY;
+        const horizontal=Math.abs(dx)>=55 && Math.abs(dx)>Math.abs(dy)*1.25;
+        if(!horizontal) return;
+        activate(activeIndex + (dx<0 ? 1 : -1));
+      },{passive:true});
+      track.addEventListener('touchcancel',()=>{touchTracking=false;},{passive:true});
 
       window.addEventListener('resize',()=>{
         if(isMobile()){
