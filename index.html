@@ -816,8 +816,8 @@
     .feed-like-btn:hover{transform:translateY(-1px);border-color:rgba(244,63,94,.45);color:#fff;background:rgba(244,63,94,.06);}
     .feed-like-btn.is-liked{border-color:rgba(244,63,94,.45);background:rgba(244,63,94,.1);color:#fb7185;}
     .feed-comments-panel{margin-top:10px;border-top:1px solid #1c1c20;padding-top:10px;}
-    .feed-comment-box{display:flex;gap:8px;align-items:flex-end;}
-    .feed-comment-input{min-height:40px;max-height:120px;resize:vertical;flex:1;border:1px solid #26262b;border-radius:14px;background:#09090b;color:#f3f4f6;padding:10px 11px;font-size:12px;outline:none;}
+    .feed-comment-box{display:flex;gap:8px;align-items:flex-end;width:100%;min-width:0;}
+    .feed-comment-input{min-height:44px;max-height:140px;width:0;min-width:0;resize:vertical;flex:1 1 auto;border:1px solid #26262b;border-radius:14px;background:#09090b;color:#f3f4f6;padding:10px 11px;font-size:12px;line-height:1.45;outline:none;overflow-y:auto;box-sizing:border-box;}
     .feed-comment-input:focus{border-color:rgba(57,255,20,.4);box-shadow:0 0 0 3px rgba(57,255,20,.05);}
     .feed-comment-send{height:40px;padding:0 11px;border-radius:12px;background:#39ff14;color:#050505;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;}
     .feed-comments-list{display:grid;gap:9px;margin-top:10px;}
@@ -1055,6 +1055,15 @@
         transition:none!important;
         animation:none!important;
       }
+    }
+
+    .feed-achievement-post{cursor:pointer;transition:transform 240ms var(--motion-ease),border-color 240ms var(--motion-ease),box-shadow 240ms var(--motion-ease)!important;}
+    .feed-achievement-post:hover{transform:translateY(-1px);border-color:rgba(57,255,20,.38)!important;box-shadow:0 12px 28px rgba(0,0,0,.20)!important;}
+    .feed-achievement-post:focus-visible{outline:2px solid rgba(57,255,20,.55);outline-offset:3px;}
+    @media(max-width:639px){
+      .feed-comment-box{gap:7px;}
+      .feed-comment-input{min-height:44px;font-size:12px;line-height:1.45;padding:10px 11px;}
+      .feed-comment-send{height:44px;flex:0 0 auto;}
     }
 
 </style>
@@ -2120,6 +2129,23 @@
       modal.classList.add('flex');
     }
 
+    function openAchievementFromEntry(entry){
+      if(!entry || entry.type!=='achievement') return;
+      const base=ACHIEVEMENTS.find(item=>item.id===entry.achievementId);
+      if(!base){
+        showToast('Não consegui localizar os detalhes dessa conquista.','error');
+        return;
+      }
+      openAchievementReveal({
+        ...base,
+        name:entry.achievementName||base.name,
+        description:entry.achievementDescription||base.description,
+        asset:entry.achievementAsset||base.asset,
+        icon:entry.achievementIcon||base.icon,
+        unlocked:true
+      }, false);
+    }
+
     function closeAchievementReveal(){
       if(achievementUnlockTimer){ clearTimeout(achievementUnlockTimer); achievementUnlockTimer=null; }
       const modal=document.getElementById('achievement-reveal-modal');
@@ -3153,7 +3179,7 @@
 
         if(entry.type==='achievement'){
           return `
-            <article class="feed-card-compact feed-event-card bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-3.5">
+            <article class="feed-card-compact feed-event-card feed-achievement-post bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-3.5" data-achievement-post-id="${escapeHtml(entry.id)}" tabindex="0" role="button" aria-label="Ver detalhes da conquista ${escapeHtml(entry.achievementName||'')}" title="Clique para ver a conquista">
               <div class="flex items-start gap-3">
                 <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
                 <div class="min-w-0 flex-1">
@@ -3202,6 +3228,21 @@
         container.insertAdjacentHTML('beforeend','<div class="feed-load-more pt-3 pb-1">Fim do feed</div>');
       }
 
+      container.querySelectorAll('[data-achievement-post-id]').forEach(card=>{
+        const entry=getFeedEntryById(card.dataset.achievementPostId);
+        if(!entry) return;
+        const open=()=>openAchievementFromEntry(entry);
+        card.addEventListener('click',event=>{
+          if(event.target.closest('button,a,input,textarea')) return;
+          open();
+        });
+        card.addEventListener('keydown',event=>{
+          if(event.key==='Enter'||event.key===' '){
+            event.preventDefault();
+            open();
+          }
+        });
+      });
       container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
       container.querySelectorAll('.feed-like-btn').forEach(btn=>btn.addEventListener('click',()=>toggleFeedLike(btn.dataset.feedLike)));
       container.querySelectorAll('[data-feed-comments]').forEach(btn=>btn.addEventListener('click',()=>toggleComments(btn.dataset.feedComments)));
@@ -3736,7 +3777,7 @@
               ${entry.postImage?`<img src="${escapeHtml(entry.postImage)}" alt="Imagem da publicação" loading="lazy" decoding="async" class="feed-post-media mt-3">`:''}
             </div>`;
 
-        return `<article class="feed-card-compact ${isPinned?'border-[#39ff14]/45 shadow-[0_0_22px_rgba(57,255,20,.06)]':'border-[#26262b]'} bg-[#0b0b0c] border rounded-2xl p-3.5">
+        return `<article class="feed-card-compact ${isAchievement?'feed-achievement-post ':''}${isPinned?'border-[#39ff14]/45 shadow-[0_0_22px_rgba(57,255,20,.06)]':'border-[#26262b]'} bg-[#0b0b0c] border rounded-2xl p-3.5" ${isAchievement?'data-profile-achievement-id="'+escapeHtml(entry.id)+'" tabindex="0" role="button" aria-label="Ver detalhes da conquista '+escapeHtml(entry.achievementName||'')+'" title="Clique para ver a conquista"':''}>`
           <div class="flex items-start gap-3">
             <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
             <div class="min-w-0 flex-1">
@@ -3762,6 +3803,21 @@
         </article>`;
       }).join('');
 
+      container.querySelectorAll('[data-profile-achievement-id]').forEach(card=>{
+        const entry=allEntries.find(item=>item.id===card.dataset.profileAchievementId);
+        if(!entry) return;
+        const open=()=>openAchievementFromEntry(entry);
+        card.addEventListener('click',event=>{
+          if(event.target.closest('button,a,input,textarea')) return;
+          open();
+        });
+        card.addEventListener('keydown',event=>{
+          if(event.key==='Enter'||event.key===' '){
+            event.preventDefault();
+            open();
+          }
+        });
+      });
       container.querySelectorAll('[data-profile-pin-post]').forEach(btn=>btn.addEventListener('click',()=>togglePinnedProfilePost(btn.dataset.profilePinPost)));
       container.querySelectorAll('[data-profile-delete-post]').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.profileDeletePost,'publicação')));
       container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
