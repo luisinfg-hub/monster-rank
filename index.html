@@ -260,6 +260,9 @@
       .social-composer{top:70px;padding:10px;border-radius:18px;margin-bottom:24px!important;box-shadow:0 16px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);}
       .app-tab-page[data-tab-page="0"] .social-composer + section,
       .app-tab-page[data-tab-page="1"] .social-composer + section{margin-top:0!important;}
+      .app-tab-page[data-tab-page="1"] .page-inner{padding-top:72px;}
+      .app-tab-page[data-tab-page="1"] .social-composer{position:fixed;left:50%;top:68px;width:min(100% - 20px,680px);transform:translateX(-50%);z-index:60;margin:0!important;}
+      .app-tab-page[data-tab-page="1"]:not(.is-active) .social-composer{opacity:0;visibility:hidden;pointer-events:none;}
       .social-composer-main{grid-template-columns:38px minmax(0,1fr);align-items:center;gap:9px;}
       .social-composer-actions{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;}
       .social-composer-btn{width:100%;min-width:0;}
@@ -540,7 +543,7 @@
       width:100%;
       overflow-x:auto;
       overflow-y:hidden;
-      touch-action:pan-x pan-y;
+      touch-action:pan-y;
       overscroll-behavior-x:contain;
       scroll-behavior:smooth;
       scroll-snap-type:x mandatory;
@@ -3329,6 +3332,9 @@
       let heightRaf=0;
       let scrollRaf=0;
       let snapTimer=0;
+      let touchStartX=0;
+      let touchStartY=0;
+      let touchTracking=false;
 
       const pageWidth=()=>pages[0]?.getBoundingClientRect().width||track.clientWidth||1;
 
@@ -3372,9 +3378,7 @@
       window.__activateAppTab=activate;
 
       buttons.forEach(btn=>{
-        btn.addEventListener('click',()=>{
-          activate(Number(btn.dataset.tabTarget||0));
-        });
+        btn.addEventListener('click',()=>activate(Number(btn.dataset.tabTarget||0)));
       });
 
       track.addEventListener('scroll',()=>{
@@ -3388,14 +3392,27 @@
         snapTimer=window.setTimeout(()=>snapToNearest(true),180);
       },{passive:true});
 
-      track.addEventListener('touchend',()=>{
-        window.clearTimeout(snapTimer);
-        snapTimer=window.setTimeout(()=>snapToNearest(true),30);
+      // Mobile: vertical gestures stay vertical; only clearly horizontal swipes switch tabs.
+      track.addEventListener('touchstart',(event)=>{
+        if(!event.touches?.length)return;
+        const touch=event.touches[0];
+        touchStartX=touch.clientX;
+        touchStartY=touch.clientY;
+        touchTracking=true;
       },{passive:true});
 
-      if('onscrollend' in window){
-        track.addEventListener('scrollend',()=>snapToNearest(false),{passive:true});
-      }
+      track.addEventListener('touchend',(event)=>{
+        if(!touchTracking||!event.changedTouches?.length)return;
+        touchTracking=false;
+        const touch=event.changedTouches[0];
+        const dx=touch.clientX-touchStartX;
+        const dy=touch.clientY-touchStartY;
+        const absX=Math.abs(dx);
+        const absY=Math.abs(dy);
+        if(absX<52||absX<=absY*1.2)return;
+        if(dx<0&&activeIndex<pages.length-1) activate(activeIndex+1);
+        if(dx>0&&activeIndex>0) activate(activeIndex-1);
+      },{passive:true});
 
       window.addEventListener('resize',()=>{
         const target=activeIndex*pageWidth();
