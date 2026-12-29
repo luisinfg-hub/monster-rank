@@ -4068,7 +4068,7 @@
               ${entry.postImage?`<img src="${escapeHtml(entry.postImage)}" alt="Imagem da publicação" loading="lazy" decoding="async" class="feed-post-media mt-3">`:''}
             </div>`;
 
-        return `<article class="feed-card-compact ${isAchievement?'feed-achievement-post ':''}${isPinned?'border-[#39ff14]/45 shadow-[0_0_22px_rgba(57,255,20,.06)]':'border-[#26262b]'} bg-[#0b0b0c] border rounded-2xl p-3.5" ${isAchievement?'data-profile-achievement-id="'+escapeHtml(entry.id)+'" tabindex="0" role="button" aria-label="Ver detalhes da conquista '+escapeHtml(entry.achievementName||'')+'" title="Clique para ver a conquista"':''}>`
+        return `<article class="feed-card-compact ${isAchievement ? 'feed-achievement-post' : ''} ${isPinned ? 'border-[#39ff14]/45 shadow-[0_0_22px_rgba(57,255,20,.06)]' : 'border-[#26262b]'} bg-[#0b0b0c] border rounded-2xl p-3.5" data-profile-post-id="${escapeHtml(entry.id)}">`
           <div class="flex items-start gap-3">
             <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
             <div class="min-w-0 flex-1">
@@ -4094,18 +4094,20 @@
         </article>`;
       }).join('');
 
-      container.querySelectorAll('[data-profile-achievement-id]').forEach(card=>{
-        const entry=allEntries.find(item=>item.id===card.dataset.profileAchievementId);
-        if(!entry) return;
-        const open=()=>openAchievementFromEntry(entry);
+      container.querySelectorAll('[data-profile-post-id]').forEach(card=>{
+        const entry=allEntries.find(item=>item.id===card.dataset.profilePostId);
+        if(!entry || entry.type!=='achievement') return;
+        card.setAttribute('tabindex','0');
+        card.setAttribute('role','button');
+        card.setAttribute('aria-label','Ver detalhes da conquista');
         card.addEventListener('click',event=>{
           if(event.target.closest('button,a,input,textarea')) return;
-          open();
+          openAchievementFromEntry(entry);
         });
         card.addEventListener('keydown',event=>{
           if(event.key==='Enter'||event.key===' '){
             event.preventDefault();
-            open();
+            openAchievementFromEntry(entry);
           }
         });
       });
