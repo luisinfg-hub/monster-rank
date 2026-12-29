@@ -3623,16 +3623,41 @@
         showToast('Faça login para reagir.', 'info');
         return;
       }
+
+      const currentEntry = getFeedEntryById(entryId);
+      if (!currentEntry) {
+        showToast('Essa publicação não está mais disponível.', 'error');
+        return;
+      }
+
       const entryRef = doc(db, 'artifacts', appId, 'public', 'data', 'entries', entryId);
-      const currentEntry = allEntries.find(e => e.id === entryId);
       const currentReaction = currentEntry?.reactions?.[currentUser.uid] || null;
       if (lastReactionAction && lastReactionAction.entryId === entryId && lastReactionAction.emoji === emoji) return;
       lastReactionAction = {entryId, emoji};
+
       try {
+        const nextReactions = {...(currentEntry.reactions || {})};
+
         if (currentReaction === emoji) {
           await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: deleteField() });
+          delete nextReactions[currentUser.uid];
         } else {
           await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: emoji });
+          nextReactions[currentUser.uid] = emoji;
+        }
+
+        updateFeedEntryLocal(entryId, next => {
+          next.reactions = nextReactions;
+        });
+
+        renderFeed(feedEntries);
+
+        // O perfil usa o mesmo documento, então atualizamos também a cópia local.
+        const localProfileEntry = allEntries.find(e => e.id === entryId);
+        if (localProfileEntry) localProfileEntry.reactions = {...nextReactions};
+
+        if (typeof renderProfilePosts === 'function') {
+          try { renderProfilePosts(); } catch (_) {}
         }
       } catch (err) {
         console.error('Erro ao reagir:', err);
@@ -3740,7 +3765,8 @@
       container.querySelectorAll('[data-profile-pin-post]').forEach(btn=>btn.addEventListener('click',()=>togglePinnedProfilePost(btn.dataset.profilePinPost)));
       container.querySelectorAll('[data-profile-delete-post]').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.profileDeletePost,'publicação')));
       container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
-        if((allEntries.find(e=>e.id===btn.dataset.reactionEntry)?.reactions?.[currentUser.uid]||'')===btn.dataset.reactionEmoji) btn.classList.add('active');
+        const entry=getFeedEntryById(btn.dataset.reactionEntry);
+        if((entry?.reactions?.[currentUser.uid]||'')===btn.dataset.reactionEmoji) btn.classList.add('active');
         btn.addEventListener('click',()=>toggleReaction(btn.dataset.reactionEntry,btn.dataset.reactionEmoji));
       });
     }
