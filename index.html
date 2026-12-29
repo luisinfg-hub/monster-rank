@@ -430,17 +430,17 @@
     .profile-compact-comparison{border:1px solid #26262b;background:#0b0b0c;border-radius:14px;padding:9px 10px;}
   
     /* Lançamento mobile: sempre acessível, inclusive no navegador e no PWA. */
-    .register-modal-panel { max-height: 90dvh; overflow: hidden; }
+    .register-modal-panel { max-height: 90dvh; overflow: hidden; display:flex; flex-direction:column; min-height:0; }
     body.register-modal-open #app-tabs-nav, body.register-modal-open #install-app-btn { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(18px); }
     body.register-modal-open { overflow:hidden; }
     .register-modal-header { flex: 0 0 auto; }
-    .register-form-scroll { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: max(8px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+    .register-form-scroll { flex:1 1 auto; min-height:0; max-height:none; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding-bottom:max(14px, env(safe-area-inset-bottom)); overscroll-behavior:contain; }
     #install-app-btn { bottom: max(1rem, env(safe-area-inset-bottom)); }
     @media (max-width: 639px) {
       #register-modal { align-items:flex-end; padding-bottom:0; }
-      #register-modal .register-modal-panel { width:100%; max-width:none; max-height:92dvh; border-bottom-left-radius:0; border-bottom-right-radius:0; }
+      #register-modal .register-modal-panel { width:100%; max-width:none; height:min(92dvh, calc(100dvh - 12px)); max-height:min(92dvh, calc(100dvh - 12px)); border-bottom-left-radius:0; border-bottom-right-radius:0; }
       #register-modal .register-modal-header { position:sticky; top:0; z-index:5; padding-bottom:10px; background:linear-gradient(180deg,#141416 0%,#141416 85%,rgba(20,20,22,.92) 100%); }
-      #register-modal .register-form-scroll { max-height:calc(92dvh - 78px); }
+      #register-modal .register-form-scroll { flex:1 1 auto; max-height:none; }
       #brand-toggle { position:relative; z-index:6; }
       .brand-toggle-btn { touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent; }
     }
