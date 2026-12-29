@@ -1043,21 +1043,6 @@
             </section>
 
             <section class="glass-panel p-4 sm:p-5">
-              <form id="feed-post-form">
-                <div class="flex items-start gap-3">
-                  <img id="feed-composer-avatar" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil" class="w-10 h-10 rounded-xl object-cover border border-[#39ff14]/30 shrink-0"/>
-                  <div class="flex-1 min-w-0">
-                    <textarea id="feed-post-input" maxlength="280" rows="3" class="feed-post-input" placeholder="O que tá rolando na família?"></textarea>
-                    <div class="flex items-center justify-between gap-3 mt-2">
-                      <span id="feed-post-count" class="text-[10px] text-gray-600">0/280</span>
-                      <button id="feed-post-submit" type="submit" class="feed-post-submit"><span>Publicar</span><span>↗</span></button>
-                    </div>
-                  </div>
-                </div>
-              </form>
-            </section>
-
-            <section class="glass-panel p-4 sm:p-5">
               <div class="flex items-center justify-between gap-3 mb-4">
                 <div><p class="eyebrow">Atualizações</p><h2 class="font-display text-2xl font-bold text-white">Feed recente</h2></div>
                 <span class="text-[10px] uppercase tracking-[.18em] text-gray-600">tempo real</span>
@@ -2114,11 +2099,6 @@
         const displayName = profile.displayName || user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
         const profilePhoto = profile.photoURL || user.photoURL || getAvatarFallback(displayName);
         const profileBio = profile.bio || '';
-        const composerAvatar = document.getElementById('feed-composer-avatar');
-        if (composerAvatar) {
-          composerAvatar.src = profilePhoto;
-          composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(displayName); };
-        }
         document.querySelectorAll('[data-social-avatar]').forEach(img => {
           img.src = profilePhoto;
           img.onerror = () => { img.src = getAvatarFallback(displayName); };
@@ -2336,6 +2316,11 @@
         if (composerAvatar) {
           const composerProfile=allProfiles[currentUser.uid]||{};
           const composerName=composerProfile.displayName||currentUser.displayName||'Competidor';
+          document.querySelectorAll('[data-social-avatar]').forEach(img=>{
+            img.src = composerProfile.photoURL || currentUser.photoURL || getAvatarFallback(composerName);
+            img.onerror = () => { img.src = getAvatarFallback(composerName); };
+          });
+
           composerAvatar.src = composerProfile.photoURL || currentUser.photoURL || getAvatarFallback(composerName);
           composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(composerName); };
         }
@@ -2928,7 +2913,6 @@
       if (event.key === 'Escape') closeAchievementReveal();
     });
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
-    document.getElementById('open-register-btn').addEventListener('click', openRegisterModal);
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
     document.getElementById('brand-monster-btn').addEventListener('click',()=>setRegistrationBrand('Monster'));
     document.getElementById('brand-redbull-btn').addEventListener('click',()=>setRegistrationBrand('Red Bull'));
@@ -3052,7 +3036,14 @@
       installBtn?.addEventListener('click',async()=>{
         if(!shouldShowButton()) return markInstalled();
         if(!deferredInstallPrompt){
-          showToast?.('A instalação pode ser feita pelo menu do navegador: "Instalar app" ou "Adicionar à tela inicial".','info');
+          const toast=document.getElementById('toast-container');
+          if(toast){
+            const el=document.createElement('div');
+            el.className='pointer-events-auto bg-[#141416]/95 backdrop-blur border border-cyan-400/60 text-white text-sm px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5';
+            el.innerHTML='<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span><span class="flex-1">Use o menu do navegador e escolha "Instalar app" ou "Adicionar à tela inicial".</span>';
+            toast.appendChild(el);
+            setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .25s ease';setTimeout(()=>el.remove(),260);},3600);
+          }
           return;
         }
 
