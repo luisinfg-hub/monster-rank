@@ -507,9 +507,10 @@
       overflow-y:hidden;
       touch-action:pan-x pan-y;
       overscroll-behavior-x:contain;
-      scroll-behavior:auto;
-      scroll-snap-type:none;
+      scroll-behavior:smooth;
+      scroll-snap-type:x mandatory;
       -webkit-overflow-scrolling:touch;
+      padding-bottom:92px;
     }
     .app-tab-track::-webkit-scrollbar{display:none;}
     .app-tab-page{
@@ -520,6 +521,7 @@
       transform:none;
       transition:none;
       scroll-snap-align:start;
+      scroll-snap-stop:always;
       padding-bottom:22px;
       will-change:auto;
     }
@@ -582,12 +584,13 @@
     .profile-achievement-mini img,.profile-achievement-mini > div:first-child{width:100%;height:72px;aspect-ratio:auto;object-fit:cover;display:block;}
     .profile-achievement-mini .mini-label{padding:6px 7px 8px;font-size:9px;font-weight:800;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .profile-achievement-empty{min-width:100%;min-height:76px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(255,255,255,.10);border-radius:16px;color:#71717a;font-size:11px;padding:14px;}
-    .app-tab-track{overflow-x:auto;overflow-y:hidden;align-items:flex-start;transition:none;scroll-behavior:auto;}
-    .app-tab-page{overflow:visible;}
+    .app-tab-track{overflow-x:auto;overflow-y:hidden;align-items:flex-start;transition:none;scroll-behavior:smooth;scroll-snap-type:x mandatory;}
+    .app-tab-page{overflow:visible;scroll-snap-stop:always;}
     .feed-load-more{display:flex;align-items:center;justify-content:center;min-height:42px;color:#71717a;font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;}
     .feed-load-more .feed-loader-dot{width:5px;height:5px;border-radius:999px;background:#39ff14;box-shadow:0 0 12px rgba(57,255,20,.7);animation:feedPulse 1s ease-in-out infinite;}
     @keyframes feedPulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
     @media(max-width:639px){
+      .app-tab-track{padding-bottom:88px;}
       .liquid-tabs{backdrop-filter:blur(10px) saturate(135%);-webkit-backdrop-filter:blur(10px) saturate(135%);}
       .profile-achievement-preview{gap:8px;}
       .profile-achievement-mini{flex-basis:78px;width:78px;border-radius:16px;}
@@ -834,8 +837,8 @@
 
     <div id="protected-content" class="hidden">
       <!-- Navegação principal estilo app social -->
-      <div class="sticky top-[65px] sm:top-[72px] z-30 px-3 sm:px-4 pt-3">
-        <nav id="app-tabs-nav" class="liquid-tabs mx-auto max-w-2xl p-1" aria-label="Seções do Monster Rank">
+      <div class="fixed left-1/2 bottom-3 sm:bottom-4 -translate-x-1/2 z-[70] w-[calc(100%-24px)] sm:w-[min(520px,calc(100%-32px))] px-0">
+        <nav id="app-tabs-nav" class="liquid-tabs mx-auto max-w-2xl p-1 shadow-[0_18px_50px_rgba(0,0,0,.45)]" aria-label="Seções do Monster Rank">
           <button type="button" class="liquid-tab-btn is-active" data-tab-target="0" aria-label="Ranking">
             <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10l-1 7a4 4 0 0 1-8 0L7 4Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 6H4a4 4 0 0 0 4 5M17 6h3a4 4 0 0 1-4 5M9 4V2h6v2"/></svg></span><span>Ranking</span>
           </button>
@@ -1890,11 +1893,6 @@
         logoutBtn.classList.add('flex');
         mobileLaunchBtn?.classList.remove('hidden');
         mobileLaunchBtn?.classList.add('flex');
-        if (installAppBtn) {
-          installAppBtn.classList.remove('hidden');
-          installAppBtn.classList.add('flex');
-        }
-
         const displayName = user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
         const composerAvatar = document.getElementById('feed-composer-avatar');
         if (composerAvatar) {
@@ -2487,6 +2485,9 @@
       let activeIndex=0;
       let heightRaf=0;
       let scrollRaf=0;
+      let snapTimer=0;
+
+      const pageWidth=()=>pages[0]?.getBoundingClientRect().width||track.clientWidth||1;
 
       const syncTrackHeight=()=>{
         const page=pages[activeIndex];
@@ -2497,10 +2498,8 @@
         });
       };
 
-      const syncTabState=()=>{
-        const pageWidth=pages[0]?.getBoundingClientRect().width||track.clientWidth||1;
-        const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/pageWidth)));
-        activeIndex=nearest;
+      const setActiveState=(index)=>{
+        activeIndex=Math.max(0,Math.min(pages.length-1,index));
         const nav=document.getElementById('app-tabs-nav');
         nav?.style.setProperty('--tab-index',String(activeIndex));
         buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===activeIndex));
@@ -2508,15 +2507,22 @@
         syncTrackHeight();
       };
 
+      const snapToNearest=(smooth=true)=>{
+        const width=pageWidth();
+        const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/width)));
+        setActiveState(nearest);
+        const target=nearest*width;
+        if(Math.abs(track.scrollLeft-target)>1){
+          track.scrollTo({left:target,behavior:smooth?'smooth':'auto'});
+        }
+      };
+
       const activate=(index)=>{
-        activeIndex=Math.max(0,Math.min(pages.length-1,index));
-        const pageWidth=pages[0]?.getBoundingClientRect().width||track.clientWidth||1;
-        track.scrollLeft=activeIndex*pageWidth;
-        const nav=document.getElementById('app-tabs-nav');
-        nav?.style.setProperty('--tab-index',String(activeIndex));
-        buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===activeIndex));
-        pages.forEach((page,i)=>page.classList.toggle('is-active',i===activeIndex));
-        syncTrackHeight();
+        const next=Math.max(0,Math.min(pages.length-1,index));
+        setActiveState(next);
+        track.scrollTo({left:next*pageWidth(),behavior:'smooth'});
+        window.clearTimeout(snapTimer);
+        snapTimer=window.setTimeout(()=>snapToNearest(false),420);
       };
 
       window.__syncAppTabHeight=syncTrackHeight;
@@ -2530,12 +2536,27 @@
 
       track.addEventListener('scroll',()=>{
         cancelAnimationFrame(scrollRaf);
-        scrollRaf=requestAnimationFrame(syncTabState);
+        scrollRaf=requestAnimationFrame(()=>{
+          const width=pageWidth();
+          const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/width)));
+          setActiveState(nearest);
+        });
+        window.clearTimeout(snapTimer);
+        snapTimer=window.setTimeout(()=>snapToNearest(true),180);
       },{passive:true});
 
+      track.addEventListener('touchend',()=>{
+        window.clearTimeout(snapTimer);
+        snapTimer=window.setTimeout(()=>snapToNearest(true),30);
+      },{passive:true});
+
+      if('onscrollend' in window){
+        track.addEventListener('scrollend',()=>snapToNearest(false),{passive:true});
+      }
+
       window.addEventListener('resize',()=>{
-        const pageWidth=pages[0]?.getBoundingClientRect().width||track.clientWidth||1;
-        track.scrollLeft=activeIndex*pageWidth;
+        const target=activeIndex*pageWidth();
+        track.scrollTo({left:target,behavior:'auto'});
         syncTrackHeight();
       },{passive:true});
 
@@ -2651,11 +2672,23 @@
     (() => {
       let deferredInstallPrompt = null;
       const installBtn = document.getElementById('install-app-btn');
+      const installStorageKey = 'monster-rank-install-completed';
 
       const isStandalone = () =>
         window.matchMedia?.('(display-mode: standalone)').matches ||
         window.navigator.standalone === true ||
         document.referrer.startsWith('android-app://');
+
+      const wasInstalled = () => {
+        try { return localStorage.getItem(installStorageKey) === '1'; }
+        catch (_) { return false; }
+      };
+
+      const markInstalled = () => {
+        try { localStorage.setItem(installStorageKey, '1'); }
+        catch (_) {}
+        deferredInstallPrompt = null;
+      };
 
       const hideInstallButton = () => {
         deferredInstallPrompt = null;
@@ -2664,7 +2697,8 @@
       };
 
       const showInstallButton = () => {
-        if (isStandalone()) return hideInstallButton();
+        if (isStandalone() || wasInstalled()) return hideInstallButton();
+        if (!deferredInstallPrompt) return hideInstallButton();
         installBtn?.classList.remove('hidden');
         installBtn?.classList.add('flex');
       };
@@ -2672,7 +2706,7 @@
       hideInstallButton();
 
       window.addEventListener('beforeinstallprompt', (event) => {
-        if (isStandalone()) return;
+        if (isStandalone() || wasInstalled()) return;
         event.preventDefault();
         deferredInstallPrompt = event;
         showInstallButton();
@@ -2680,21 +2714,40 @@
 
       installBtn?.addEventListener('click', async () => {
         if (!deferredInstallPrompt || isStandalone()) return hideInstallButton();
+
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
         hideInstallButton();
+
         try {
           await promptEvent.prompt();
           const choice = await promptEvent.userChoice;
-          if (choice?.outcome !== 'accepted') showInstallButton();
+          if (choice?.outcome === 'accepted') {
+            markInstalled();
+            hideInstallButton();
+          } else {
+            showInstallButton();
+          }
         } catch (_) {
           hideInstallButton();
         }
       });
 
-      window.addEventListener('appinstalled', hideInstallButton);
-      window.matchMedia?.('(display-mode: standalone)')?.addEventListener?.('change', (event) => {
-        if (event.matches) hideInstallButton();
+      window.addEventListener('appinstalled', () => {
+        markInstalled();
+        hideInstallButton();
+      });
+
+      const displayModeQuery = window.matchMedia?.('(display-mode: standalone)');
+      displayModeQuery?.addEventListener?.('change', (event) => {
+        if (event.matches) {
+          markInstalled();
+          hideInstallButton();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (isStandalone() || wasInstalled()) hideInstallButton();
       });
 
       if ('serviceWorker' in navigator) {
