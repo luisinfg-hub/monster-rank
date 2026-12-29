@@ -674,6 +674,54 @@
     </div>
   </div>
 
+  <!-- Modal de Edição de Perfil -->
+  <div id="edit-profile-modal" class="fixed inset-0 z-[140] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-[#141416] border border-[#26262b] rounded-3xl w-full max-w-lg shadow-2xl animate-in overflow-hidden">
+      <div class="flex items-center justify-between gap-4 px-5 py-4 border-b border-[#26262b]">
+        <div>
+          <p class="eyebrow">Sua identidade</p>
+          <h3 class="font-display text-2xl font-bold text-white">Editar perfil</h3>
+        </div>
+        <button id="close-edit-profile-modal" type="button" class="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-[#202026] transition" aria-label="Fechar edição">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="edit-profile-form" class="p-5 space-y-4">
+        <div class="flex items-center gap-4">
+          <div class="relative shrink-0">
+            <img id="edit-profile-preview" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Prévia da foto" class="w-20 h-20 rounded-2xl object-cover border-2 border-[#39ff14]/50">
+            <label for="edit-profile-photo" class="absolute -bottom-2 -right-2 cursor-pointer w-9 h-9 rounded-xl bg-[#39ff14] text-black flex items-center justify-center shadow-lg" title="Trocar foto">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h3l1.5-2h7L17 7h3v12H4V7Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </label>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-white">Foto de perfil</p>
+            <p class="text-xs text-gray-500 mt-1">Escolha uma foto do celular ou computador.</p>
+            <input id="edit-profile-photo" type="file" accept="image/*" class="hidden">
+          </div>
+        </div>
+
+        <label class="block">
+          <span class="text-[10px] uppercase tracking-[.15em] text-gray-500 font-bold">Nome</span>
+          <input id="edit-profile-name" type="text" maxlength="40" required class="mt-2 w-full rounded-2xl border border-[#26262b] bg-[#0b0b0c] px-4 py-3 text-sm text-white outline-none focus:border-[#39ff14]/60" placeholder="Seu nome">
+        </label>
+
+        <label class="block">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-[10px] uppercase tracking-[.15em] text-gray-500 font-bold">Bio</span>
+            <span id="edit-profile-bio-count" class="text-[10px] text-gray-600">0/160</span>
+          </div>
+          <textarea id="edit-profile-bio" maxlength="160" rows="4" class="mt-2 w-full resize-none rounded-2xl border border-[#26262b] bg-[#0b0b0c] px-4 py-3 text-sm leading-5 text-white outline-none focus:border-[#39ff14]/60" placeholder="Fale um pouco sobre você..."></textarea>
+        </label>
+
+        <div class="flex gap-2 justify-end pt-1">
+          <button id="cancel-edit-profile-btn" type="button" class="px-4 py-3 rounded-2xl border border-[#26262b] bg-[#0b0b0c] text-sm font-bold text-gray-300">Cancelar</button>
+          <button id="save-edit-profile-btn" type="submit" class="px-5 py-3 rounded-2xl bg-[#39ff14] text-black text-sm font-black uppercase tracking-wider">Salvar perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal de Registro Rápido (+1 Monster) -->
   <div id="register-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
     <div class="register-modal-panel bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl animate-in">
@@ -951,44 +999,58 @@
 
             <section id="user-hero-card" class="hidden profile-glass-card p-4 sm:p-6 relative overflow-hidden">
               <div class="profile-glass-orb"></div>
-              <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-                <div class="flex items-center gap-4 min-w-0">
-                  <div class="relative shrink-0">
-                    <img id="user-avatar" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Foto do perfil" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,.18)]"/>
-                    <span id="user-rank-badge" class="absolute -bottom-2 -right-2 bg-[#39ff14] text-black font-display font-bold text-xs px-2 py-1 rounded-lg shadow">#--</span>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="eyebrow">Competidor ativo</p>
-                    <h2 id="user-name" class="font-display text-2xl sm:text-3xl font-bold text-white truncate">Carregando...</h2>
-                    <p id="user-email" class="text-xs text-gray-500 truncate"></p>
-                    <div class="flex flex-wrap items-center gap-2.5 mt-2 text-xs text-gray-400">
-                      <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14]">0</strong></span>
-                      <span class="text-gray-700">•</span>
-                      <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
+              <div class="relative z-10 flex flex-col gap-5">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+                  <div class="flex items-start gap-4 min-w-0">
+                    <div class="relative shrink-0">
+                      <img id="user-avatar" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Foto do perfil" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,.18)]"/>
+                      <span id="user-rank-badge" class="absolute -bottom-2 -right-2 bg-[#39ff14] text-black font-display font-bold text-xs px-2 py-1 rounded-lg shadow">#--</span>
+                    </div>
+                    <div class="min-w-0 pt-0.5">
+                      <p class="eyebrow">Competidor ativo</p>
+                      <h2 id="user-name" class="font-display text-2xl sm:text-3xl font-bold text-white truncate">Carregando...</h2>
+                      <p id="user-email" class="text-xs text-gray-500 truncate mt-0.5"></p>
+                      <p id="user-bio" class="text-sm text-gray-300 leading-5 mt-2 max-w-xl whitespace-pre-wrap break-words"></p>
+                      <div class="flex flex-wrap items-center gap-2.5 mt-3 text-xs text-gray-400">
+                        <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14]">0</strong></span>
+                        <span class="text-gray-700">•</span>
+                        <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
+                        <span class="text-gray-700">•</span>
+                        <span>Traições: <strong id="user-redbull-count" class="text-red-400">0</strong></span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                  <button id="open-profile-btn" type="button" class="profile-action-btn">Ver perfil</button>
-                  <button id="open-register-btn" type="button" class="btn-monster-plus flex-1 sm:flex-none px-6 py-4 rounded-2xl text-black font-display font-bold text-xl tracking-wider uppercase flex items-center justify-center gap-2">
-                    <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center text-2xl leading-none font-sans font-extrabold">+</span><span>1 MONSTER</span>
-                  </button>
+                  <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                    <button id="open-profile-btn" type="button" class="profile-action-btn flex-1 sm:flex-none">Ver perfil</button>
+                    <button id="edit-profile-btn" type="button" class="profile-action-btn flex-1 sm:flex-none">Editar perfil</button>
+                    <button id="open-register-btn" type="button" class="btn-monster-plus px-5 py-3 rounded-2xl text-black font-display font-bold text-base sm:text-lg tracking-wider uppercase inline-flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(57,255,20,.2)]">
+                      <span class="w-7 h-7 rounded-full bg-black/15 flex items-center justify-center text-xl leading-none font-sans font-extrabold">+</span><span>Lançar bebida</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </section>
 
-            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div class="profile-stat-glass"><p>Latas</p><strong id="profile-stat-cans">0</strong></div>
               <div class="profile-stat-glass"><p>Litros</p><strong id="profile-stat-liters">0,0</strong></div>
               <div class="profile-stat-glass"><p>Gasto</p><strong id="profile-stat-spent">R$ 0</strong></div>
               <div class="profile-stat-glass"><p>Conquistas</p><strong id="profile-stat-achievements">0/38</strong></div>
+              <div class="profile-stat-glass"><p class="text-red-400">Traições</p><strong id="profile-stat-redbull" class="text-red-400">0</strong></div>
             </section>
 
             <section class="glass-panel p-4 sm:p-5">
               <div class="flex items-center justify-between gap-3 mb-3">
+                <div><p class="eyebrow">Mural</p><h2 class="font-display text-2xl font-bold text-white">Publicações</h2></div>
+                <span id="profile-post-count" class="glass-chip">0 posts</span>
+              </div>
+              <div id="profile-posts-list" class="space-y-2.5"></div>
+            </section>
+
+            <section class="glass-panel p-4 sm:p-5">
+              <div class="mb-3">
                 <div><p class="eyebrow">Coleção</p><h2 class="font-display text-2xl font-bold text-white">Conquistas desbloqueadas</h2></div>
-                <button type="button" id="profile-tab-open-full" class="profile-inline-action shrink-0 inline-flex items-center gap-1.5"><span>Abrir perfil</span><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg></button>
               </div>
               <div id="profile-achievement-preview" class="profile-achievement-preview"></div>
             </section>
@@ -1015,6 +1077,7 @@
       getFirestore,
       collection,
       doc,
+      getDoc,
       addDoc,
       setDoc,
       updateDoc,
@@ -1763,6 +1826,83 @@
     }
 
 
+    function compressProfileImage(file){
+      return new Promise((resolve,reject)=>{
+        if(!file){resolve('');return;}
+        const reader=new FileReader();
+        reader.onload=()=>{
+          const img=new Image();
+          img.onload=()=>{
+            const max=512;
+            const scale=Math.min(1,max/Math.max(img.width,img.height));
+            const canvas=document.createElement('canvas');
+            canvas.width=Math.max(1,Math.round(img.width*scale));
+            canvas.height=Math.max(1,Math.round(img.height*scale));
+            const ctx=canvas.getContext('2d');
+            ctx.drawImage(img,0,0,canvas.width,canvas.height);
+            resolve(canvas.toDataURL('image/jpeg',0.82));
+          };
+          img.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));
+          img.src=reader.result;
+        };
+        reader.onerror=()=>reject(new Error('Não foi possível carregar a imagem.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openEditProfileModal(){
+      if(!currentUser) return;
+      const profile=allProfiles[currentUser.uid]||{};
+      const nameInput=document.getElementById('edit-profile-name');
+      const bioInput=document.getElementById('edit-profile-bio');
+      const preview=document.getElementById('edit-profile-preview');
+      const displayName=profile.displayName||currentUser.displayName||'Competidor';
+      const photo=profile.photoURL||currentUser.photoURL||getAvatarFallback(displayName);
+      nameInput.value=displayName;
+      bioInput.value=profile.bio||'';
+      document.getElementById('edit-profile-bio-count').textContent=`${bioInput.value.length}/160`;
+      preview.src=photo;
+      preview.onerror=()=>{preview.src=getAvatarFallback(displayName);};
+      document.getElementById('edit-profile-photo').value='';
+      const modal=document.getElementById('edit-profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditProfileModal(){
+      const modal=document.getElementById('edit-profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveEditedProfile(){
+      if(!currentUser) return;
+      const name=document.getElementById('edit-profile-name').value.trim().slice(0,40);
+      const bio=document.getElementById('edit-profile-bio').value.trim().slice(0,160);
+      const file=document.getElementById('edit-profile-photo').files?.[0];
+      if(name.length<2){
+        showToast('Digite um nome válido.','error');
+        return;
+      }
+      const button=document.getElementById('save-edit-profile-btn');
+      if(button) button.disabled=true;
+      try{
+        let photoURL=allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'';
+        if(file) photoURL=await compressProfileImage(file);
+        await saveUserProfile(currentUser,{displayName:name,bio,photoURL});
+        allProfiles[currentUser.uid]={...(allProfiles[currentUser.uid]||{}),uid:currentUser.uid,displayName:name,bio,photoURL,email:currentUser.email||''};
+        updateUserUI(currentUser);
+        renderAll();
+        closeEditProfileModal();
+        showToast('Perfil atualizado. ✨','success');
+      }catch(err){
+        console.error('Erro ao editar perfil:',err);
+        showToast(err?.message||'Não foi possível salvar o perfil.','error');
+      }finally{
+        if(button) button.disabled=false;
+      }
+    }
+
     function openRegisterModal() {
       if (!currentUser) {
         showToast('Faça login com o Google para registrar uma lata!', 'info');
@@ -1854,15 +1994,18 @@
       }
     }
 
-    async function saveUserProfile(user) {
+    async function saveUserProfile(user, overrides = {}) {
       if (!user) return;
       try {
         const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', user.uid);
+        const snap = await getDoc(profileRef);
+        const existing = snap.exists() ? snap.data() : {};
         await setDoc(profileRef, {
           uid: user.uid,
-          displayName: user.displayName || 'Primo Competidor',
-          email: user.email || '',
-          photoURL: user.photoURL || '',
+          displayName: overrides.displayName ?? existing.displayName ?? user.displayName ?? 'Primo Competidor',
+          email: user.email || existing.email || '',
+          photoURL: overrides.photoURL ?? existing.photoURL ?? user.photoURL ?? '',
+          bio: overrides.bio ?? existing.bio ?? '',
           updatedAt: Date.now()
         }, { merge: true });
       } catch (err) {
@@ -1891,18 +2034,26 @@
         appHeader?.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
         logoutBtn.classList.add('flex');
-        mobileLaunchBtn?.classList.remove('hidden');
-        mobileLaunchBtn?.classList.add('flex');
-        const displayName = user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
+        mobileLaunchBtn?.classList.add('hidden');
+        mobileLaunchBtn?.classList.remove('flex');
+        const profile = allProfiles[user.uid] || {};
+        const displayName = profile.displayName || user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
+        const profilePhoto = profile.photoURL || user.photoURL || getAvatarFallback(displayName);
+        const profileBio = profile.bio || '';
         const composerAvatar = document.getElementById('feed-composer-avatar');
         if (composerAvatar) {
           composerAvatar.src = user.photoURL || getAvatarFallback(displayName);
           composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(displayName); };
         }
         document.getElementById('user-name').textContent = displayName;
-        document.getElementById('user-email').textContent = user.email || (isAnon ? 'Entre com Google para usar sua foto e nome' : '');
+        document.getElementById('user-email').textContent = profile.email || user.email || (isAnon ? 'Entre com Google para usar sua foto e nome' : '');
+        const bioEl = document.getElementById('user-bio');
+        if (bioEl) {
+          bioEl.textContent = profileBio;
+          bioEl.classList.toggle('hidden', !profileBio);
+        }
         const avatarEl = document.getElementById('user-avatar');
-        avatarEl.src = user.photoURL || getAvatarFallback(displayName);
+        avatarEl.src = profilePhoto;
         avatarEl.onerror = () => { avatarEl.src = getAvatarFallback(displayName); };
       } else {
         authBanner.classList.remove('hidden');
@@ -1987,13 +2138,14 @@
     async function addMonsterEntry(brand,flavor,sizeMl,dateStr,note){
       if(!currentUser){showToast('Você precisa estar conectado para registrar.','error');return;}
       const year=(dateStr||getTodayISO()).slice(0,4);
-      const displayName=currentUser.displayName||'Competidor';
+      const displayName=allProfiles[currentUser.uid]?.displayName||currentUser.displayName||'Competidor';
+      const profilePhoto=allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'';
       const entriesCol=collection(db,'artifacts',appId,'public','data','entries');
       try{
         await addDoc(entriesCol,{
           uid:currentUser.uid,
           userName:displayName,
-          userPhoto:currentUser.photoURL||'',
+          userPhoto:profilePhoto,
           brand:brand||'Monster',
           flavor,
           sizeMl:Number(sizeMl)||473,
@@ -2101,6 +2253,10 @@
         document.getElementById('profile-stat-liters').textContent = personalStats.liters.toFixed(1).replace('.', ',');
         document.getElementById('profile-stat-spent').textContent = formatBRL(personalStats.spent);
         document.getElementById('profile-stat-achievements').textContent = `${achievementCount}/38`;
+        const redBullCount = personalStats.entries.filter(e => (e.brand || 'Monster') === 'Red Bull').length;
+        document.getElementById('profile-stat-redbull').textContent = redBullCount;
+        document.getElementById('user-redbull-count').textContent = redBullCount;
+        renderProfilePosts();
         const composerAvatar = document.getElementById('feed-composer-avatar');
         if (composerAvatar) {
           composerAvatar.src = currentUser.photoURL || getAvatarFallback(currentUser.displayName || 'Competidor');
@@ -2353,6 +2509,59 @@
       achievementFeedEvents=achievementFeedEvents.slice(0,8);
     }
 
+    function renderProfilePosts(){
+      const container=document.getElementById('profile-posts-list');
+      const countEl=document.getElementById('profile-post-count');
+      if(!container || !currentUser) return;
+
+      const posts=allEntries
+        .filter(e=>e.uid===currentUser.uid && e.type==='post')
+        .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+      if(countEl){
+        countEl.textContent=`${posts.length} ${posts.length===1?'post':'posts'}`;
+      }
+
+      if(!posts.length){
+        container.innerHTML='<div class="rounded-2xl border border-dashed border-[#26262b] px-4 py-7 text-center text-sm text-gray-500">Você ainda não publicou nada. Quando publicar, suas mensagens aparecem aqui.</div>';
+        return;
+      }
+
+      const profile=allProfiles[currentUser.uid]||{};
+      const name=profile.displayName||currentUser.displayName||'Competidor';
+      const avatar=profile.photoURL||currentUser.photoURL||getAvatarFallback(name);
+      const emojis=['🔥','😂','🤢'];
+
+      container.innerHTML=posts.slice(0,12).map(entry=>{
+        const reactions=entry.reactions||{};
+        const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
+        return `<article class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5">
+          <div class="flex items-start gap-3">
+            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-sm font-bold text-white">${escapeHtml(name)}</p>
+                  <p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p>
+                </div>
+                <button data-profile-delete-post="${escapeHtml(entry.id)}" class="p-1 rounded-lg text-gray-600 hover:text-red-400 transition" title="Apagar publicação" aria-label="Apagar publicação">×</button>
+              </div>
+              <p class="text-sm leading-6 text-gray-200 mt-3 whitespace-pre-wrap break-words">${escapeHtml(entry.postText||'')}</p>
+              <div class="feed-reactions mt-3" aria-label="Reações">
+                ${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      container.querySelectorAll('[data-profile-delete-post]').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.profileDeletePost,'publicação')));
+      container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
+        if((allEntries.find(e=>e.id===btn.dataset.reactionEntry)?.reactions?.[currentUser.uid]||'')===btn.dataset.reactionEmoji) btn.classList.add('active');
+        btn.addEventListener('click',()=>toggleReaction(btn.dataset.reactionEntry,btn.dataset.reactionEmoji));
+      });
+    }
+
     function renderProfileAchievementPreview(){
       const container=document.getElementById('profile-achievement-preview');
       if(!container || !currentUser) return;
@@ -2460,8 +2669,8 @@
       try{
         await addDoc(entriesCol,{
           uid:currentUser.uid,
-          userName:currentUser.displayName||'Competidor',
-          userPhoto:currentUser.photoURL||'',
+          userName:allProfiles[currentUser.uid]?.displayName||currentUser.displayName||'Competidor',
+          userPhoto:allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'',
           type:'post',
           postText:clean,
           date,
@@ -2585,9 +2794,29 @@
       if(count)count.textContent=`${event.target.value.length}/280`;
     });
 
-    document.getElementById('profile-tab-open-full')?.addEventListener('click',()=>{
-      if(currentUser)openProfileHub(currentUser.uid);
+    document.getElementById('edit-profile-btn')?.addEventListener('click', openEditProfileModal);
+    document.getElementById('close-edit-profile-modal')?.addEventListener('click', closeEditProfileModal);
+    document.getElementById('cancel-edit-profile-btn')?.addEventListener('click', closeEditProfileModal);
+    document.getElementById('edit-profile-modal')?.addEventListener('click',(event)=>{
+      if(event.target.id==='edit-profile-modal') closeEditProfileModal();
     });
+    document.getElementById('edit-profile-bio')?.addEventListener('input',(event)=>{
+      const count=document.getElementById('edit-profile-bio-count');
+      if(count) count.textContent=`${event.target.value.length}/160`;
+    });
+    document.getElementById('edit-profile-photo')?.addEventListener('change',(event)=>{
+      const file=event.target.files?.[0];
+      if(!file) return;
+      const preview=document.getElementById('edit-profile-preview');
+      const reader=new FileReader();
+      reader.onload=()=>{if(preview) preview.src=reader.result;};
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('edit-profile-form')?.addEventListener('submit',async(event)=>{
+      event.preventDefault();
+      await saveEditedProfile();
+    });
+
     document.getElementById('open-profile-btn').addEventListener('click', () => {
       if (currentUser) openProfileHub(currentUser.uid);
       else showToast('Faça login para abrir seu perfil.', 'info');
