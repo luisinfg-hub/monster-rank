@@ -433,7 +433,6 @@
     .register-modal-panel { max-height: 90dvh; overflow: hidden; }
     .register-modal-header { flex: 0 0 auto; }
     .register-form-scroll { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: max(8px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
-    #mobile-open-register-btn { bottom: max(1rem, env(safe-area-inset-bottom)); }
     #install-app-btn { bottom: max(1rem, env(safe-area-inset-bottom)); }
     @media (max-width: 639px) {
       #register-modal { align-items:flex-end; padding-bottom:0; }
@@ -639,9 +638,6 @@
 
   <!-- Container de Notificações (Toast) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
-  <button id="mobile-open-register-btn" type="button" class="fixed left-4 bottom-4 z-[80] hidden items-center gap-2 rounded-2xl border border-[#39ff14]/50 bg-[#39ff14] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-black shadow-[0_0_24px_rgba(57,255,20,.28)] backdrop-blur-md transition active:scale-95 sm:hidden" aria-label="Lançar lata">
-    <span class="text-base font-black">＋</span><span>Lançar</span>
-  </button>
   <button id="install-app-btn" type="button" class="fixed right-4 bottom-4 z-[80] hidden items-center gap-2 rounded-2xl border border-[#39ff14]/40 bg-[#141416]/95 px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(57,255,20,.12)] backdrop-blur-md transition hover:border-[#39ff14] hover:bg-[#1a1a1e]" aria-label="Instalar Monster Rank">
     <span class="text-[#39ff14]">＋</span><span>Instalar app</span>
   </button>
@@ -755,7 +751,7 @@
   </div>
 
   <!-- Modal de Registro Rápido (+1 Monster) -->
-  <div id="register-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+  <div id="register-modal" class="fixed inset-0 z-[150] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
     <div class="register-modal-panel bg-[#141416] border border-[#26262b] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl animate-in">
       <div class="register-modal-header flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -946,7 +942,7 @@
             <section class="social-composer" data-social-composer>
               <div class="social-composer-main">
                 <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
-                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que tá rolando na família?</button>
+                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que você está pensando?</button>
                 <div class="social-composer-actions">
                   <button type="button" class="social-composer-btn" data-social-post-trigger>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
@@ -958,7 +954,7 @@
                 </div>
               </div>
               <div class="social-composer-editor">
-                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que tá rolando na família?"></textarea>
+                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que você está pensando?"></textarea>
                 <div class="social-composer-bottom">
                   <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
                   <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
@@ -1022,7 +1018,7 @@
             <section class="social-composer" data-social-composer>
               <div class="social-composer-main">
                 <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
-                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que tá rolando na família?</button>
+                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que você está pensando?</button>
                 <div class="social-composer-actions">
                   <button type="button" class="social-composer-btn" data-social-post-trigger>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
@@ -1034,7 +1030,7 @@
                 </div>
               </div>
               <div class="social-composer-editor">
-                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que tá rolando na família?"></textarea>
+                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que você está pensando?"></textarea>
                 <div class="social-composer-bottom">
                   <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
                   <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
@@ -1097,6 +1093,29 @@
               <div class="profile-stat-glass"><p>Litros</p><strong id="profile-stat-liters">0,0</strong></div>
               <div class="profile-stat-glass"><p>Gasto</p><strong id="profile-stat-spent">R$ 0</strong></div>
               <div class="profile-stat-glass"><p>Conquistas</p><strong id="profile-stat-achievements">0/38</strong></div>
+            </section>
+
+            <section class="social-composer" data-social-composer>
+              <div class="social-composer-main">
+                <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
+                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que você está pensando?</button>
+                <div class="social-composer-actions">
+                  <button type="button" class="social-composer-btn" data-social-post-trigger>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
+                    Postar
+                  </button>
+                  <button type="button" class="social-composer-btn launch" data-social-launch>
+                    <span class="text-base leading-none">+</span> Lançar
+                  </button>
+                </div>
+              </div>
+              <div class="social-composer-editor">
+                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que você está pensando?"></textarea>
+                <div class="social-composer-bottom">
+                  <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
+                  <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
+                </div>
+              </div>
             </section>
 
             <section class="glass-panel p-4 sm:p-5">
@@ -2004,10 +2023,6 @@
         showToast('Faça login com o Google para registrar uma lata!', 'info');
         return;
       }
-      const mobileLaunchBtn = document.getElementById('mobile-open-register-btn');
-      mobileLaunchBtn?.classList.add('hidden');
-      mobileLaunchBtn?.classList.remove('flex');
-
       document.getElementById('entry-date').value = getTodayISO();
       document.getElementById('entry-note').value = '';
       document.getElementById('selected-brand').value = 'Monster';
@@ -2023,8 +2038,6 @@
     }
 
     function closeRegisterModal() {
-      const mobileLaunchBtn=document.getElementById('mobile-open-register-btn');
-      if (currentUser) { mobileLaunchBtn?.classList.remove('hidden'); mobileLaunchBtn?.classList.add('flex'); }
       const modal = document.getElementById('register-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -2113,7 +2126,6 @@
       const authBanner = document.getElementById('auth-banner');
       const heroCard = document.getElementById('user-hero-card');
       const logoutBtn = document.getElementById('header-logout-btn');
-      const mobileLaunchBtn = document.getElementById('mobile-open-register-btn');
       const appHeader = document.getElementById('app-header');
       const protectedContent = document.getElementById('protected-content');
       const installAppBtn = document.getElementById('install-app-btn');
@@ -2130,8 +2142,6 @@
         appHeader?.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
         logoutBtn.classList.add('flex');
-        mobileLaunchBtn?.classList.add('hidden');
-        mobileLaunchBtn?.classList.remove('flex');
         const profile = allProfiles[user.uid] || {};
         const displayName = profile.displayName || user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
         const profilePhoto = profile.photoURL || user.photoURL || getAvatarFallback(displayName);
