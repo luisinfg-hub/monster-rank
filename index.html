@@ -864,6 +864,86 @@
       .liquid-tabs::before,.app-tab-page,.profile-achievement-mini,.feed-load-more .feed-loader-dot{transition:none!important;animation:none!important;}
     }
 
+    /* Monster Rank — motion + visual hierarchy */
+    :root{
+      --motion-fast:260ms;
+      --motion-bar:520ms;
+      --motion-ease:cubic-bezier(.2,.8,.2,1);
+      --register-flavor-color:#39ff14;
+    }
+    .btn-monster-plus,.profile-action-btn,.social-composer-btn,.liquid-tab-btn,
+    .feed-like-btn,.feed-reaction-btn,.achievement-filter-btn,.profile-inline-action{
+      transition-duration:260ms!important;
+      transition-timing-function:var(--motion-ease)!important;
+    }
+
+    /* Menos caixas e bordas. */
+    .stats-glass-card,.glass-panel,.profile-glass-card,.profile-section,.profile-stat-glass{
+      border-color:rgba(255,255,255,.07)!important;
+      box-shadow:0 14px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    .leaderboard-row{
+      border-color:rgba(255,255,255,.065)!important;
+      border-radius:14px!important;
+      transition:transform 240ms var(--motion-ease),background-color 240ms var(--motion-ease),border-color 240ms var(--motion-ease)!important;
+      will-change:transform;
+    }
+    .leaderboard-row:hover{border-color:rgba(255,255,255,.12)!important;background:#101013!important;}
+
+    /* Registro como ação principal. */
+    .btn-monster-plus{
+      min-height:48px;
+      box-shadow:0 10px 28px rgba(57,255,20,.14);
+    }
+    .btn-monster-plus:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(57,255,20,.22);}
+    .btn-monster-plus:active{transform:translateY(0) scale(.99);}
+
+    body.register-flavor-flash::before{
+      content:'';
+      position:fixed;
+      inset:0;
+      z-index:149;
+      pointer-events:none;
+      background:radial-gradient(circle at 50% 78%,color-mix(in srgb,var(--register-flavor-color) 18%,transparent),transparent 42%);
+      animation:registerFlavorFlash 280ms var(--motion-ease) both;
+    }
+    @keyframes registerFlavorFlash{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+
+    /* Ranking: linhas deslizam e barras crescem. */
+    [data-leaderboard-bar]{will-change:width;transition:width var(--motion-bar) var(--motion-ease);}
+    @keyframes podiumEnter{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+    .podium-enter{animation:podiumEnter 280ms var(--motion-ease) both;}
+    @keyframes podiumCountChange{0%{opacity:.65;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+    .podium-count-change{animation:podiumCountChange 220ms var(--motion-ease) both;}
+
+    /* Cor do sabor como detalhe, não como caixa inteira. */
+    .feed-entry-card{position:relative;border-left:2px solid var(--flavor-color)!important;}
+    .feed-entry-card::after{content:'';position:absolute;left:0;top:18px;bottom:18px;width:2px;background:var(--flavor-color);opacity:.55;border-radius:999px;pointer-events:none;}
+
+    /* Tipografia legível: nenhum texto de interface abaixo de 12px. */
+    .eyebrow,.glass-chip,.stats-label,.achievement-category-label,.achievement-rarity,
+    .social-composer-btn,.profile-inline-action{font-size:12px!important;}
+    .text-\\[9px\\]{font-size:12px!important;}
+    .text-\\[10px\\]{font-size:12px!important;}
+    .text-\\[11px\\]{font-size:12px!important;}
+
+    .achievement-reveal-card,.achievement-unlock,.animate-in{
+      animation-duration:280ms!important;
+      animation-timing-function:var(--motion-ease)!important;
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{
+        animation-duration:1ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:1ms!important;
+        scroll-behavior:auto!important;
+      }
+      .leaderboard-row,[data-leaderboard-bar]{transition:none!important;}
+      .podium-enter,.podium-count-change{animation:none!important;}
+      body.register-flavor-flash::before{display:none;}
+    }
+
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -1542,6 +1622,10 @@
     let registrationSizeMl = 473;
     let feedEntries = [];
     let feedLastDoc = null;
+    let previousLeaderboardPositions = new Map();
+    let previousLeaderboardPcts = new Map();
+    let podiumHasEntered = false;
+    let previousPodiumCounts = new Map();
     let feedHasMore = true;
     let feedLoading = false;
     let feedObserver = null;
@@ -2974,7 +3058,7 @@
         const label=isRedBull?`Red Bull · ${entry.flavor||'Original'}`:(entry.flavor||'Monster');
         const sizeLabel=entry.sizeMl?` · ${entry.sizeMl} ml`:'';
         return `
-          <div class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5">
+          <div class="feed-card-compact feed-entry-card bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5" style="--flavor-color:${fColor};">
             <div class="flex items-start gap-2.5">
               <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0">
               <div class="flex-1 min-w-0">
@@ -3071,6 +3155,12 @@
           createdAt:Date.now()
         });
         await saveUserProfile(currentUser);
+        const registrationColor = brand==='Red Bull' ? '#ef233c' : getFlavorColor(flavor);
+        document.documentElement.style.setProperty('--register-flavor-color',registrationColor);
+        document.body.classList.remove('register-flavor-flash');
+        void document.body.offsetWidth;
+        document.body.classList.add('register-flavor-flash');
+        window.setTimeout(()=>document.body.classList.remove('register-flavor-flash'),320);
         showToast(brand==='Red Bull'?'🚨 Traição registrada! +1 Red Bull.':`+1 ${flavor} registrado! ⚡`,brand==='Red Bull'?'error':'success');
         if(year!==selectedYear){
           selectedYear=year;
@@ -3196,53 +3286,56 @@
             <span class="text-[#39ff14]">Clique em +1 MONSTER para estrear o pódio!</span>
           </div>
         `;
+        podiumHasEntered = false;
+        previousPodiumCounts.clear();
         return;
       }
 
       const first = ranking[0] || null;
       const second = ranking[1] || null;
       const third = ranking[2] || null;
-
-      // Ordem visual: 2º (esquerda), 1º (centro mais alto), 3º (direita)
       const slots = [
         { data: second, pos: 2, height: 'h-24 sm:h-28', color: '#d1d5db', border: 'border-gray-400', label: '2º' },
         { data: first, pos: 1, height: 'h-32 sm:h-40', color: '#fbbf24', border: 'border-amber-400', label: '1º' },
         { data: third, pos: 3, height: 'h-20 sm:h-24', color: '#d97706', border: 'border-amber-700', label: '3º' }
       ];
 
+      const firstPaint = !podiumHasEntered;
+      const oldCounts = new Map(previousPodiumCounts);
+
       container.innerHTML = slots.map(slot => {
         if (!slot.data) {
           return `
-            <div class="flex flex-col items-center justify-end opacity-40">
+            <div class="podium-slot flex flex-col items-center justify-end opacity-40">
               <div class="w-12 h-12 rounded-full bg-[#1f1f24] border border-dashed border-gray-600 mb-2 flex items-center justify-center text-gray-500 text-sm font-bold">${slot.label}</div>
-              <div class="w-full ${slot.height} rounded-t-2xl bg-[#1a1a1f] border border-b-0 border-[#26262b] flex items-center justify-center text-xs text-gray-500">Vago</div>
+              <div class="w-full ${slot.height} rounded-t-2xl bg-[#1a1a1f] border border-b-0 border-[#26262b] flex items-center justify-center text-gray-500">Vago</div>
             </div>
           `;
         }
         const avatar = slot.data.photo || getAvatarFallback(slot.data.name);
+        const previousCount = oldCounts.get(slot.data.uid);
+        const countChanged = !firstPaint && Number.isFinite(previousCount) && previousCount !== slot.data.count;
+
         return `
-          <div class="flex flex-col items-center justify-end">
+          <div class="podium-slot ${firstPaint ? 'podium-enter' : ''} flex flex-col items-center justify-end">
             <div class="relative mb-2">
-              <img
-                src="${escapeHtml(avatar)}"
-                onerror="this.src='${getAvatarFallback(slot.data.name)}'"
-                alt="${escapeHtml(slot.data.name)}"
-                class="${slot.pos === 1 ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-16 sm:h-16'} rounded-full object-cover border-2 ${slot.border} shadow-lg"
-              />
-              <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-black" style="background:${slot.color}">
-                ${slot.label}
-              </span>
+              <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(slot.data.name)}'" alt="${escapeHtml(slot.data.name)}"
+                class="${slot.pos === 1 ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-12 h-12 sm:w-16 sm:h-16'} rounded-full object-cover border-2 ${slot.border} shadow-lg" />
+              <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-xs font-extrabold text-black" style="background:${slot.color}">${slot.label}</span>
             </div>
-            <p class="text-xs sm:text-sm font-bold text-white truncate max-w-full px-1 mt-1 text-center">${escapeHtml(slot.data.name)}</p>
-            <button type="button" data-profile-uid="${escapeHtml(slot.data.uid)}" class="profile-link-btn mt-1.5 px-2.5 py-1 rounded-lg border border-[#26262b] text-[9px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 transition">Perfil</button>
-            <div class="w-full ${slot.height} mt-2 rounded-t-2xl border border-b-0 flex flex-col items-center justify-center px-1"
-                 style="background: linear-gradient(180deg, ${slot.color}22 0%, #141416 100%); border-color: ${slot.color}55;">
-              <span class="font-display text-2xl sm:text-4xl font-bold leading-none" style="color:${slot.color}">${slot.data.count}</span>
-              <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mt-0.5">${slot.data.count === 1 ? 'lata' : 'latas'}</span>
+            <p class="text-sm font-bold text-white truncate max-w-full px-1 mt-1 text-center">${escapeHtml(slot.data.name)}</p>
+            <button type="button" data-profile-uid="${escapeHtml(slot.data.uid)}" class="profile-link-btn mt-1.5 px-2.5 py-1 rounded-lg border border-[#26262b] text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 transition">Perfil</button>
+            <div class="w-full ${slot.height} mt-2 rounded-t-2xl border border-b-0 flex flex-col items-center justify-center px-1 podium-column"
+              style="background:linear-gradient(180deg,${slot.color}22 0%,#141416 100%);border-color:${slot.color}55;">
+              <span class="podium-count font-display text-2xl sm:text-4xl font-bold leading-none ${countChanged ? 'podium-count-change' : ''}" data-podium-count="${escapeHtml(slot.data.uid)}" style="color:${slot.color}">${slot.data.count}</span>
+              <span class="text-xs text-gray-400 uppercase tracking-wider mt-0.5">${slot.data.count === 1 ? 'lata' : 'latas'}</span>
             </div>
           </div>
         `;
       }).join('');
+
+      previousPodiumCounts = new Map(slots.filter(slot => slot.data).map(slot => [slot.data.uid, slot.data.count]));
+      podiumHasEntered = true;
 
       container.querySelectorAll('.profile-link-btn').forEach(btn => {
         btn.addEventListener('click', () => openProfileHub(btn.dataset.profileUid));
@@ -3253,8 +3346,18 @@
       const container = document.getElementById('leaderboard-list');
       if (ranking.length === 0) {
         container.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">Aguardando o primeiro competidor de ${selectedYear}...</p>`;
+        previousLeaderboardPositions.clear();
+        previousLeaderboardPcts.clear();
         return;
       }
+
+      const before = new Map();
+      container.querySelectorAll('[data-leaderboard-row]').forEach(row => {
+        before.set(row.dataset.leaderboardRow, {
+          top: row.getBoundingClientRect().top,
+          pct: row.dataset.leaderboardPct
+        });
+      });
 
       const maxCount = ranking[0].count || 1;
       const visibleRanking = leaderboardExpanded ? ranking : ranking.slice(0, 5);
@@ -3264,34 +3367,29 @@
         const isMe = currentUser && user.uid === currentUser.uid;
         const avatar = user.photo || getAvatarFallback(user.name);
         const posColor = idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-gray-300' : idx === 2 ? 'text-amber-600' : 'text-gray-500';
+        const oldPct = previousLeaderboardPcts.get(user.uid);
+        const startingPct = oldPct !== undefined ? oldPct : pct;
 
         return `
-          <div class="bg-[#0b0b0c] border ${isMe ? 'border-[#39ff14]/60' : 'border-[#26262b]'} rounded-2xl p-3.5 sm:p-4 transition hover:border-[#39ff14]/40">
+          <div data-leaderboard-row="${escapeHtml(user.uid)}" data-leaderboard-pct="${pct}" class="leaderboard-row bg-[#0b0b0c] border ${isMe ? 'border-[#39ff14]/60' : 'border-[#26262b]'} rounded-2xl p-3.5 sm:p-4">
             <div class="flex items-center gap-3">
               <span class="font-display text-xl sm:text-2xl font-bold w-8 text-center shrink-0 ${posColor}">#${idx + 1}</span>
-              <img
-                src="${escapeHtml(avatar)}"
-                onerror="this.src='${getAvatarFallback(user.name)}'"
-                alt="${escapeHtml(user.name)}"
-                class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border border-[#26262b] shrink-0"
-              />
+              <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(user.name)}'" alt="${escapeHtml(user.name)}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover border border-[#26262b] shrink-0" />
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-2">
                   <p class="font-semibold text-sm sm:text-base text-white truncate">
-                    ${escapeHtml(user.name)} ${isMe ? '<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>' : ''}
+                    ${escapeHtml(user.name)} ${isMe ? '<span class="text-xs ml-1 px-1.5 py-0.5 rounded bg-[#39ff14]/15 text-[#39ff14] font-bold">VOCÊ</span>' : ''}
                   </p>
                   <div class="flex items-center gap-2 shrink-0">
                     <p class="font-display text-xl sm:text-2xl font-bold text-[#39ff14] leading-none">
                       ${user.count} <span class="text-xs text-gray-400 font-sans font-normal">${user.count === 1 ? 'lata' : 'latas'}</span>
                     </p>
-                    <button type="button" data-profile-uid="${escapeHtml(user.uid)}" class="profile-link-btn px-2.5 py-1.5 rounded-lg border border-[#26262b] text-[10px] font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition">Perfil</button>
+                    <button type="button" data-profile-uid="${escapeHtml(user.uid)}" class="profile-link-btn px-2.5 py-1.5 rounded-lg border border-[#26262b] text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition">Perfil</button>
                   </div>
                 </div>
-                <p class="text-[11px] text-gray-400 mt-0.5 truncate">
-                  Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span>
-                </p>
+                <p class="text-xs text-gray-400 mt-0.5 truncate">Sabor favorito: <span class="text-gray-200 font-medium">${escapeHtml(user.favoriteFlavor)}</span></p>
                 <div class="w-full h-2 bg-[#1c1c20] rounded-full mt-2 overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, #39ff14 0%, #80ff00 100%);"></div>
+                  <div data-leaderboard-bar class="h-full rounded-full" style="width:${startingPct}%;background:linear-gradient(90deg,#39ff14 0%,#80ff00 100%);"></div>
                 </div>
               </div>
             </div>
@@ -3299,8 +3397,38 @@
         `;
       }).join('');
 
+      requestAnimationFrame(() => {
+        container.querySelectorAll('[data-leaderboard-row]').forEach(row => {
+          const beforeRow = before.get(row.dataset.leaderboardRow);
+          if (beforeRow) {
+            const deltaY = beforeRow.top - row.getBoundingClientRect().top;
+            if (Math.abs(deltaY) > 1) {
+              row.style.transform = `translateY(${deltaY}px)`;
+              row.style.transition = 'none';
+              requestAnimationFrame(() => {
+                row.style.transition = 'transform 240ms cubic-bezier(.2,.8,.2,1)';
+                row.style.transform = 'translateY(0)';
+              });
+            }
+          }
+
+          const targetPct = row.dataset.leaderboardPct;
+          const bar = row.querySelector('[data-leaderboard-bar]');
+          const startPct = beforeRow?.pct ?? previousLeaderboardPcts.get(row.dataset.leaderboardRow);
+          if (bar && startPct !== undefined && String(startPct) !== String(targetPct)) {
+            requestAnimationFrame(() => {
+              bar.style.transition = 'width 520ms cubic-bezier(.2,.8,.2,1)';
+              bar.style.width = targetPct + '%';
+            });
+          } else if (bar) {
+            bar.style.width = targetPct + '%';
+          }
+        });
+        previousLeaderboardPcts = new Map(visibleRanking.map(user => [user.uid, Math.max(4, Math.round((user.count / maxCount) * 100))]));
+      });
+
       container.querySelectorAll('.profile-link-btn').forEach(btn => {
-        btn.addEventListener('click', (event) => {
+        btn.addEventListener('click', event => {
           event.stopPropagation();
           openProfileHub(btn.dataset.profileUid);
         });
