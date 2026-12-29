@@ -2494,9 +2494,14 @@
         });
       };
 
+      const applyPosition=()=>{
+        const pageWidth=pages[0]?.getBoundingClientRect().width||track.getBoundingClientRect().width||window.innerWidth;
+        track.style.transform=`translate3d(-${activeIndex*pageWidth}px,0,0)`;
+      };
+
       const activate=(index)=>{
         activeIndex=Math.max(0,Math.min(pages.length-1,index));
-        track.style.transform=`translate3d(-${activeIndex*track.clientWidth}px,0,0)`;
+        applyPosition();
         const nav=document.getElementById('app-tabs-nav');
         nav?.style.setProperty('--tab-index',String(activeIndex));
         buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===activeIndex));
@@ -2523,7 +2528,11 @@
         if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.15) activate(activeIndex+(dx<0?1:-1));
       },{passive:true});
 
-      window.addEventListener('resize',syncTrackHeight,{passive:true});
+      window.addEventListener('resize',()=>{
+        applyPosition();
+        syncTrackHeight();
+      },{passive:true});
+      window.__activateAppTab=activate;
       activate(0);
     }
     // =========================================================================
