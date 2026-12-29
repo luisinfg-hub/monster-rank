@@ -335,7 +335,37 @@
       }
       .social-composer-btn svg{width:14px;height:14px;}
       .social-composer-btn.launch{background:rgba(57,255,20,.075);}
-      .app-tab-page[data-tab-page="1"] .page-inner{padding-top:122px;}
+      /* Mobile: abas independentes, scroll vertical nativo */
+      .app-tab-track{
+        display:block;
+        width:100%;
+        height:auto!important;
+        overflow:visible;
+        padding-bottom:88px;
+        scroll-snap-type:none;
+      }
+      .app-tab-page{
+        display:none;
+        width:100%;
+        min-width:0;
+        padding-bottom:24px;
+      }
+      .app-tab-page.is-active{
+        display:block;
+      }
+      .app-tab-page:not(.is-active){
+        pointer-events:none;
+      }
+      .app-tab-page[data-tab-page="1"] .page-inner{padding-top:0;}
+      .app-tab-page[data-tab-page="1"] .social-composer{
+        position:sticky;
+        left:auto;
+        top:68px;
+        width:auto;
+        transform:none;
+        z-index:60;
+        margin:0 0 24px!important;
+      }
     }
 
     .profile-action-btn { height:42px; min-width:42px; padding:0 11px; border:1px solid rgba(57,255,20,.24); border-radius:14px; background:linear-gradient(180deg,rgba(57,255,20,.07),rgba(57,255,20,.025)); color:#e5e7eb; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
@@ -3400,15 +3430,15 @@
 
       let activeIndex=0;
       let heightRaf=0;
-      let scrollRaf=0;
-      let snapTimer=0;
-      let touchStartX=0;
-      let touchStartY=0;
-      let touchTracking=false;
 
+      const isMobile=()=>window.matchMedia('(max-width:639px)').matches;
       const pageWidth=()=>pages[0]?.getBoundingClientRect().width||track.clientWidth||1;
 
       const syncTrackHeight=()=>{
+        if(isMobile()){
+          track.style.height='auto';
+          return;
+        }
         const page=pages[activeIndex];
         if(!page)return;
         cancelAnimationFrame(heightRaf);
@@ -3426,22 +3456,21 @@
         syncTrackHeight();
       };
 
-      const snapToNearest=(smooth=true)=>{
-        const width=pageWidth();
-        const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/width)));
-        setActiveState(nearest);
-        const target=nearest*width;
-        if(Math.abs(track.scrollLeft-target)>1){
-          track.scrollTo({left:target,behavior:smooth?'smooth':'auto'});
-        }
-      };
-
       const activate=(index)=>{
         const next=Math.max(0,Math.min(pages.length-1,index));
         setActiveState(next);
+
+        if(isMobile()){
+          window.scrollTo({top:0,behavior:'smooth'});
+          return;
+        }
+
         track.scrollTo({left:next*pageWidth(),behavior:'smooth'});
-        window.clearTimeout(snapTimer);
-        snapTimer=window.setTimeout(()=>snapToNearest(false),420);
+        window.setTimeout(()=>{
+          const width=pageWidth();
+          const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/width)));
+          setActiveState(nearest);
+        },420);
       };
 
       window.__syncAppTabHeight=syncTrackHeight;
@@ -3451,46 +3480,27 @@
         btn.addEventListener('click',()=>activate(Number(btn.dataset.tabTarget||0)));
       });
 
+      // Desktop mantém swipe horizontal entre abas.
       track.addEventListener('scroll',()=>{
-        cancelAnimationFrame(scrollRaf);
-        scrollRaf=requestAnimationFrame(()=>{
-          const width=pageWidth();
-          const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/width)));
-          setActiveState(nearest);
-        });
-        window.clearTimeout(snapTimer);
-        snapTimer=window.setTimeout(()=>snapToNearest(true),180);
-      },{passive:true});
-
-      // Mobile: vertical gestures stay vertical; only clearly horizontal swipes switch tabs.
-      track.addEventListener('touchstart',(event)=>{
-        if(!event.touches?.length)return;
-        const touch=event.touches[0];
-        touchStartX=touch.clientX;
-        touchStartY=touch.clientY;
-        touchTracking=true;
-      },{passive:true});
-
-      track.addEventListener('touchend',(event)=>{
-        if(!touchTracking||!event.changedTouches?.length)return;
-        touchTracking=false;
-        const touch=event.changedTouches[0];
-        const dx=touch.clientX-touchStartX;
-        const dy=touch.clientY-touchStartY;
-        const absX=Math.abs(dx);
-        const absY=Math.abs(dy);
-        if(absX<52||absX<=absY*1.2)return;
-        if(dx<0&&activeIndex<pages.length-1) activate(activeIndex+1);
-        if(dx>0&&activeIndex>0) activate(activeIndex-1);
+        if(isMobile())return;
+        const width=pageWidth();
+        const nearest=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/width)));
+        if(nearest!==activeIndex)setActiveState(nearest);
       },{passive:true});
 
       window.addEventListener('resize',()=>{
-        const target=activeIndex*pageWidth();
-        track.scrollTo({left:target,behavior:'auto'});
+        if(isMobile()){
+          track.style.height='auto';
+          return;
+        }
+        track.scrollTo({left:activeIndex*pageWidth(),behavior:'auto'});
         syncTrackHeight();
       },{passive:true});
 
-      activate(0);
+      setActiveState(0);
+      if(!isMobile()){
+        track.scrollTo({left:0,behavior:'auto'});
+      }
     }
     // =========================================================================
     // 8. EVENTOS E INICIALIZAÇÃO
