@@ -1953,6 +1953,122 @@
       .social-composer.has-media-open{border-radius:18px!important;}
       .social-composer.has-media-open .social-media-picker{margin:6px -7px -6px!important;}
     }
+
+    /* Correção final do composer do Feed no celular.
+       Um único balão, sem pílula dentro de pílula e sem quebra dos controles. */
+    @media(max-width:639px){
+      .app-tab-page[data-tab-page="1"] .social-composer{
+        position:relative!important;
+        top:auto!important;
+        left:auto!important;
+        transform:none!important;
+        width:100%!important;
+        max-width:none!important;
+        margin:0 0 14px!important;
+        padding:6px!important;
+        min-height:46px!important;
+        border-radius:999px!important;
+        border:1px solid rgba(255,255,255,.08)!important;
+        background:#0e0e11!important;
+        box-shadow:0 8px 22px rgba(0,0,0,.20)!important;
+        overflow:visible!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-main{
+        display:flex!important;
+        align-items:center!important;
+        width:100%!important;
+        min-width:0!important;
+        gap:6px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-avatar{
+        width:34px!important;
+        height:34px!important;
+        flex:0 0 34px!important;
+        border-radius:50%!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-input{
+        flex:1 1 auto!important;
+        width:auto!important;
+        min-width:0!important;
+        height:34px!important;
+        line-height:34px!important;
+        border:0!important;
+        border-radius:0!important;
+        background:transparent!important;
+        color:#f4f4f5!important;
+        padding:0 4px!important;
+        outline:none!important;
+        box-shadow:none!important;
+        font-size:12px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-input:focus{
+        border:0!important;
+        background:transparent!important;
+        box-shadow:none!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-input::placeholder{
+        color:#6f7078!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-actions{
+        flex:0 0 auto!important;
+        display:flex!important;
+        align-items:center!important;
+        justify-content:flex-end!important;
+        gap:2px!important;
+        width:auto!important;
+        margin:0!important;
+        padding:0!important;
+        border:0!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-btn{
+        width:30px!important;
+        height:30px!important;
+        min-width:30px!important;
+        flex:0 0 30px!important;
+        padding:0!important;
+        border:0!important;
+        border-radius:50%!important;
+        background:transparent!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-btn svg{
+        width:16px!important;
+        height:16px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-publish{
+        display:none!important;
+        width:auto!important;
+        min-width:58px!important;
+        flex:0 0 auto!important;
+        padding:0 10px!important;
+        border-radius:999px!important;
+        background:#39ff14!important;
+        color:#050505!important;
+        font-size:9px!important;
+        font-weight:900!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-publish.is-visible{
+        display:inline-flex!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-launch-round{
+        width:32px!important;
+        height:32px!important;
+        min-width:32px!important;
+        flex:0 0 32px!important;
+        background:#39ff14!important;
+        color:#050505!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-launch-round span{
+        font-size:20px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer.has-media-open{
+        border-radius:20px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer.has-media-open .social-media-picker{
+        margin:7px -6px -6px!important;
+        border-radius:0 0 18px 18px!important;
+      }
+    }
+
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
