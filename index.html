@@ -1107,12 +1107,7 @@
               <div id="profile-posts-list" class="space-y-2.5"></div>
             </section>
 
-            <section class="glass-panel p-4 sm:p-5">
-              <div class="mb-3">
-                <div><p class="eyebrow">Coleção</p><h2 class="font-display text-2xl font-bold text-white">Conquistas desbloqueadas</h2></div>
-              </div>
-              <div id="profile-achievement-preview" class="profile-achievement-preview"></div>
-            </section>
+
           </div>
         </section>
       </div>
@@ -1238,7 +1233,6 @@
     let lastReactionAction = null;
     let registrationBrand = 'Monster';
     let registrationSizeMl = 473;
-    let achievementFeedEvents = [];
     let feedVisibleCount = 10;
     let feedVisibleYear = selectedYear;
     let feedObserver = null;
@@ -1272,6 +1266,36 @@
       if (!achievements || !achievements.length) return;
       achievementUnlockQueue.push(...achievements);
       if (!achievementUnlockRunning) showNextAchievementUnlock();
+    }
+
+    async function ensureAchievementPost(uid, achievement, createdAt=Date.now()){
+      if(!uid || !achievement?.id) return;
+      try{
+        const postId=`achievement_${uid}_${achievement.id}`;
+        const postRef=doc(db,'artifacts',appId,'public','data','entries',postId);
+        const existing=await getDoc(postRef);
+        if(existing.exists()) return;
+        const profile=allProfiles[uid]||{};
+        const fallback=allEntries.find(e=>e.uid===uid);
+        await setDoc(postRef,{
+          uid,
+          userName:profile.displayName||fallback?.userName||'Competidor',
+          userPhoto:profile.photoURL||fallback?.userPhoto||'',
+          type:'achievement',
+          achievementId:achievement.id,
+          achievementName:achievement.name||'Conquista',
+          achievementDescription:achievement.description||'',
+          achievementAsset:achievement.asset||'',
+          achievementIcon:achievement.icon||'🏆',
+          postText:`🏆 ${achievement.name||'Nova conquista'}`,
+          date:getTodayISO(),
+          year:String(getTodayISO()).slice(0,4),
+          reactions:{},
+          createdAt
+        },{merge:false});
+      }catch(err){
+        console.error('Erro ao criar postagem automática da conquista:',err);
+      }
     }
 
     function showNextAchievementUnlock() {
@@ -1337,7 +1361,7 @@
       return y && m && d ? `${d}/${m}/${y}` : String(value);
     }
 
-    function isCompetitionEntry(entry) { return entry && entry.type !== 'post'; }
+    function isCompetitionEntry(entry) { return !!entry && entry.type !== 'post' && entry.type !== 'achievement'; }
     function isMonsterEntry(entry) { return !entry.brand || entry.brand === 'Monster'; }
     function getEntryLiters(entry) {
       const size = Number(entry.sizeMl);
@@ -1345,7 +1369,7 @@
       return 0.473;
     }
     function getProfileStats(uid) {
-      const entries = allEntries.filter(e=>e.uid===uid && e.type !== 'post').sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      const entries = allEntries.filter(e=>e.uid===uid && isCompetitionEntry(e)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
       const byFlavor={}, byYear={};
       entries.forEach(entry=>{
         const brand=entry.brand||'Monster';
@@ -2172,7 +2196,6 @@
           snapshot.forEach(d => {
             list.push({ id: d.id, ...d.data() });
           });
-          recordAchievementFeedEvents(previousEntriesSnapshot,list);
           allEntries = list;
           renderAll();
 
@@ -2181,7 +2204,10 @@
             const currentStates = getAchievementStates(currentUser.uid, currentStats);
             const previousMap = new Map(previousStates.map(a => [a.id, a.unlocked]));
             const newlyUnlocked = currentStates.filter(a => a.unlocked && previousMap.get(a.id) === false);
-            if (newlyUnlocked.length) queueAchievementUnlocks(newlyUnlocked);
+            if (newlyUnlocked.length) {
+              newlyUnlocked.forEach(a=>ensureAchievementPost(currentUser.uid,a,Date.now()));
+              queueAchievementUnlocks(newlyUnlocked);
+            }
           }
           if (currentUser && !achievementSnapshotReady) achievementSnapshotReady = true;
         },
@@ -2249,7 +2275,7 @@
       const yearEntries = allEntries
         .filter(e => String(e.year || (e.date || '').slice(0, 4)) === String(selectedYear))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const competitionEntries = yearEntries.filter(e => e.type !== 'post');
+      const competitionEntries = yearEntries.filter(isCompetitionEntry);
 
       // Agrupar por usuário e sabor
       const userStats = {};
@@ -2329,7 +2355,7 @@
       renderPodium(ranking);
       renderLeaderboard(ranking);
       renderFlavorRanking(globalFlavorCount);
-      renderProfileAchievementPreview();
+      renderProfilePosts();
       renderFeed(yearEntries);
       window.__syncAppTabHeight?.();
     }
@@ -2548,27 +2574,26 @@
       }
     }
 
-    function recordAchievementFeedEvents(previousEntries,currentEntries){
-      if(!achievementSnapshotReady)return;
-      const uids=new Set([...previousEntries.map(e=>e.uid),...currentEntries.map(e=>e.uid)].filter(Boolean));
-      const previousAllEntries=allEntries;
-      allEntries=previousEntries;
-      const prevStates=new Map();
-      uids.forEach(uid=>{try{prevStates.set(uid,new Map(getAchievementStates(uid,getProfileStats(uid)).map(a=>[a.id,a.unlocked])))}catch(_){}});
-      allEntries=currentEntries;
-      uids.forEach(uid=>{
-        try{
-          const currentStats=getProfileStats(uid);
-          const latest=currentStats.entries[0];
-          const profile=allProfiles[uid]||{};
-          const oldMap=prevStates.get(uid)||new Map();
-          getAchievementStates(uid,currentStats).filter(a=>a.unlocked&&oldMap.get(a.id)===false).forEach(a=>{
-            achievementFeedEvents.unshift({uid,name:profile.displayName||latest?.userName||'Competidor',photo:profile.photoURL||latest?.userPhoto||'',achievement:a,createdAt:latest?.createdAt||Date.now()});
-          });
-        }catch(_){}
-      });
-      allEntries=previousAllEntries;
-      achievementFeedEvents=achievementFeedEvents.slice(0,8);
+
+    async function togglePinnedProfilePost(postId){
+      if(!currentUser || !postId) return;
+      try{
+        const profileRef=doc(db,'artifacts',appId,'public','data','profiles',currentUser.uid);
+        const currentPinned=allProfiles[currentUser.uid]?.pinnedPostId||'';
+        if(currentPinned===postId){
+          await updateDoc(profileRef,{pinnedPostId:deleteField(),updatedAt:Date.now()});
+          allProfiles[currentUser.uid]={...(allProfiles[currentUser.uid]||{}),pinnedPostId:''};
+          showToast('Publicação desafixada.','info');
+        }else{
+          await updateDoc(profileRef,{pinnedPostId:postId,updatedAt:Date.now()});
+          allProfiles[currentUser.uid]={...(allProfiles[currentUser.uid]||{}),pinnedPostId:postId};
+          showToast('Publicação fixada no perfil. 📌','success');
+        }
+        renderProfilePosts();
+      }catch(err){
+        console.error('Erro ao fixar publicação:',err);
+        showToast('Não foi possível fixar a publicação.','error');
+      }
     }
 
     function renderProfilePosts(){
@@ -2576,20 +2601,23 @@
       const countEl=document.getElementById('profile-post-count');
       if(!container || !currentUser) return;
 
-      const posts=allEntries
-        .filter(e=>e.uid===currentUser.uid && e.type==='post')
+      const profile=allProfiles[currentUser.uid]||{};
+      const pinnedId=profile.pinnedPostId||'';
+      const allPosts=allEntries
+        .filter(e=>e.uid===currentUser.uid && (e.type==='post'||e.type==='achievement'))
         .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      const pinned=allPosts.find(e=>e.id===pinnedId);
+      const posts=[...(pinned?[pinned]:[]),...allPosts.filter(e=>e.id!==pinnedId)];
 
       if(countEl){
-        countEl.textContent=`${posts.length} ${posts.length===1?'post':'posts'}`;
+        countEl.textContent=`${allPosts.length} ${allPosts.length===1?'post':'posts'}`;
       }
 
       if(!posts.length){
-        container.innerHTML='<div class="rounded-2xl border border-dashed border-[#26262b] px-4 py-7 text-center text-sm text-gray-500">Você ainda não publicou nada. Quando publicar, suas mensagens aparecem aqui.</div>';
+        container.innerHTML='<div class="rounded-2xl border border-dashed border-[#26262b] px-4 py-7 text-center text-sm text-gray-500">Você ainda não publicou nada. Quando publicar, suas mensagens e conquistas aparecerão aqui.</div>';
         return;
       }
 
-      const profile=allProfiles[currentUser.uid]||{};
       const name=profile.displayName||currentUser.displayName||'Competidor';
       const avatar=profile.photoURL||currentUser.photoURL||getAvatarFallback(name);
       const emojis=['🔥','😂','🤢'];
@@ -2597,18 +2625,39 @@
       container.innerHTML=posts.slice(0,12).map(entry=>{
         const reactions=entry.reactions||{};
         const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
-        return `<article class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5">
+        const isPinned=entry.id===pinnedId;
+        const isAchievement=entry.type==='achievement';
+        const body=isAchievement
+          ? `<div class="mt-3 rounded-2xl border border-[#39ff14]/18 bg-gradient-to-br from-[#39ff14]/[.06] to-transparent p-3">
+              <div class="flex items-start gap-3">
+                ${entry.achievementAsset?`<img src="${escapeHtml(entry.achievementAsset)}" alt="${escapeHtml(entry.achievementName||'Conquista')}" class="w-16 h-16 rounded-2xl object-cover border border-[#39ff14]/20 shrink-0">`:'<div class="w-16 h-16 rounded-2xl bg-[#0b0b0c] flex items-center justify-center text-2xl shrink-0">🏆</div>'}
+                <div class="min-w-0">
+                  <p class="text-[10px] uppercase tracking-[.16em] font-black text-[#39ff14]">Conquista desbloqueada</p>
+                  <p class="font-display text-xl font-bold text-white mt-1">${escapeHtml(entry.achievementName||'Nova conquista')}</p>
+                  ${entry.achievementDescription?`<p class="text-xs text-gray-400 leading-5 mt-1">${escapeHtml(entry.achievementDescription)}</p>`:''}
+                </div>
+              </div>
+            </div>`
+          : `<p class="text-sm leading-6 text-gray-200 mt-3 whitespace-pre-wrap break-words">${escapeHtml(entry.postText||'')}</p>`;
+
+        return `<article class="feed-card-compact ${isPinned?'border-[#39ff14]/45 shadow-[0_0_22px_rgba(57,255,20,.06)]':'border-[#26262b]'} bg-[#0b0b0c] border rounded-2xl p-3.5">
           <div class="flex items-start gap-3">
             <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
-                <div>
-                  <p class="text-sm font-bold text-white">${escapeHtml(name)}</p>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <p class="text-sm font-bold text-white">${escapeHtml(name)}</p>
+                    ${isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':''}
+                  </div>
                   <p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p>
                 </div>
-                <button data-profile-delete-post="${escapeHtml(entry.id)}" class="p-1 rounded-lg text-gray-600 hover:text-red-400 transition" title="Apagar publicação" aria-label="Apagar publicação">×</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-profile-pin-post="${escapeHtml(entry.id)}" class="p-1.5 rounded-lg ${isPinned?'text-[#39ff14] bg-[#39ff14]/10':'text-gray-600 hover:text-[#39ff14]'} transition" title="${isPinned?'Desafixar publicação':'Fixar no perfil'}" aria-label="${isPinned?'Desafixar publicação':'Fixar publicação'}">📌</button>
+                  ${!isAchievement?`<button data-profile-delete-post="${escapeHtml(entry.id)}" class="p-1 rounded-lg text-gray-600 hover:text-red-400 transition" title="Apagar publicação" aria-label="Apagar publicação">×</button>`:''}
+                </div>
               </div>
-              <p class="text-sm leading-6 text-gray-200 mt-3 whitespace-pre-wrap break-words">${escapeHtml(entry.postText||'')}</p>
+              ${body}
               <div class="feed-reactions mt-3" aria-label="Reações">
                 ${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}
               </div>
@@ -2617,6 +2666,7 @@
         </article>`;
       }).join('');
 
+      container.querySelectorAll('[data-profile-pin-post]').forEach(btn=>btn.addEventListener('click',()=>togglePinnedProfilePost(btn.dataset.profilePinPost)));
       container.querySelectorAll('[data-profile-delete-post]').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.profileDeletePost,'publicação')));
       container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
         if((allEntries.find(e=>e.id===btn.dataset.reactionEntry)?.reactions?.[currentUser.uid]||'')===btn.dataset.reactionEmoji) btn.classList.add('active');
@@ -2671,27 +2721,60 @@
       const container=document.getElementById('feed-list');
       if(feedVisibleYear!==selectedYear){feedVisibleYear=selectedYear;feedVisibleCount=10;}
       const emojis=['🔥','😂','🤢'];
-      const eventCards=achievementFeedEvents.slice(0,3).map(ev=>{
-        const avatar=ev.photo||getAvatarFallback(ev.name), a=ev.achievement;
-        const art=a.asset?`<img src="${escapeHtml(a.asset)}" class="w-8 h-8 rounded-lg object-cover border border-[#39ff14]/20" alt="${escapeHtml(a.name)}">`:`<span class="text-lg">${a.icon}</span>`;
-        return `<div class="feed-event-card feed-card-compact border rounded-xl p-2.5"><div class="flex items-center gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(ev.name)}'" alt="${escapeHtml(ev.name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b]"><div class="min-w-0 flex-1"><p class="text-[10px] text-[#39ff14] uppercase tracking-wider font-bold">🏆 Conquista desbloqueada</p><p class="text-xs text-white mt-0.5"><strong>${escapeHtml(ev.name)}</strong> desbloqueou <span class="text-[#39ff14] font-semibold">${escapeHtml(a.name)}</span></p></div>${art}</div></div>`;
-      }).join('');
+
       const entryCards=yearEntries.slice(0,feedVisibleCount).map(entry=>{
         const isOwner=currentUser&&entry.uid===currentUser.uid;
         const prof=allProfiles[entry.uid]||{};
         const name=prof.displayName||entry.userName||'Competidor';
         const avatar=prof.photoURL||entry.userPhoto||getAvatarFallback(name);
+        const isPinned=isOwner && prof.pinnedPostId===entry.id;
+        const reactions=entry.reactions||{};
+        const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
+
         if(entry.type==='post'){
           return `<article class="feed-card-compact manual-post bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5">
             <div class="flex items-start gap-3">
               <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
               <div class="min-w-0 flex-1">
                 <div class="flex items-start justify-between gap-2">
-                  <div><p class="text-sm font-bold text-white">${escapeHtml(name)}</p><p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p></div>
-                  ${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="post" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar publicação" aria-label="Apagar publicação">×</button>`:''}
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-white">${escapeHtml(name)}</p>${isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':''}</div>
+                    <p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p>
+                  </div>
+                  ${isOwner?'<button data-delete-id="'+escapeHtml(entry.id)+'" data-delete-flavor="post" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar publicação" aria-label="Apagar publicação">×</button>':''}
                 </div>
                 <p class="text-sm leading-6 text-gray-200 mt-3 whitespace-pre-wrap break-words">${escapeHtml(entry.postText||'')}</p>
-                <div class="feed-reactions mt-3" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${(entry.reactions&&Object.values(entry.reactions).filter(v=>v===emoji).length)||0}</span></button>`).join('')}</div>
+                <div class="feed-reactions mt-3" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div>
+              </div>
+            </div>
+          </article>`;
+        }
+
+        if(entry.type==='achievement'){
+          return `<article class="feed-card-compact feed-event-card bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-3.5">
+            <div class="flex items-start gap-3">
+              <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <p class="text-sm font-bold text-white">${escapeHtml(name)}</p>
+                      ${isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':''}
+                    </div>
+                    <p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p>
+                  </div>
+                </div>
+                <div class="mt-3 rounded-2xl border border-[#39ff14]/18 bg-gradient-to-br from-[#39ff14]/[.06] to-transparent p-3">
+                  <div class="flex items-start gap-3">
+                    ${entry.achievementAsset?`<img src="${escapeHtml(entry.achievementAsset)}" alt="${escapeHtml(entry.achievementName||'Conquista')}" class="w-16 h-16 rounded-2xl object-cover border border-[#39ff14]/20 shrink-0">`:'<div class="w-16 h-16 rounded-2xl bg-[#0b0b0c] flex items-center justify-center text-2xl shrink-0">🏆</div>'}
+                    <div class="min-w-0">
+                      <p class="text-[10px] uppercase tracking-[.16em] font-black text-[#39ff14]">Conquista desbloqueada</p>
+                      <p class="font-display text-xl font-bold text-white mt-1">${escapeHtml(entry.achievementName||'Nova conquista')}</p>
+                      ${entry.achievementDescription?`<p class="text-xs text-gray-400 leading-5 mt-1">${escapeHtml(entry.achievementDescription)}</p>`:''}
+                    </div>
+                  </div>
+                </div>
+                <div class="feed-reactions mt-3" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div>
               </div>
             </div>
           </article>`;
@@ -2700,15 +2783,28 @@
         const brand=entry.brand||'Monster';
         const isRedBull=brand==='Red Bull';
         const fColor=isRedBull?'#ef233c':getFlavorColor(entry.flavor);
-        const reactions=entry.reactions||{};
-        const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
-        const myReaction=currentUser?(reactions[currentUser.uid]||''):'';
         const label=isRedBull?`Red Bull · ${entry.flavor||'Original'}`:(entry.flavor||'Monster');
         const sizeLabel=entry.sizeMl?` · ${entry.sizeMl} ml`:'';
-        return `<div class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5"><div class="flex items-start gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0"><div class="flex-1 min-w-0"><div class="flex items-start gap-2"><div class="flex-1 min-w-0"><p class="text-[12px] text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>${entry.note?`<p class="text-[11px] text-gray-500 italic mt-0.5 break-words">"${escapeHtml(entry.note)}"</p>`:''}<p class="text-[10px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(entry))}</p></div></div><div class="feed-reactions mt-1.5" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div></div>${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="${escapeHtml(label)}" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar meu registro" aria-label="Apagar meu registro">×</button>`:''}</div></div>`;
+        return `<div class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5">
+          <div class="flex items-start gap-2.5">
+            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start gap-2">
+                <div class="flex-1 min-w-0">
+                  <p class="text-[12px] text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>
+                  ${entry.note?`<p class="text-[11px] text-gray-500 italic mt-0.5 break-words">"${escapeHtml(entry.note)}"</p>`:''}
+                  <p class="text-[10px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
+                </div>
+              </div>
+              <div class="feed-reactions mt-1.5" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}</div>
+            </div>
+            ${isOwner?'<button data-delete-id="'+escapeHtml(entry.id)+'" data-delete-flavor="'+escapeHtml(label)+'" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar meu registro" aria-label="Apagar meu registro">×</button>':''}
+          </div>
+        </div>`;
       }).join('');
+
       const hasMore=yearEntries.length>feedVisibleCount;
-      container.innerHTML=(eventCards+entryCards)||`<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
+      container.innerHTML=entryCards||`<p class="text-sm text-gray-500 text-center py-8">Nenhum registro no feed de ${selectedYear}.</p>`;
       if(hasMore) container.insertAdjacentHTML('beforeend','<div id="feed-load-sentinel" class="pt-1 pb-2"><div class="feed-load-more">Role para carregar mais</div></div>');
       container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
       setupFeedObserver();
