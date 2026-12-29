@@ -817,6 +817,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
+      setPersistence,
+      browserLocalPersistence,
       GoogleAuthProvider,
       signInWithPopup,
       signInWithRedirect,
@@ -852,6 +854,10 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch((err) => {
+      console.error('Não foi possível ativar a persistência local do login:', err);
+      return null;
+    });
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
 
@@ -1609,6 +1615,7 @@
 
     async function handleGoogleLogin() {
       try {
+        await authPersistenceReady;
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
         await saveUserProfile(user);
@@ -1636,6 +1643,7 @@
     // Se o login foi concluído por redirecionamento, processa o retorno do Google.
     async function handleRedirectLoginResult() {
       try {
+        await authPersistenceReady;
         const result = await getRedirectResult(auth);
         if (result?.user) {
           await saveUserProfile(result.user);
