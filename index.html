@@ -3563,9 +3563,9 @@
       const prev=root.querySelector('#profile-month-prev'); const next=root.querySelector('#profile-month-next');
       const tooltip=root.querySelector('#month-chart-tooltip');
       const data=getMonthChartData(stats,Number(selectedYear),Number(profileChartMonth));
-      if(select) select.addEventListener('change',()=>{ profileChartMonth=Number(select.value); openProfileHub(uid); });
-      if(prev) prev.addEventListener('click',()=>{ profileChartMonth=profileChartMonth===1?12:profileChartMonth-1; openProfileHub(uid); });
-      if(next) next.addEventListener('click',()=>{ profileChartMonth=profileChartMonth===12?1:profileChartMonth+1; openProfileHub(uid); });
+      if(select) select.addEventListener('change',()=>{ profileChartMonth=Number(select.value); openProfileHub(uid,{openDetails:true}); });
+      if(prev) prev.addEventListener('click',()=>{ profileChartMonth=profileChartMonth===1?12:profileChartMonth-1; openProfileHub(uid,{openDetails:true}); });
+      if(next) next.addEventListener('click',()=>{ profileChartMonth=profileChartMonth===12?1:profileChartMonth+1; openProfileHub(uid,{openDetails:true}); });
       root.querySelectorAll('.month-chart-point').forEach(point=>{
         const day=Number(point.dataset.day); const item=data[day-1];
         if(!item || !item.count) return;
@@ -3627,6 +3627,7 @@
       if (!uid) return;
       const profile=allProfiles[uid]||{};
       const stats=getProfileStats(uid);
+      const isOwnView=Boolean(currentUser&&currentUser.uid===uid);
       const name=profile.displayName||'Competidor';
       const avatar=profile.photoURL||getAvatarFallback(name);
       const comparison=getComparison(stats.spent);
@@ -3672,6 +3673,8 @@
       const publicProfilePosts=renderPublicProfilePosts(uid);
       
       const publicUnlocked=featuredUnlocked;
+      const publicRemainingAchievements=orderedAchievements.filter(a=>!featuredIds.has(a.id));
+      const publicRemainingAchievementGrid=publicRemainingAchievements.map(a=>renderAchievementCard(a,{canPin:false,pinned:false})).join('');
       const publicPosts=allEntries.filter(e=>e.uid===uid&&(e.type==='post'||e.type==='achievement')).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
       const publicAchievementPreview=publicUnlocked.length
         ? publicUnlocked.map(a=>'<button type="button" class="public-instagram-achievement" data-public-achievement-id="'+escapeHtml(a.id)+'" aria-label="'+escapeHtml(a.name)+'" title="'+escapeHtml(a.name)+'"><img src="'+escapeHtml(a.asset||'')+'" alt="'+escapeHtml(a.name)+'" loading="lazy" decoding="async"></button>').join('')
@@ -5946,7 +5949,39 @@
 
     document.getElementById('profile-achievement-view-all')?.addEventListener('click',()=>{
       if(!currentUser){showToast('Faça login para ver suas conquistas.','info');return;}
-      openProfileHub(currentUser.uid,{openDetails:true,focus:'achievements'});
+      const preview=document.getElementById('profile-achievement-preview');
+      if(!preview) return;
+      let panel=document.getElementById('profile-achievement-all');
+      if(!panel){
+        const stats=getProfileStats(currentUser.uid);
+        const states=getAchievementStates(currentUser.uid,stats);
+        const pins=Array.isArray(allProfiles[currentUser.uid]?.achievementPins)?allProfiles[currentUser.uid].achievementPins:[];
+        const pinned=pins.map(id=>states.find(a=>a.id===id)).filter(a=>a&&a.unlocked).slice(0,4);
+        const pinnedIds=new Set(pinned.map(a=>a.id));
+        const latest=states.filter(a=>a.unlocked&&!pinnedIds.has(a.id)).sort((a,b)=>a.id.localeCompare(b.id));
+        const featured=[...pinned,...latest].slice(0,4);
+        const featuredIds=new Set(featured.map(a=>a.id));
+        const ordered=[...states].sort((a,b)=>Number(b.unlocked)-Number(a.unlocked)||Number(a.secret)-Number(b.secret)||a.id.localeCompare(b.id));
+        const rest=ordered.filter(a=>!featuredIds.has(a.id));
+        panel=document.createElement('div');
+        panel.id='profile-achievement-all';
+        panel.className='profile-achievement-all mt-3 hidden';
+        panel.innerHTML='<div class="achievement-filter-row" role="tablist" aria-label="Filtrar conquistas do perfil"><button type="button" class="achievement-filter-btn is-active" data-own-achievement-filter="all">Todas</button><button type="button" class="achievement-filter-btn" data-own-achievement-filter="unlocked">Desbloqueadas</button><button type="button" class="achievement-filter-btn" data-own-achievement-filter="locked">Bloqueadas</button><button type="button" class="achievement-filter-btn" data-own-achievement-filter="secret">Secretas</button></div><div id="profile-achievement-all-grid" class="achievement-grid mt-3">'+rest.map(a=>renderAchievementCard(a,{canPin:true,pinned:pinnedIds.has(a.id)})).join('')+'</div>';
+        preview.insertAdjacentElement('afterend',panel);
+        panel.querySelectorAll('[data-own-achievement-filter]').forEach(filterBtn=>filterBtn.addEventListener('click',()=>{
+          panel.querySelectorAll('[data-own-achievement-filter]').forEach(x=>x.classList.toggle('is-active',x===filterBtn));
+          const filter=filterBtn.dataset.ownAchievementFilter||'all';
+          panel.querySelectorAll('#profile-achievement-all-grid .achievement-card').forEach(card=>{
+            const unlocked=card.dataset.unlocked==='true';
+            const secret=card.classList.contains('secret');
+            card.style.display=filter==='all'||(filter==='unlocked'&&unlocked)||(filter==='locked'&&!unlocked&&!secret)||(filter==='secret'&&secret)?'':'none';
+          });
+        });
+        bindAchievementCards(currentUser.uid,states);
+      }
+      const collapsed=panel.classList.toggle('hidden');
+      document.getElementById('profile-achievement-view-all').textContent=collapsed?'Ver todas →':'Ocultar conquistas ↑';
+      if(!collapsed) setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),40);
     });
     document.getElementById('close-profile-modal').addEventListener('click', closeProfileHub);
     document.getElementById('profile-modal').addEventListener('click', (event) => {
