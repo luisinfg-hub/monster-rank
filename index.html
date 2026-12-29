@@ -1135,7 +1135,7 @@
       return 0.473;
     }
     function getProfileStats(uid) {
-      const entries = allEntries.filter(e=>e.uid===uid).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      const entries = allEntries.filter(e=>e.uid===uid && e.type !== 'post').sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
       const byFlavor={}, byYear={};
       entries.forEach(entry=>{
         const brand=entry.brand||'Monster';
@@ -1811,6 +1811,11 @@
         }
 
         const displayName = user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
+        const composerAvatar = document.getElementById('feed-composer-avatar');
+        if (composerAvatar) {
+          composerAvatar.src = user.photoURL || getAvatarFallback(displayName);
+          composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(displayName); };
+        }
         document.getElementById('user-name').textContent = displayName;
         document.getElementById('user-email').textContent = user.email || (isAnon ? 'Entre com Google para usar sua foto e nome' : '');
         const avatarEl = document.getElementById('user-avatar');
@@ -1951,12 +1956,13 @@
       const yearEntries = allEntries
         .filter(e => String(e.year || (e.date || '').slice(0, 4)) === String(selectedYear))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const competitionEntries = yearEntries.filter(e => e.type !== 'post');
 
       // Agrupar por usuário e sabor
       const userStats = {};
       const globalFlavorCount = {};
 
-      yearEntries.forEach(entry => {
+      competitionEntries.forEach(entry => {
         const uid = entry.uid;
         if (!uid) return;
         const prof = allProfiles[uid] || {};
@@ -1989,8 +1995,8 @@
         .sort((a, b) => b.count - a.count);
 
       // Estatísticas gerais
-      const totalCans = yearEntries.length;
-      const totalLiters = yearEntries.reduce((sum,entry)=>sum+getEntryLiters(entry),0).toFixed(1).replace('.', ',');
+      const totalCans = competitionEntries.length;
+      const totalLiters = competitionEntries.reduce((sum,entry)=>sum+getEntryLiters(entry),0).toFixed(1).replace('.', ',');
       const topFlavorEntry = Object.entries(globalFlavorCount).sort((a, b) => b[1] - a[1])[0];
 
       document.getElementById('stat-total-cans').textContent = totalCans;
@@ -2006,6 +2012,17 @@
         document.getElementById('user-total-cans').textContent = myStats ? myStats.count : 0;
         document.getElementById('user-fav-flavor').textContent = myStats ? myStats.favoriteFlavor : '—';
         document.getElementById('user-rank-badge').textContent = myIndex >= 0 ? `#${myIndex + 1}` : '#--';
+        const personalStats = getProfileStats(currentUser.uid);
+        const achievementCount = getAchievementStates(currentUser.uid, personalStats).filter(a => a.unlocked).length;
+        document.getElementById('profile-stat-cans').textContent = personalStats.total;
+        document.getElementById('profile-stat-liters').textContent = personalStats.liters.toFixed(1).replace('.', ',');
+        document.getElementById('profile-stat-spent').textContent = formatBRL(personalStats.spent);
+        document.getElementById('profile-stat-achievements').textContent = `${achievementCount}/38`;
+        const composerAvatar = document.getElementById('feed-composer-avatar');
+        if (composerAvatar) {
+          composerAvatar.src = currentUser.photoURL || getAvatarFallback(currentUser.displayName || 'Competidor');
+          composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(currentUser.displayName || 'Competidor'); };
+        }
       }
 
       renderPodium(ranking);
@@ -2259,11 +2276,27 @@
         const art=a.asset?`<img src="${escapeHtml(a.asset)}" class="w-8 h-8 rounded-lg object-cover border border-[#39ff14]/20" alt="${escapeHtml(a.name)}">`:`<span class="text-lg">${a.icon}</span>`;
         return `<div class="feed-event-card feed-card-compact border rounded-xl p-2.5"><div class="flex items-center gap-2.5"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(ev.name)}'" alt="${escapeHtml(ev.name)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b]"><div class="min-w-0 flex-1"><p class="text-[10px] text-[#39ff14] uppercase tracking-wider font-bold">🏆 Conquista desbloqueada</p><p class="text-xs text-white mt-0.5"><strong>${escapeHtml(ev.name)}</strong> desbloqueou <span class="text-[#39ff14] font-semibold">${escapeHtml(a.name)}</span></p></div>${art}</div></div>`;
       }).join('');
-      const entryCards=yearEntries.slice(0,8).map(entry=>{
+      const entryCards=yearEntries.slice(0,12).map(entry=>{
         const isOwner=currentUser&&entry.uid===currentUser.uid;
         const prof=allProfiles[entry.uid]||{};
         const name=prof.displayName||entry.userName||'Competidor';
         const avatar=prof.photoURL||entry.userPhoto||getAvatarFallback(name);
+        if(entry.type==='post'){
+          return `<article class="feed-card-compact manual-post bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5">
+            <div class="flex items-start gap-3">
+              <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div><p class="text-sm font-bold text-white">${escapeHtml(name)}</p><p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p></div>
+                  ${isOwner?`<button data-delete-id="${escapeHtml(entry.id)}" data-delete-flavor="post" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar publicação" aria-label="Apagar publicação">×</button>`:''}
+                </div>
+                <p class="text-sm leading-6 text-gray-200 mt-3 whitespace-pre-wrap break-words">${escapeHtml(entry.postText||'')}</p>
+                <div class="feed-reactions mt-3" aria-label="Reações">${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${(entry.reactions&&Object.values(entry.reactions).filter(v=>v===emoji).length)||0}</span></button>`).join('')}</div>
+              </div>
+            </div>
+          </article>`;
+        }
+
         const brand=entry.brand||'Monster';
         const isRedBull=brand==='Red Bull';
         const fColor=isRedBull?'#ef233c':getFlavorColor(entry.flavor);
@@ -2284,10 +2317,86 @@
     }
 
 
+
+    async function createFeedPost(text){
+      if(!currentUser){showToast('Faça login para publicar.','error');return;}
+      const clean=String(text||'').trim().slice(0,280);
+      if(!clean){showToast('Escreva alguma coisa antes de publicar.','info');return;}
+      const entriesCol=collection(db,'artifacts',appId,'public','data','entries');
+      const now=new Date();
+      const date=now.toISOString().slice(0,10);
+      try{
+        await addDoc(entriesCol,{
+          uid:currentUser.uid,
+          userName:currentUser.displayName||'Competidor',
+          userPhoto:currentUser.photoURL||'',
+          type:'post',
+          postText:clean,
+          date,
+          year:String(now.getFullYear()),
+          reactions:{},
+          createdAt:Date.now()
+        });
+        showToast('Publicação enviada. ✨','success');
+      }catch(err){
+        console.error('Erro ao publicar no feed:',err);
+        showToast(`Não foi possível publicar: ${err?.code||err?.message||'erro desconhecido'}`,'error');
+      }
+    }
+
+    function initAppTabs(){
+      const track=document.getElementById('app-tab-track');
+      const buttons=[...document.querySelectorAll('.liquid-tab-btn')];
+      const pages=[...document.querySelectorAll('.app-tab-page')];
+      if(!track||!buttons.length||!pages.length)return;
+      const activate=(index,behavior='smooth')=>{
+        const target=pages[index];
+        if(!target)return;
+        track.scrollTo({left:index*track.clientWidth,behavior});
+        buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===index));
+        pages.forEach((page,i)=>page.classList.toggle('is-active',i===index));
+      };
+      buttons.forEach(btn=>btn.addEventListener('click',()=>activate(Number(btn.dataset.tabTarget||0))));
+      activate(0,'auto');
+      let ticking=false;
+      track.addEventListener('scroll',()=>{
+        if(ticking)return;
+        ticking=true;
+        requestAnimationFrame(()=>{
+          const index=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/Math.max(track.clientWidth,1))));
+          buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===index));
+          pages.forEach((page,i)=>page.classList.toggle('is-active',i===index));
+          ticking=false;
+        });
+      },{passive:true});
+    }
+
     // =========================================================================
     // 8. EVENTOS E INICIALIZAÇÃO
     // =========================================================================
     document.getElementById('google-login-btn').addEventListener('click', handleGoogleLogin);
+    initAppTabs();
+
+    document.getElementById('feed-post-form')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input=document.getElementById('feed-post-input');
+      const button=document.getElementById('feed-post-submit');
+      if(button)button.disabled=true;
+      await createFeedPost(input?.value||'');
+      if(input)input.value='';
+      const count=document.getElementById('feed-post-count');
+      if(count)count.textContent='0/280';
+      if(button)button.disabled=false;
+    });
+
+    document.getElementById('feed-post-input')?.addEventListener('input',(event)=>{
+      const count=document.getElementById('feed-post-count');
+      if(count)count.textContent=`${event.target.value.length}/280`;
+    });
+
+    document.getElementById('profile-tab-open-full')?.addEventListener('click',()=>{
+      if(currentUser)openProfileHub(currentUser.uid);
+    });
     document.getElementById('open-profile-btn').addEventListener('click', () => {
       if (currentUser) openProfileHub(currentUser.uid);
       else showToast('Faça login para abrir seu perfil.', 'info');
