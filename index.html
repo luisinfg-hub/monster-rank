@@ -505,8 +505,8 @@
       width:100%;
       overflow-x:auto;
       overflow-y:visible;
-      scroll-snap-type:x mandatory;
-      scroll-behavior:smooth;
+      scroll-snap-type:x proximity;
+      scroll-behavior:auto;
       overscroll-behavior-x:contain;
       -webkit-overflow-scrolling:touch;
       scrollbar-width:none;
@@ -517,7 +517,7 @@
       flex:0 0 100%;
       width:100%;
       scroll-snap-align:start;
-      scroll-snap-stop:always;
+      scroll-snap-stop:normal;
       opacity:.72;
       transform:scale(.992);
       transition:opacity .42s cubic-bezier(.22,.8,.2,1),transform .48s cubic-bezier(.22,.8,.2,1);
@@ -582,7 +582,7 @@
     .profile-achievement-mini img,.profile-achievement-mini > div:first-child{width:100%;height:72px;aspect-ratio:auto;object-fit:cover;display:block;}
     .profile-achievement-mini .mini-label{padding:6px 7px 8px;font-size:9px;font-weight:800;color:#fff;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .profile-achievement-empty{min-width:100%;min-height:76px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed rgba(255,255,255,.10);border-radius:16px;color:#71717a;font-size:11px;padding:14px;}
-    .app-tab-track{overflow-x:hidden;overflow-y:hidden;align-items:flex-start;transition:height .38s cubic-bezier(.22,.8,.2,1);}
+    .app-tab-track{overflow-x:hidden;overflow-y:hidden;align-items:flex-start;transition:none;}
     .app-tab-page{overflow:visible;}
     .feed-load-more{display:flex;align-items:center;justify-content:center;min-height:42px;color:#71717a;font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;}
     .feed-load-more .feed-loader-dot{width:5px;height:5px;border-radius:999px;background:#39ff14;box-shadow:0 0 12px rgba(57,255,20,.7);animation:feedPulse 1s ease-in-out infinite;}
@@ -2115,6 +2115,7 @@
       renderFlavorRanking(globalFlavorCount);
       renderProfileAchievementPreview();
       renderFeed(yearEntries);
+      window.__syncAppTabHeight?.();
     }
 
     function renderPodium(ranking) {
@@ -2489,9 +2490,13 @@
         if(!page)return;
         cancelAnimationFrame(heightRaf);
         heightRaf=requestAnimationFrame(()=>{
-          const height=Math.max(1,page.offsetHeight);
-          if(track.style.height!==height+'px') track.style.height=height+'px';
+          const height=Math.max(1,page.offsetHeight, page.scrollHeight);
+          track.style.height=height+'px';
         });
+      };
+      window.__syncAppTabHeight=()=>{
+        const index=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/Math.max(track.clientWidth,1))));
+        syncTrackHeight(index);
       };
 
       const setActiveVisual=(index)=>{
