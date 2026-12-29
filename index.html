@@ -1758,6 +1758,16 @@
     @media (prefers-reduced-motion: reduce){
       .profile-edit-clean{transition:none!important;}
     }
+
+    .profile-section-title-with-icon{display:flex;align-items:center;gap:8px;min-width:0;}
+    .profile-media-universal-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:#39ff14;flex:0 0 auto;}
+    .profile-media-universal-icon svg{width:18px;height:18px;display:block;}
+    .achievement-reveal-stage{max-height:calc(100dvh - 24px);overflow-y:auto;align-items:flex-start;padding:10px 0 16px;scrollbar-width:none;}
+    .achievement-reveal-stage::-webkit-scrollbar{width:0;height:0;}
+    .achievement-reveal-card{max-height:calc(100dvh - 38px);overflow-y:auto;scrollbar-width:none;}
+    .achievement-reveal-card::-webkit-scrollbar{width:0;height:0;}
+    .achievement-reveal-art{object-fit:contain;background:#09090b;max-height:56dvh;}
+    @media(max-width:639px){.achievement-reveal-card{width:calc(100vw - 24px);max-height:calc(100dvh - 26px);}.achievement-reveal-art{max-height:48dvh;}}
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -1854,6 +1864,15 @@
             <input id="edit-profile-photo" type="file" accept="image/*" class="hidden">
           </div>
         </div>
+
+        <label class="block">
+          <span class="text-[10px] uppercase tracking-[.15em] text-gray-500 font-bold">Usuário</span>
+          <div class="mt-2 flex items-center rounded-2xl border border-[#26262b] bg-[#0b0b0c] focus-within:border-[#39ff14]/60">
+            <span class="pl-4 text-gray-500 text-sm">@</span>
+            <input id="edit-profile-username" type="text" maxlength="24" required class="w-full bg-transparent px-2 pr-4 py-3 text-sm text-white outline-none" placeholder="seuusuario" autocomplete="off" spellcheck="false">
+          </div>
+          <p class="mt-1 text-xs text-gray-600">Letras, números, ponto ou underline.</p>
+        </label>
 
         <label class="block">
           <span class="text-[10px] uppercase tracking-[.15em] text-gray-500 font-bold">Nome</span>
@@ -2236,7 +2255,7 @@
                       <p id="user-email" class="profile-handle-clean truncate"></p>
                     </div>
                     <div class="profile-hero-actions">
-                      <button id="open-profile-btn" type="button" class="profile-details-link">Ver detalhes</button>
+                      <button id="open-profile-btn" type="button" class="profile-details-link">Ver informações completas →</button>
                       <button id="edit-profile-btn" type="button" class="profile-edit-clean" aria-label="Editar perfil" title="Editar perfil">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m14.5 6.5 3 3M5 19l3.5-.8L19 7.7a2.12 2.12 0 0 0-3-3L5.5 15.2 5 19Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m14 7 3 3"/></svg>
                       </button>
@@ -3137,7 +3156,7 @@
       const previousComparisonRows=previousComparisons.map(item=>`<div class="comparison-row reached"><div class="text-lg w-7 text-center shrink-0">${item.emoji}</div><div class="comparison-value">${formatBRL(item.value)}</div><div class="comparison-label">${escapeHtml(item.label)}</div><div class="comparison-status text-[#39ff14]">✓</div></div>`).join('');
       container.innerHTML=`
         <div class="space-y-5">
-          <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">${escapeHtml(profile.email||'')}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/38</span></p></div></div></div></section>
+          <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">@${escapeHtml(getProfileUsername(profile))}${profile.email?' · '+escapeHtml(profile.email):''}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/38</span></p></div></div></div></section>
           <section class="profile-section"><div class="flex items-end justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas em destaque</p><h4 class="font-display text-xl sm:text-2xl font-bold text-white">Últimas 4 desbloqueadas</h4></div><span class="text-xs text-gray-500">${unlockedCount}/38</span></div><div class="achievement-featured-grid">${latestAchievementGrid}</div><div class="mt-3 text-center"><button type="button" id="profile-achievements-toggle" class="profile-inline-action">Ver restantes (${remainingAchievementCount})</button></div><div id="profile-all-achievements" class="achievement-all-grid profile-hidden-list is-collapsed mt-3" style="max-height:0"><div class="achievement-grid">${achievementGrid}</div></div></section>
           <div class="profile-main-grid"><div class="min-w-0">${monthChart}<section class="profile-section mt-4"><div class="flex items-end justify-between gap-4 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p><h4 class="font-display text-xl font-bold text-white mt-1">Registros recentes</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div><div class="profile-history-scroll">${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>${olderRows?`<div id="profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">${olderRows}</div><div class="mt-3 text-center"><button type="button" id="profile-entries-toggle" class="profile-inline-action">Ver mais (${olderEntries.length})</button></div>`:''}</section></div>
             <aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Gasto</p><h4 class="font-display text-xl font-bold text-white">Comparativos</h4></div><p class="text-sm font-bold text-emerald-300">${formatBRL(stats.spent)}</p></div>${currentComparisonHtml}${nextComparisonHtml}${previousComparisons.length?`<div class="mt-3 text-center"><button type="button" id="profile-comparisons-toggle" class="profile-inline-action">Ver anteriores (${previousComparisons.length})</button></div><div id="profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">${previousComparisonRows}</div>`:''}</section></aside></div>
@@ -3333,11 +3352,13 @@
       if(!currentUser) return;
       const profile=allProfiles[currentUser.uid]||{};
       const nameInput=document.getElementById('edit-profile-name');
+      const usernameInput=document.getElementById('edit-profile-username');
       const bioInput=document.getElementById('edit-profile-bio');
       const preview=document.getElementById('edit-profile-preview');
       const displayName=profile.displayName||currentUser.displayName||'Competidor';
       const photo=profile.photoURL||currentUser.photoURL||getAvatarFallback(displayName);
       nameInput.value=displayName;
+      if(usernameInput) usernameInput.value=getProfileUsername(profile,currentUser);
       bioInput.value=profile.bio||'';
       document.getElementById('edit-profile-bio-count').textContent=`${bioInput.value.length}/160`;
       preview.src=photo;
@@ -3357,10 +3378,22 @@
     async function saveEditedProfile(){
       if(!currentUser) return;
       const name=document.getElementById('edit-profile-name').value.trim().slice(0,40);
+      const username=normalizeUsername(document.getElementById('edit-profile-username')?.value||'');
       const bio=document.getElementById('edit-profile-bio').value.trim().slice(0,160);
       const file=document.getElementById('edit-profile-photo').files?.[0];
       if(name.length<2){
         showToast('Digite um nome válido.','error');
+        return;
+      }
+      if(!/^[a-z0-9._]{3,24}$/.test(username)){
+        showToast('O usuário precisa ter de 3 a 24 caracteres.','error');
+        return;
+      }
+      const usernameTaken=Object.values(allProfiles||{}).some(profile=>{
+        return profile?.uid!==currentUser.uid && normalizeUsername(profile?.username)===username;
+      });
+      if(usernameTaken){
+        showToast('Esse usuário já está em uso. Escolha outro.','error');
         return;
       }
       const button=document.getElementById('save-edit-profile-btn');
@@ -3368,8 +3401,8 @@
       try{
         let photoURL=allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'';
         if(file) photoURL=await compressProfileImage(file);
-        await saveUserProfile(currentUser,{displayName:name,bio,photoURL});
-        allProfiles[currentUser.uid]={...(allProfiles[currentUser.uid]||{}),uid:currentUser.uid,displayName:name,bio,photoURL,email:currentUser.email||''};
+        await saveUserProfile(currentUser,{displayName:name,username,bio,photoURL});
+        allProfiles[currentUser.uid]={...(allProfiles[currentUser.uid]||{}),uid:currentUser.uid,displayName:name,username,bio,photoURL,email:currentUser.email||''};
         updateUserUI(currentUser);
         renderAll();
         closeEditProfileModal();
@@ -3480,6 +3513,7 @@
         await setDoc(profileRef, {
           uid: user.uid,
           displayName: overrides.displayName ?? existing.displayName ?? user.displayName ?? 'Primo Competidor',
+          username: normalizeUsername(overrides.username ?? existing.username ?? usernameFromName(overrides.displayName ?? existing.displayName ?? user.displayName ?? 'competidor')),
           email: user.email || existing.email || '',
           photoURL: overrides.photoURL ?? existing.photoURL ?? user.photoURL ?? '',
           bio: overrides.bio ?? existing.bio ?? '',
@@ -3488,6 +3522,19 @@
       } catch (err) {
         console.error('Erro ao salvar perfil:', err);
       }
+    }
+
+    function normalizeUsername(value=''){
+      return String(value||'').trim().replace(/^@+/,'').toLowerCase().replace(/[^a-z0-9._]+/g,'').slice(0,24);
+    }
+
+    function usernameFromName(name=''){
+      const base=normalizeUsername(String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,''));
+      return base || 'competidor';
+    }
+
+    function getProfileUsername(profile={},user=null){
+      return normalizeUsername(profile.username) || usernameFromName(profile.displayName||user?.displayName||'competidor');
     }
 
     function updateUserUI(user) {
@@ -3519,7 +3566,7 @@
           img.onerror = () => { img.src = getAvatarFallback(displayName); };
         });
         document.getElementById('user-name').textContent = displayName;
-        document.getElementById('user-email').textContent = profile.email || user.email || (isAnon ? 'Entre com Google para usar sua foto e nome' : '');
+        document.getElementById('user-email').textContent = '@'+getProfileUsername(profile,user);
         const bioEl = document.getElementById('user-bio');
         if (bioEl) {
           bioEl.textContent = profileBio;
@@ -4431,19 +4478,11 @@
       const container=document.getElementById('profile-achievement-preview');
       if(!container) return;
       const states=getAchievementStates(uid,stats).filter(item=>item.unlocked);
-      if(!states.length){
-        container.innerHTML='<div class="profile-achievement-empty-clean">Nenhuma conquista desbloqueada ainda.</div>';
-        return;
-      }
+      if(!states.length){container.innerHTML='<div class="profile-achievement-empty-clean">Nenhuma conquista desbloqueada ainda.</div>';return;}
       const featured=states.slice(-5).reverse();
-      container.innerHTML=featured.map(item=>
-        `<button type="button" class="profile-achievement-mini-clean" data-achievement-preview-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)}">
-          <img src="${escapeHtml(item.asset)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
-        </button>`
-      ).join('');
-      container.querySelectorAll('[data-achievement-preview-id]').forEach(btn=>{
-        btn.addEventListener('click',()=>openAchievementReveal(btn.dataset.achievementPreviewId,uid));
-      });
+      container.innerHTML=featured.map(item=>'<button type="button" class="profile-achievement-mini-clean" data-achievement-preview-id="'+escapeHtml(item.id)+'" aria-label="'+escapeHtml(item.name)+'" title="'+escapeHtml(item.name)+'"><img src="'+escapeHtml(item.asset)+'" alt="'+escapeHtml(item.name)+'" loading="lazy" decoding="async"></button>').join('');
+      const stateMap=new Map(states.map(item=>[item.id,item]));
+      container.querySelectorAll('[data-achievement-preview-id]').forEach(btn=>btn.addEventListener('click',()=>{const achievement=stateMap.get(btn.dataset.achievementPreviewId);if(achievement) openAchievementReveal(achievement,false);}));
     }
 
     function renderPodium(ranking) {
@@ -5207,6 +5246,12 @@
     document.getElementById('open-profile-btn').addEventListener('click', () => {
       if (currentUser) openProfileHub(currentUser.uid);
       else showToast('Faça login para abrir seu perfil.', 'info');
+    });
+
+    document.getElementById('profile-achievement-view-all')?.addEventListener('click',()=>{
+      if(!currentUser){showToast('Faça login para ver suas conquistas.','info');return;}
+      openProfileHub(currentUser.uid);
+      document.getElementById('profile-achievements-toggle')?.click();
     });
     document.getElementById('close-profile-modal').addEventListener('click', closeProfileHub);
     document.getElementById('profile-modal').addEventListener('click', (event) => {
