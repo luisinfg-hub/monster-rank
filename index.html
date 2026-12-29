@@ -2496,7 +2496,7 @@
 
       const activate=(index)=>{
         activeIndex=Math.max(0,Math.min(pages.length-1,index));
-        track.style.transform=`translate3d(-${activeIndex*100}%,0,0)`;
+        track.style.transform=`translate3d(-${activeIndex*track.clientWidth}px,0,0)`;
         const nav=document.getElementById('app-tabs-nav');
         nav?.style.setProperty('--tab-index',String(activeIndex));
         buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===activeIndex));
