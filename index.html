@@ -1768,6 +1768,27 @@
     .achievement-reveal-card::-webkit-scrollbar{width:0;height:0;}
     .achievement-reveal-art{object-fit:contain;background:#09090b;max-height:56dvh;}
     @media(max-width:639px){.achievement-reveal-card{width:calc(100vw - 24px);max-height:calc(100dvh - 26px);}.achievement-reveal-art{max-height:48dvh;}}
+
+    .social-media-picker{margin-top:9px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:linear-gradient(180deg,#111115,#0c0c0f);box-shadow:0 16px 38px rgba(0,0,0,.22);}
+    .social-media-picker.hidden{display:none!important;}
+    .social-media-picker-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;}
+    .social-media-picker-tab{min-width:82px;height:32px;padding:0 12px;border:1px solid transparent;border-radius:999px;background:transparent;color:#8b8b95;font-size:12px;font-weight:900;}
+    .social-media-picker-tab.active{color:#fff;background:rgba(57,255,20,.07);border-color:rgba(57,255,20,.22);}
+    .social-media-search-row{width:100%;margin-bottom:9px;}
+    .social-media-search{width:100%;height:38px;border:1px solid #26262b;border-radius:19px;background:#09090b;color:#fff;padding:0 13px;font-size:12px;outline:none;}
+    .social-media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:300px;overflow:auto;}
+    .social-media-item{width:100%;aspect-ratio:1/1;min-width:0;padding:3px;border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,.07);background:#0a0a0d;cursor:pointer;}
+    .social-media-item img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px;background:#09090b;}
+    .social-media-empty{grid-column:1/-1;min-height:80px;display:flex;align-items:center;justify-content:center;text-align:center;color:#71717a;font-size:12px;padding:12px;}
+    .social-media-attribution{margin-top:7px;text-align:right;font-size:12px;color:#71717a;}
+    .social-media-selected-image{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px;background:#09090b;}
+    .feed-post-media-wrap{width:min(560px,100%);border-radius:16px;overflow:hidden;background:#09090b;}
+    .feed-post-sticker{display:block;width:min(300px,100%);height:auto;max-height:360px;object-fit:contain;background:transparent;}
+    .feed-post-gif{object-fit:contain;background:#09090b;}
+    .profile-section-title-with-icon{display:flex;align-items:center;gap:8px;min-width:0;}
+    .profile-media-universal-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:#39ff14;flex:0 0 auto;}
+    .profile-media-universal-icon svg{width:18px;height:18px;display:block;}
+    @media(max-width:639px){.social-media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:320px;}}
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -2125,6 +2146,20 @@
                   </button>
                 </div>
                 <input type="file" accept="image/*" class="hidden" data-social-photo-input>
+                <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.8 2.3-2.3L21 18"></path></svg>
+                  Mídia
+                </button>
+              </div>
+              <div class="social-media-picker hidden" data-social-media-picker>
+                <div class="social-media-picker-tabs">
+                  <button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button>
+                  <button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button>
+                  <button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button>
+                </div>
+                <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
+                <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
+                <div class="social-media-attribution">Powered by GIPHY</div>
               </div>
               <div class="social-composer-editor">
                 <div class="social-composer-photo" data-social-photo-preview>
@@ -2212,6 +2247,20 @@
                   </button>
                 </div>
                 <input type="file" accept="image/*" class="hidden" data-social-photo-input>
+                <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.8 2.3-2.3L21 18"></path></svg>
+                  Mídia
+                </button>
+              </div>
+              <div class="social-media-picker hidden" data-social-media-picker>
+                <div class="social-media-picker-tabs">
+                  <button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button>
+                  <button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button>
+                  <button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button>
+                </div>
+                <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
+                <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
+                <div class="social-media-attribution">Powered by GIPHY</div>
               </div>
               <div class="social-composer-editor">
                 <div class="social-composer-photo" data-social-photo-preview>
@@ -2303,6 +2352,20 @@
                   </button>
                 </div>
                 <input type="file" accept="image/*" class="hidden" data-social-photo-input>
+                <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.8 2.3-2.3L21 18"></path></svg>
+                  Mídia
+                </button>
+              </div>
+              <div class="social-media-picker hidden" data-social-media-picker>
+                <div class="social-media-picker-tabs">
+                  <button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button>
+                  <button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button>
+                  <button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button>
+                </div>
+                <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
+                <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
+                <div class="social-media-attribution">Powered by GIPHY</div>
               </div>
               <div class="social-composer-editor">
                 <div class="social-composer-photo" data-social-photo-preview>
@@ -4209,7 +4272,7 @@
                     ${isOwner?'<button data-delete-id="'+escapeHtml(entry.id)+'" data-delete-flavor="post" class="delete-entry-btn p-1 rounded-lg text-gray-600 hover:text-red-400 transition shrink-0" title="Apagar publicação" aria-label="Apagar publicação">×</button>':''}
                   </div>
                   ${entry.postText?`<p class="text-sm leading-6 text-gray-200 mt-3 whitespace-pre-wrap break-words">${escapeHtml(entry.postText)}</p>`:''}
-                  ${entry.postImage?`<img src="${escapeHtml(entry.postImage)}" alt="Imagem da publicação de ${escapeHtml(name)}" loading="lazy" decoding="async" class="feed-post-media mt-3">`:''}
+                  ${renderPostMedia(entry,name)}
                   ${socialActions(entry)}
                 </div>
               </div>
@@ -4293,37 +4356,40 @@
       setupFeedObserver();
     }
 
-    async function createFeedPost(text,imageData=''){
+    function renderPostMedia(entry,name='publicação'){
+      const mediaType=entry?.postMediaType||'';
+      if(mediaType==='sticker'&&entry.postMediaStickerId){
+        return '<div class="feed-post-media-wrap mt-3">'+getCommentStickerPreviewHtml(entry.postMediaStickerId,'feed-post-sticker')+'</div>';
+      }
+      const mediaData=entry?.postMediaData||entry?.postMediaGiphyUrl||'';
+      if(mediaData){
+        const alt=mediaType==='giphy'?(entry.postMediaGiphyType==='stickers'?'Sticker do GIPHY':'GIF do GIPHY'):'Mídia da publicação';
+        return '<img src="'+escapeHtml(mediaData)+'" alt="'+escapeHtml(alt)+' de '+escapeHtml(name)+'" loading="lazy" decoding="async" class="feed-post-media mt-3 '+(mediaType==='giphy'?'feed-post-gif':'')+'">';
+      }
+      if(entry?.postImage){return '<img src="'+escapeHtml(entry.postImage)+'" alt="Imagem da publicação de '+escapeHtml(name)+'" loading="lazy" decoding="async" class="feed-post-media mt-3">';}
+      return '';
+    }
+
+    async function createFeedPost(text,imageData='',media={}){
       if(!currentUser){showToast('Faça login para publicar.','error');return false;}
       const clean=String(text||'').trim().slice(0,280);
       const image=String(imageData||'');
-      if(!clean&&!image){showToast('Escreva algo ou escolha uma foto antes de publicar.','info');return false;}
+      const mediaType=String(media?.type||'');
+      const mediaData=String(media?.data||'');
+      const stickerId=String(media?.stickerId||'');
+      const giphyType=String(media?.giphyType||'');
+      const giphyUrl=String(media?.giphyUrl||'');
+      if(!clean&&!image&&!mediaData&&!stickerId){showToast('Escreva algo ou escolha uma mídia antes de publicar.','info');return false;}
       const entriesCol=collection(db,'artifacts',appId,'public','data','entries');
       const date=getTodayISO();
       try{
-        await addDoc(entriesCol,{
-          uid:currentUser.uid,
-          userName:allProfiles[currentUser.uid]?.displayName||currentUser.displayName||'Competidor',
-          userPhoto:allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'',
-          type:'post',
-          postText:clean,
-          postImage:image,
-          date,
-          year:String(date).slice(0,4),
-          reactions:{},
-          likes:{},
-          commentCount:0,
-          createdAt:Date.now()
-        });
+        await addDoc(entriesCol,{uid:currentUser.uid,userName:allProfiles[currentUser.uid]?.displayName||currentUser.displayName||'Competidor',userPhoto:allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'',type:'post',postText:clean,postImage:image,postMediaType:mediaType,postMediaData:mediaData,postMediaStickerId:stickerId,postMediaGiphyType:giphyType,postMediaGiphyUrl:giphyUrl,date,year:String(date).slice(0,4),reactions:{},likes:{},commentCount:0,createdAt:Date.now()});
         showToast('Publicação enviada. ✨','success');
         resetFeedPagination({render:true});
         await loadFeedPage();
+        renderAll();
         return true;
-      }catch(err){
-        console.error('Erro ao publicar no feed:',err);
-        showToast(`Não foi possível publicar: ${err?.code||err?.message||'erro desconhecido'}`,'error');
-        return false;
-      }
+      }catch(err){console.error('Erro ao publicar no feed:',err);showToast('Não foi possível publicar: '+(err?.code||err?.message||'erro desconhecido'),'error');return false;}
     }
 
     // Adicionar novo registro
@@ -4804,19 +4870,11 @@
         const items=[];
         const seen=new Set();
 
-        // Fotos publicadas no próprio perfil.
-        allEntries.filter(entry=>entry.uid===uid&&entry.postImage).forEach(entry=>{
-          const id='post_'+entry.id;
-          if(seen.has(id)) return;
-          seen.add(id);
-          items.push({
-            id,
-            type:'photo',
-            data:entry.postImage,
-            createdAt:entry.createdAt||0,
-            label:'Publicação',
-            entryId:entry.id
-          });
+        // Mídias publicadas pelo próprio perfil.
+        allEntries.filter(entry=>entry.uid===uid&&(entry.postImage||entry.postMediaData||entry.postMediaStickerId)).forEach(entry=>{
+          const id='post_'+entry.id;if(seen.has(id)) return;seen.add(id);
+          const mediaType=entry.postMediaType||'';
+          items.push({id,type:mediaType==='sticker'?'sticker':mediaType==='giphy'?'giphy':'photo',data:entry.postMediaData||entry.postMediaGiphyUrl||entry.postImage||'',stickerId:entry.postMediaStickerId||'',giphyType:entry.postMediaGiphyType||'',giphyUrl:entry.postMediaGiphyUrl||'',createdAt:entry.createdAt||0,label:mediaType==='sticker'?'Figurinha':mediaType==='giphy'?(entry.postMediaGiphyType==='stickers'?'Sticker GIPHY':'GIF GIPHY'):'Publicação',entryId:entry.id});
         });
 
         // Comentários: a subcoleção já possui leitura autenticada nas regras atuais.
@@ -4978,7 +5036,7 @@
             </div>`
           : `<div class="mt-3">
               ${entry.postText?`<p class="text-sm leading-6 text-gray-200 whitespace-pre-wrap break-words">${escapeHtml(entry.postText)}</p>`:''}
-              ${entry.postImage?`<img src="${escapeHtml(entry.postImage)}" alt="Imagem da publicação" loading="lazy" decoding="async" class="feed-post-media mt-3">`:''}
+              ${renderPostMedia(entry,name)}
             </div>`;
 
         return `<article class="feed-card-compact ${isAchievement ? 'feed-achievement-post' : ''} ${isPinned ? 'border-[#39ff14]/45 shadow-[0_0_22px_rgba(57,255,20,.06)]' : 'border-[#26262b]'} bg-[#0b0b0c] border rounded-2xl p-3.5" data-profile-post-id="${escapeHtml(entry.id)}">
@@ -5150,72 +5208,41 @@
       const submit=composer.querySelector('[data-social-submit]');
       const photoInput=composer.querySelector('[data-social-photo-input]');
       const photoPreview=composer.querySelector('[data-social-photo-preview]');
-      const photoImage=composer.querySelector('[data-social-photo-image]');
-      composer._photoData='';
-
-      composer.querySelectorAll('[data-social-post-trigger]').forEach(trigger=>{
-        trigger.addEventListener('click',()=>{
-          if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
-          composer.classList.add('is-open');
-          requestAnimationFrame(()=>input?.focus());
-        });
-      });
-
-      composer.querySelector('[data-social-photo-trigger]')?.addEventListener('click',()=>{
-        if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
-        composer.classList.add('is-open');
-        photoInput?.click();
-      });
-
-      photoInput?.addEventListener('change',async()=>{
-        const file=photoInput.files?.[0];
-        if(!file) return;
-        try{
-          showToast('Otimizando foto…','info');
-          composer._photoData=await compressFeedImage(file);
-          if(photoImage) photoImage.src=composer._photoData;
-          photoPreview?.classList.add('is-visible');
-          composer.classList.add('is-open');
-        }catch(err){
-          composer._photoData='';
-          if(photoInput) photoInput.value='';
-          photoPreview?.classList.remove('is-visible');
-          showToast(err?.message||'Não foi possível preparar a foto.','error');
-        }
-      });
-
-      composer.querySelector('[data-social-photo-remove]')?.addEventListener('click',()=>{
-        composer._photoData='';
-        if(photoInput) photoInput.value='';
-        if(photoImage) photoImage.src='';
-        photoPreview?.classList.remove('is-visible');
-      });
-
-      composer.querySelector('[data-social-launch]')?.addEventListener('click',()=>{
-        if(!currentUser){showToast('Faça login com o Google para lançar uma bebida.','info');return;}
-        openRegisterModal();
-      });
-
-      input?.addEventListener('input',()=>{
-        if(count) count.textContent=`${input.value.length}/280`;
-      });
-
+      const mediaPicker=composer.querySelector('[data-social-media-picker]');
+      const mediaGrid=composer.querySelector('[data-social-media-grid]');
+      const mediaSearch=composer.querySelector('[data-social-media-search]');
+      composer._photoData='';composer._mediaType='';composer._mediaData='';composer._stickerId='';composer._giphyType='';composer._giphyUrl='';
+      const clearPhoto=()=>{composer._photoData='';if(photoInput)photoInput.value='';};
+      const clearMedia=()=>{composer._mediaType='';composer._mediaData='';composer._stickerId='';composer._giphyType='';composer._giphyUrl='';};
+      const renderSelected=()=>{
+        if(!photoPreview)return;
+        let html='';
+        if(composer._mediaType==='sticker')html=getCommentStickerPreviewHtml(composer._stickerId,'social-media-selected-image');
+        else if(composer._mediaData)html='<img src="'+escapeHtml(composer._mediaData)+'" alt="Mídia selecionada" class="social-media-selected-image">';
+        else if(composer._photoData)html='<img src="'+escapeHtml(composer._photoData)+'" alt="Prévia da foto da publicação">';
+        if(!html){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');return;}
+        photoPreview.innerHTML=html+'<button type="button" class="social-composer-photo-remove" data-social-media-remove aria-label="Remover mídia">×</button>';photoPreview.classList.add('is-visible');
+        photoPreview.querySelector('[data-social-media-remove]')?.addEventListener('click',()=>{clearPhoto();clearMedia();mediaPicker?.classList.add('hidden');renderSelected();});
+      };
+      const renderMine=()=>{if(mediaGrid)mediaGrid.innerHTML=COMMENT_STICKERS.map(s=>'<button type="button" class="social-media-item" data-social-local-sticker="'+escapeHtml(s.id)+'" title="'+escapeHtml(s.label)+'"><img src="'+escapeHtml(s.src)+'" alt="'+escapeHtml(s.label)+'" loading="lazy" decoding="async"></button>').join('');};
+      const renderRemote=async(type)=>{if(!mediaGrid)return;mediaGrid.innerHTML='<div class="social-media-empty">Buscando…</div>';try{const items=await searchGiphy(type,mediaSearch?.value||'reaction');mediaGrid.innerHTML=giphySearchMarkup(type,items).replaceAll('feed-giphy-item','social-media-item');}catch(err){console.error('GIPHY post:',err);mediaGrid.innerHTML='<div class="social-media-empty">Não consegui carregar o GIPHY agora.</div>';}};
+      const renderPicker=async()=>{const active=mediaPicker?.querySelector('.social-media-picker-tab.active')?.dataset.socialMediaTab||'mine';if(active==='mine')renderMine();else await renderRemote(active);};
+      composer.querySelectorAll('[data-social-post-trigger]').forEach(trigger=>trigger.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}composer.classList.add('is-open');requestAnimationFrame(()=>input?.focus());}));
+      composer.querySelector('[data-social-photo-trigger]')?.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}clearMedia();composer.classList.add('is-open');photoInput?.click();});
+      composer.querySelector('[data-social-media-trigger]')?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}composer.classList.add('is-open');mediaPicker?.classList.toggle('hidden');if(!mediaPicker?.classList.contains('hidden'))await renderPicker();});
+      photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;try{showToast('Otimizando foto…','info');composer._photoData=await compressFeedImage(file);clearMedia();renderSelected();}catch(err){clearPhoto();renderSelected();showToast(err?.message||'Não foi possível preparar a foto.','error');}});
+      composer.querySelectorAll('[data-social-media-tab]').forEach(tab=>tab.addEventListener('click',async()=>{composer.querySelectorAll('[data-social-media-tab]').forEach(item=>item.classList.toggle('active',item===tab));if(mediaSearch)mediaSearch.value='';await renderPicker();}));
+      mediaSearch?.addEventListener('input',()=>{const active=mediaPicker?.querySelector('.social-media-picker-tab.active')?.dataset.socialMediaTab||'mine';if(active==='mine')return;clearTimeout(giphySearchTimer);giphySearchTimer=setTimeout(()=>renderPicker(),350);});
+      mediaPicker?.addEventListener('click',event=>{const local=event.target.closest('[data-social-local-sticker]');const remote=event.target.closest('[data-giphy-url]');if(!local&&!remote)return;clearPhoto();if(local){const s=getCommentSticker(local.dataset.socialLocalSticker);if(!s)return;composer._mediaType='sticker';composer._mediaData=s.src;composer._stickerId=s.id;composer._giphyType='';composer._giphyUrl='';}else{composer._mediaType='giphy';composer._mediaData=remote.dataset.giphyUrl||'';composer._stickerId='';composer._giphyType=remote.dataset.giphyType||'gifs';composer._giphyUrl=remote.dataset.giphyUrl||'';}mediaPicker?.classList.add('hidden');renderSelected();});
+      input?.addEventListener('input',()=>{if(count)count.textContent=input.value.length+'/280';});
       submit?.addEventListener('click',async()=>{
         if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
         const text=String(input?.value||'').trim();
         const imageData=String(composer._photoData||'');
-        if(!text&&!imageData){input?.focus();return;}
-        submit.disabled=true;
-        const success=await createFeedPost(text,imageData);
-        if(success){
-          if(input) input.value='';
-          if(count) count.textContent='0/280';
-          composer._photoData='';
-          if(photoInput) photoInput.value='';
-          if(photoImage) photoImage.src='';
-          photoPreview?.classList.remove('is-visible');
-          composer.classList.remove('is-open');
-        }
+        const media={type:composer._mediaType||'',data:composer._mediaData||'',stickerId:composer._stickerId||'',giphyType:composer._giphyType||'',giphyUrl:composer._giphyUrl||''};
+        if(!text&&!imageData&&!media.data&&!media.stickerId){input?.focus();return;}
+        submit.disabled=true;const success=await createFeedPost(text,imageData,media);
+        if(success){if(input)input.value='';if(count)count.textContent='0/280';clearPhoto();clearMedia();if(photoPreview){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');}mediaPicker?.classList.add('hidden');composer.classList.remove('is-open');}
         submit.disabled=false;
       });
     });
