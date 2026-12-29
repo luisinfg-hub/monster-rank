@@ -366,48 +366,57 @@
         width:100%;
         margin:0 0 18px!important;
         z-index:20;
-        padding:8px;
-        border-radius:17px;
+        padding:9px;
+        border-radius:18px;
         background:rgba(10,10,12,.98);
         border-color:rgba(255,255,255,.11);
         box-shadow:0 10px 24px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.045);
       }
       .app-tab-page[data-tab-page="1"] .social-composer-main{
         display:grid;
-        grid-template-columns:34px minmax(0,1fr) auto auto;
-        gap:7px;
+        grid-template-columns:34px minmax(0,1fr);
+        gap:8px;
         align-items:center;
       }
-      .app-tab-page[data-tab-page="1"] .social-composer-avatar{width:34px;height:34px;}
+      .app-tab-page[data-tab-page="1"] .social-composer-avatar{
+        width:34px;
+        height:34px;
+      }
       .app-tab-page[data-tab-page="1"] .social-composer-prompt{
-        min-height:34px;
+        min-height:36px;
         padding:0 12px;
         font-size:11px;
       }
       .app-tab-page[data-tab-page="1"] .social-composer-actions{
-        display:contents;
+        grid-column:1 / -1;
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:6px;
+        width:100%;
+        margin-top:1px;
+        padding-top:7px;
+        border-top:1px solid rgba(255,255,255,.055);
       }
       .app-tab-page[data-tab-page="1"] .social-composer-actions .social-composer-btn{
-        width:auto;
+        width:100%;
         min-width:0;
         height:32px;
-        padding:0 9px;
+        padding:0 6px;
         border-radius:10px;
-        font-size:8px;
+        font-size:8.5px;
         white-space:nowrap;
       }
       .app-tab-page[data-tab-page="1"] .social-composer-actions .social-composer-btn:first-child{
-        display:none;
+        display:inline-flex;
       }
       .app-tab-page[data-tab-page="1"] .social-composer-actions .social-composer-btn.launch{
-        padding:0 10px;
+        padding:0 6px;
       }
-      .app-tab-page[data-tab-page="1"] .social-composer-editor{margin-top:8px;}
+      .app-tab-page[data-tab-page="1"] .social-composer-editor{
+        margin-top:8px;
+      }
       .app-tab-page[data-tab-page="1"] .social-composer.is-open{
         box-shadow:0 16px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.045);
-      }
-      .app-tab-page[data-tab-page="1"] .social-composer.is-open .social-composer-main{
-        grid-template-columns:34px minmax(0,1fr) auto auto;
       }
     }
 
