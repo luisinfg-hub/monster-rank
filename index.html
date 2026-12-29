@@ -3820,8 +3820,8 @@
           const secret=card.classList.contains('secret');
           const show=filter==='all'||(filter==='unlocked'&&unlocked)||(filter==='locked'&&!unlocked&&!secret)||(filter==='secret'&&secret);
           card.style.display=show?'':'none';
-        }));
-      });
+        });
+      }));
       container.querySelector('#public-profile-entries-toggle')?.addEventListener('click',()=>{
         const el=container.querySelector('#public-profile-older-entries');
         const btn=container.querySelector('#public-profile-entries-toggle');
