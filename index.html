@@ -355,6 +355,25 @@
       .app-tab-page.is-active{display:block;}
       .app-tab-page:not(.is-active){pointer-events:none;}
 
+      /* Mobile: composer sempre participa do fluxo normal da aba.
+         Nada de fixed/sticky: nunca sobrepõe cards, outras abas ou a navegação. */
+      .social-composer{
+        position:relative!important;
+        top:auto!important;
+        right:auto!important;
+        bottom:auto!important;
+        left:auto!important;
+        transform:none!important;
+        width:100%!important;
+        max-width:none!important;
+        margin:0 0 18px!important;
+        z-index:18!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer{
+        position:relative!important;
+        top:auto!important;
+      }
+
       /* Feed mobile: o composer faz parte do fluxo do Feed.
          Ele fica no topo do Feed, mas nunca sai da página para sobrepor outras abas. */
       .app-tab-page[data-tab-page="1"] .page-inner{
