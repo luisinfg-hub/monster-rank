@@ -1825,6 +1825,24 @@
     .profile-name-clean,.profile-handle-clean{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important;word-break:break-word!important;}
     .profile-details-link-bottom{display:inline-flex!important;margin-top:10px!important;padding:0!important;}
     @media(max-width:639px){.social-composer{padding:7px 8px!important;border-radius:999px!important;}.social-composer-main{grid-template-columns:34px minmax(0,1fr) auto!important;gap:7px!important;}.social-composer-avatar{width:34px!important;height:34px!important;}.social-composer-input{height:34px!important;font-size:12px!important;padding:0 11px!important;}.social-composer-actions{gap:4px!important;}.social-composer-publish{min-width:63px!important;padding:0 9px!important;}.social-launch-round{width:34px!important;height:34px!important;min-width:34px!important;}.profile-name-clean{font-size:26px!important;line-height:1.05!important;}.profile-handle-clean{font-size:12px!important;}}
+
+    /* Composer compacto — referência mobile */
+    .social-composer{width:min(680px,100%);margin-left:auto!important;margin-right:auto!important;padding:6px 7px!important;min-height:48px!important;}
+    .social-composer-main{grid-template-columns:34px minmax(0,1fr) auto!important;gap:7px!important;}
+    .social-composer-avatar{width:34px!important;height:34px!important;}
+    .social-composer-input{height:34px!important;line-height:34px!important;padding:0 12px!important;font-size:12px!important;}
+    .social-composer-actions{gap:3px!important;}
+    .social-composer-btn{width:28px!important;height:28px!important;min-width:28px!important;}
+    .social-composer-publish{min-width:62px!important;height:28px!important;padding:0 9px!important;font-size:11px!important;}
+    .social-launch-round{width:34px!important;height:34px!important;min-width:34px!important;}
+    .social-launch-round span{font-size:21px!important;}
+    @media(max-width:639px){
+      .social-composer{width:calc(100% - 6px)!important;margin-left:auto!important;margin-right:auto!important;}
+      .social-composer-main{grid-template-columns:33px minmax(0,1fr) auto!important;gap:6px!important;}
+      .social-composer-avatar{width:33px!important;height:33px!important;}
+      .social-composer-input{height:33px!important;font-size:12px!important;}
+      .social-media-picker{border-radius:14px!important;padding:9px!important;}
+    }
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -4524,7 +4542,11 @@
       if(!container) return;
       const states=getAchievementStates(uid,stats).filter(item=>item.unlocked);
       if(!states.length){container.innerHTML='<div class="profile-achievement-empty-clean">Nenhuma conquista desbloqueada ainda.</div>';return;}
-      const featured=states.slice(-5).reverse();
+      const profilePins=Array.isArray(allProfiles[uid]?.achievementPins)?allProfiles[uid].achievementPins:[];
+      const pinned=profilePins.map(id=>states.find(item=>item.id===id)).filter(Boolean);
+      const pinnedIds=new Set(pinned.map(item=>item.id));
+      const latest=states.filter(item=>!pinnedIds.has(item.id)).slice(-4).reverse();
+      const featured=[...pinned,...latest].slice(0,4);
       container.innerHTML=featured.map(item=>'<button type="button" class="profile-achievement-mini-clean" data-achievement-preview-id="'+escapeHtml(item.id)+'" aria-label="'+escapeHtml(item.name)+'" title="'+escapeHtml(item.name)+'"><img src="'+escapeHtml(item.asset)+'" alt="'+escapeHtml(item.name)+'" loading="lazy" decoding="async"></button>').join('');
       const stateMap=new Map(states.map(item=>[item.id,item]));
       container.querySelectorAll('[data-achievement-preview-id]').forEach(btn=>btn.addEventListener('click',()=>{const achievement=stateMap.get(btn.dataset.achievementPreviewId);if(achievement) openAchievementReveal(achievement,false);}));
@@ -5210,6 +5232,7 @@
       const renderPicker=async()=>{const active=mediaPicker?.querySelector('.social-media-picker-tab.active')?.dataset.socialMediaTab||'mine';if(active==='mine')renderMine();else await renderRemote(active);};
       input?.addEventListener('input',syncPublishState);
       composer.querySelector('[data-social-media-trigger]')?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}mediaPicker?.classList.toggle('hidden');if(!mediaPicker?.classList.contains('hidden'))await renderPicker();});
+      composer.querySelector('[data-social-launch]')?.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para lançar uma bebida.','info');return;}openRegisterModal();});
       composer.querySelector('[data-social-photo-trigger]')?.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}photoInput?.click();});
       photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;try{showToast('Otimizando foto…','info');composer._photoData=await compressFeedImage(file);clearMedia();mediaPicker?.classList.add('hidden');renderSelected();}catch(err){clearPhoto();renderSelected();showToast(err?.message||'Não foi possível preparar a foto.','error');}});
       composer.querySelectorAll('[data-social-media-tab]').forEach(tab=>tab.addEventListener('click',async()=>{composer.querySelectorAll('[data-social-media-tab]').forEach(item=>item.classList.toggle('active',item===tab));if(mediaSearch)mediaSearch.value='';await renderPicker();}));
@@ -5250,7 +5273,10 @@
     document.getElementById('profile-achievement-view-all')?.addEventListener('click',()=>{
       if(!currentUser){showToast('Faça login para ver suas conquistas.','info');return;}
       openProfileHub(currentUser.uid);
-      document.getElementById('profile-achievements-toggle')?.click();
+      const toggle=document.getElementById('profile-achievements-toggle');
+      const allAchievements=document.getElementById('profile-all-achievements');
+      if(toggle&&allAchievements&&allAchievements.classList.contains('is-collapsed')) toggle.click();
+      if(toggle) toggle.textContent='Todas as conquistadas';
     });
     document.getElementById('close-profile-modal').addEventListener('click', closeProfileHub);
     document.getElementById('profile-modal').addEventListener('click', (event) => {
