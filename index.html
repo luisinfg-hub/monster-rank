@@ -3941,7 +3941,7 @@
           });
         });
 
-        const snap=await getDocs(query(collectionGroup(db,'comments'),where('uid','==',uid),limit(200)));
+        const snap=await getDocs(query(collectionGroup(db,'comments'),where('uid','==',uid),limit(500)));
         snap.docs.forEach(docSnap=>{
           const data=docSnap.data()||{};
           if(!data.attachmentType||!data.attachmentData) return;
