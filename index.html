@@ -3724,9 +3724,11 @@
               <h3>Informações completas</h3>
               <span class="public-instagram-count">Detalhes</span>
             </div>
+
             <div class="profile-main-grid">
               <div class="min-w-0">
                 \${monthChart}
+
                 <section class="profile-section mt-4">
                   <div class="flex items-end justify-between gap-4 mb-3">
                     <div>
@@ -3736,14 +3738,17 @@
                     <span class="text-xs text-gray-500">\${stats.total} no total</span>
                   </div>
                   <div class="profile-history-scroll">\${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>
+                  \${olderRows?'<div id="public-profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">'+olderRows+'</div><div class="mt-3 text-center"><button type="button" id="public-profile-entries-toggle" class="profile-inline-action">Ver mais ('+olderEntries.length+')</button></div>':''}
                 </section>
               </div>
+
               <aside class="profile-side-stack">
                 <section class="profile-section">
                   <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p>
                   <h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>
                   \${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}
                 </section>
+
                 <section class="profile-section">
                   <div class="flex items-center justify-between gap-3 mb-3">
                     <div>
@@ -3754,9 +3759,41 @@
                   </div>
                   <div class="grid grid-cols-2 gap-2.5">\${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div>
                 </section>
+
+                <section class="profile-section">
+                  <div class="flex items-center justify-between gap-3 mb-3">
+                    <div>
+                      <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Gasto</p>
+                      <h4 class="font-display text-xl font-bold text-white">Comparativos</h4>
+                    </div>
+                    <p class="text-sm font-bold text-emerald-300">\${formatBRL(stats.spent)}</p>
+                  </div>
+                  \${currentComparisonHtml}
+                  \${nextComparisonHtml}
+                  \${previousComparisons.length?'<div class="mt-3 text-center"><button type="button" id="public-profile-comparisons-toggle" class="profile-inline-action">Ver anteriores ('+previousComparisons.length+')</button></div><div id="public-profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">'+previousComparisonRows+'</div>':''}
+                </section>
               </aside>
             </div>
-          </section>
+
+            <section class="profile-section mt-5">
+              <div class="flex items-end justify-between gap-3 mb-3">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas</p>
+                  <h4 class="font-display text-xl sm:text-2xl font-bold text-white">Todas as conquistas</h4>
+                </div>
+                <span class="text-xs text-gray-500">\${unlockedCount}/38</span>
+              </div>
+
+              <div class="achievement-filter-row" role="tablist" aria-label="Filtrar conquistas">
+                <button type="button" class="achievement-filter-btn is-active" data-public-achievement-filter="all">Todas</button>
+                <button type="button" class="achievement-filter-btn" data-public-achievement-filter="unlocked">Desbloqueadas</button>
+                <button type="button" class="achievement-filter-btn" data-public-achievement-filter="locked">Bloqueadas</button>
+                <button type="button" class="achievement-filter-btn" data-public-achievement-filter="secret">Secretas</button>
+              </div>
+
+              <div id="public-profile-achievement-grid" class="achievement-grid mt-3">\${achievementGrid}</div>
+            </section>
+          </section></section>
 
           <section class="public-instagram-section">
             <div class="public-instagram-section-head">
@@ -3774,6 +3811,32 @@
         const willOpen=details.classList.contains('hidden');
         details.classList.toggle('hidden',!willOpen);
         if(willOpen) details.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      container.querySelectorAll('[data-public-achievement-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+        container.querySelectorAll('[data-public-achievement-filter]').forEach(item=>item.classList.toggle('is-active',item===btn));
+        const filter=btn.dataset.publicAchievementFilter||'all';
+        container.querySelectorAll('#public-profile-achievement-grid .achievement-card').forEach(card=>{
+          const unlocked=card.dataset.unlocked==='true';
+          const secret=card.classList.contains('secret');
+          const show=filter==='all'||(filter==='unlocked'&&unlocked)||(filter==='locked'&&!unlocked&&!secret)||(filter==='secret'&&secret);
+          card.style.display=show?'':'none';
+        });
+      });
+      container.querySelector('#public-profile-entries-toggle')?.addEventListener('click',()=>{
+        const el=container.querySelector('#public-profile-older-entries');
+        const btn=container.querySelector('#public-profile-entries-toggle');
+        if(!el||!btn) return;
+        const collapsed=el.classList.toggle('is-collapsed');
+        btn.textContent=collapsed?'Ver mais ('+olderEntries.length+')':'Mostrar menos';
+        el.style.maxHeight=collapsed?'0':el.scrollHeight+'px';
+      });
+      container.querySelector('#public-profile-comparisons-toggle')?.addEventListener('click',()=>{
+        const el=container.querySelector('#public-profile-comparison-history');
+        const btn=container.querySelector('#public-profile-comparisons-toggle');
+        if(!el||!btn) return;
+        const collapsed=el.classList.toggle('is-collapsed');
+        btn.textContent=collapsed?'Ver anteriores ('+previousComparisons.length+')':'Ocultar anteriores';
+        el.style.maxHeight=collapsed?'0':el.scrollHeight+'px';
       });
       container.querySelectorAll('[data-public-achievement-id]').forEach(btn=>{
         const achievement=publicUnlocked.find(a=>a.id===btn.dataset.publicAchievementId);
