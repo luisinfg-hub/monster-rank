@@ -1595,6 +1595,61 @@
       }
     }
 
+    .ranking-kpi-row{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+    }
+    .ranking-kpi-row .stats-glass-card{
+      min-width:0;
+    }
+    .ranking-kpi-row .stats-value{
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    @media(max-width:639px){
+      .ranking-kpi-row{gap:7px;}
+      .ranking-kpi-row .stats-glass-card{
+        min-height:76px!important;
+        padding:10px 8px!important;
+        border-radius:15px!important;
+        gap:7px!important;
+        flex-direction:column!important;
+        align-items:flex-start!important;
+        justify-content:center!important;
+      }
+      .ranking-kpi-row .stats-icon{
+        width:28px!important;
+        height:28px!important;
+        border-radius:9px!important;
+        flex:0 0 auto!important;
+      }
+      .ranking-kpi-row .stats-icon svg{
+        width:15px!important;
+        height:15px!important;
+      }
+      .ranking-kpi-row .stats-icon img{
+        width:19px!important;
+        height:19px!important;
+      }
+      .ranking-kpi-row .stats-label{
+        font-size:8px!important;
+        letter-spacing:.10em!important;
+        white-space:nowrap!important;
+        overflow:hidden!important;
+        text-overflow:ellipsis!important;
+        width:100%!important;
+      }
+      .ranking-kpi-row .stats-value{
+        font-size:20px!important;
+        margin-top:2px!important;
+        line-height:.95!important;
+        max-width:100%!important;
+      }
+      .ranking-kpi-row .stats-unit{font-size:11px!important;}
+    }
+
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -1958,18 +2013,18 @@
             </section>
 
             <!-- Estatísticas gerais -->
-            <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <section class="ranking-kpi-row">
               <div class="stats-glass-card">
-                <div class="stats-icon green"><img src="monster-can.webp" alt="Latas" class="h-10 w-8 object-contain mix-blend-screen"/></div>
-                <div><p class="stats-label">Latas no geral</p><p class="stats-value"><span id="stat-total-cans">0</span></p></div>
+                <div class="stats-icon cyan"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 6.9-6.5 11.25a6.5 6.5 0 0013 0C18.5 10.15 12 3.25 12 3.25z"/></svg></div>
+                <div class="min-w-0"><p class="stats-label">Litros</p><p class="stats-value"><span id="stat-total-liters">0,0</span> <span class="stats-unit">L</span></p></div>
               </div>
               <div class="stats-glass-card">
-                <div class="stats-icon cyan"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 6.9-6.5 11.25a6.5 6.5 0 0013 0C18.5 10.15 12 3.25 12 3.25z"/></svg></div>
-                <div><p class="stats-label">Litros estimados</p><p class="stats-value"><span id="stat-total-liters">0,0</span> <span class="stats-unit">L</span></p></div>
+                <div class="stats-icon green"><img src="monster-podium.webp" alt="Sabor mais bebido" class="h-8 w-8 object-contain mix-blend-screen"/></div>
+                <div class="min-w-0"><p class="stats-label">Sabor mais bebido</p><p id="stat-top-flavor" class="stats-value truncate">—</p></div>
               </div>
               <div class="stats-glass-card">
-                <div class="stats-icon green"><img src="monster-podium.webp" alt="Sabor" class="h-10 w-10 object-contain mix-blend-screen"/></div>
-                <div class="min-w-0"><p class="stats-label">Sabor + bebida</p><p id="stat-top-flavor" class="stats-value truncate">—</p></div>
+                <div class="stats-icon green"><img src="monster-can.webp" alt="Latas" class="h-8 w-7 object-contain mix-blend-screen"/></div>
+                <div><p class="stats-label">Latas</p><p class="stats-value"><span id="stat-total-cans">0</span></p></div>
               </div>
             </section>
 
