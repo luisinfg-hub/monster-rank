@@ -1632,6 +1632,7 @@
     import {
       getFirestore,
       collection,
+      collectionGroup,
       doc,
       getDoc,
       getDocs,
@@ -1755,6 +1756,9 @@
     let unsubscribeNotifications = null;
     let notifications = [];
     let notificationsPanelOpen = false;
+    let profileMediaItems = [];
+    let profileMediaUid = '';
+    let profileMediaLoading = false;
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -2053,6 +2057,57 @@
       const metaExcluded = new Set(['a29','a30']);
       ctx.baseUnlockedCount = ACHIEVEMENTS.filter(a => !metaExcluded.has(a.id)).filter(a => a.check(ctx)).length;
       return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
+    }
+
+    // Primeiro pacote de figurinhas do Monster Rank.
+    const COMMENT_STICKERS = [
+      {id:'gg',label:'GG',emoji:'👑',bg:'#111318',accent:'#39ff14',text:'GG'},
+      {id:'bora',label:'Bora',emoji:'⚡',bg:'#10141c',accent:'#22d3ee',text:'BORA!'},
+      {id:'brabo',label:'Brabo',emoji:'🔥',bg:'#17100d',accent:'#fb923c',text:'BRABO'},
+      {id:'traiu',label:'Traidor',emoji:'😈',bg:'#180d12',accent:'#ef233c',text:'TRAIU 😈'},
+      {id:'resenha',label:'Resenha',emoji:'😂',bg:'#15120b',accent:'#facc15',text:'RESENHA'},
+      {id:'socorro',label:'Socorro',emoji:'💀',bg:'#111114',accent:'#a78bfa',text:'SOCORRO'},
+      {id:'vitoria',label:'Vitória',emoji:'🏆',bg:'#12100a',accent:'#f59e0b',text:'VITÓRIA'},
+      {id:'monster',label:'Monster',emoji:'⚡',bg:'#0c1510',accent:'#39ff14',text:'MONSTER MODE'}
+    ];
+
+    function getCommentSticker(id){
+      return COMMENT_STICKERS.find(item=>item.id===id)||COMMENT_STICKERS[0];
+    }
+
+    function getCommentStickerDataUrl(id){
+      const s=getCommentSticker(id);
+      const svg=['<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">',
+        '<rect x="8" y="8" width="304" height="204" rx="38" fill="',s.bg,'" stroke="',s.accent,'" stroke-width="8"/>',
+        '<circle cx="76" cy="78" r="34" fill="',s.accent,'" opacity=".14"/>',
+        '<text x="76" y="92" text-anchor="middle" font-size="45">',s.emoji,'</text>',
+        '<text x="160" y="150" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="',s.text.length>8?24:32,'" font-weight="900" letter-spacing="2">',s.text,'</text>',
+        '<rect x="84" y="174" width="152" height="6" rx="3" fill="',s.accent,'" opacity=".65"/></svg>'].join('');
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function getCommentStickerPreviewHtml(id,className=''){
+      const s=getCommentSticker(id);
+      return `<img src="${escapeHtml(getCommentStickerDataUrl(id))}" alt="${escapeHtml(s.label)}" class="${className||'feed-comment-media feed-comment-sticker'}" loading="lazy" decoding="async">`;
+    }
+
+    function readFileAsDataUrl(file){
+      return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result||''));
+        reader.onerror=()=>reject(new Error('Não foi possível ler o arquivo.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function prepareCommentAttachment(file){
+      if(!file) return null;
+      if(!file.type?.startsWith('image/')) throw new Error('Escolha uma foto ou GIF.');
+      if(file.type==='image/gif'){
+        if(file.size>580*1024) throw new Error('Esse GIF ficou grande demais. Escolha um GIF de até 580 KB.');
+        return {type:'gif',data:await readFileAsDataUrl(file)};
+      }
+      return {type:'photo',data:await compressFeedImage(file)};
     }
 
     const ACHIEVEMENT_GOALS = {
