@@ -1101,6 +1101,19 @@
       .profile-media-item{transition:none!important;}
     }
 
+    .feed-giphy-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:7px;}
+    .feed-giphy-tab{height:30px;border:1px solid transparent;border-radius:9px;background:transparent;color:#71717a;font-size:12px;font-weight:900;}
+    .feed-giphy-tab.active{border-color:rgba(57,255,20,.22);background:rgba(57,255,20,.07);color:#fff;}
+    .feed-giphy-search-row{display:flex;gap:6px;align-items:center;margin-bottom:7px;}
+    .feed-giphy-search{width:100%;min-width:0;height:34px;border:1px solid #26262b;border-radius:10px;background:#09090b;color:#fff;padding:0 10px;font-size:12px;outline:none;}
+    .feed-giphy-search:focus{border-color:rgba(57,255,20,.4);}
+    .feed-giphy-search-status{font-size:12px;color:#71717a;flex:0 0 auto;}
+    .feed-giphy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:240px;overflow:auto;}
+    .feed-giphy-item{border:0;background:#09090b;padding:0;border-radius:9px;overflow:hidden;cursor:pointer;min-height:72px;}
+    .feed-giphy-item img{display:block;width:100%;height:78px;object-fit:cover;}
+    .feed-giphy-empty{grid-column:1/-1;min-height:72px;display:flex;align-items:center;justify-content:center;text-align:center;color:#71717a;font-size:12px;padding:12px;}
+    .giphy-attribution{font-size:12px;color:#71717a;text-align:right;margin-top:6px;}
+
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -2102,36 +2115,23 @@
       return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
     }
 
-    // Primeiro pacote de figurinhas do Monster Rank.
-    const COMMENT_STICKERS = [
-      {id:'gg',label:'GG',emoji:'👑',bg:'#111318',accent:'#39ff14',text:'GG'},
-      {id:'bora',label:'Bora',emoji:'⚡',bg:'#10141c',accent:'#22d3ee',text:'BORA!'},
-      {id:'brabo',label:'Brabo',emoji:'🔥',bg:'#17100d',accent:'#fb923c',text:'BRABO'},
-      {id:'traiu',label:'Traidor',emoji:'😈',bg:'#180d12',accent:'#ef233c',text:'TRAIU 😈'},
-      {id:'resenha',label:'Resenha',emoji:'😂',bg:'#15120b',accent:'#facc15',text:'RESENHA'},
-      {id:'socorro',label:'Socorro',emoji:'💀',bg:'#111114',accent:'#a78bfa',text:'SOCORRO'},
-      {id:'vitoria',label:'Vitória',emoji:'🏆',bg:'#12100a',accent:'#f59e0b',text:'VITÓRIA'},
-      {id:'monster',label:'Monster',emoji:'⚡',bg:'#0c1510',accent:'#39ff14',text:'MONSTER MODE'}
-    ];
+    // Figurinhas pessoais do Monster Rank.
+    // O pacote "Minhas" fica reservado exclusivamente para as figurinhas do usuário.
+    const COMMENT_STICKERS = [];
 
     function getCommentSticker(id){
-      return COMMENT_STICKERS.find(item=>item.id===id)||COMMENT_STICKERS[0];
+      return COMMENT_STICKERS.find(item=>item.id===id)||null;
     }
 
     function getCommentStickerDataUrl(id){
-      const s=getCommentSticker(id);
-      const svg=['<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">',
-        '<rect x="8" y="8" width="304" height="204" rx="38" fill="',s.bg,'" stroke="',s.accent,'" stroke-width="8"/>',
-        '<circle cx="76" cy="78" r="34" fill="',s.accent,'" opacity=".14"/>',
-        '<text x="76" y="92" text-anchor="middle" font-size="45">',s.emoji,'</text>',
-        '<text x="160" y="150" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="',s.text.length>8?24:32,'" font-weight="900" letter-spacing="2">',s.text,'</text>',
-        '<rect x="84" y="174" width="152" height="6" rx="3" fill="',s.accent,'" opacity=".65"/></svg>'].join('');
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+      const sticker=getCommentSticker(id);
+      return sticker?.data||'';
     }
 
     function getCommentStickerPreviewHtml(id,className=''){
-      const s=getCommentSticker(id);
-      return `<img src="${escapeHtml(getCommentStickerDataUrl(id))}" alt="${escapeHtml(s.label)}" class="${className||'feed-comment-media feed-comment-sticker'}" loading="lazy" decoding="async">`;
+      const sticker=getCommentSticker(id);
+      if(!sticker?.data) return '';
+      return `<img src="${escapeHtml(sticker.data)}" alt="${escapeHtml(sticker.label||'Figurinha')}" class="${className||'feed-comment-media feed-comment-sticker'}" loading="lazy" decoding="async">`;
     }
 
     function readFileAsDataUrl(file){
@@ -2151,6 +2151,50 @@
         return {type:'gif',data:await readFileAsDataUrl(file)};
       }
       return {type:'photo',data:await compressFeedImage(file)};
+    }
+
+    const GIPHY_API_KEY='vuS1tXIr6lpBLznt6voYbMPRyQko2Yop';
+    let giphySearchTimer=null;
+
+    async function searchGiphy(type,term=''){
+      const clean=String(term||'').trim().slice(0,50);
+      const endpoint=type==='stickers'
+        ? 'https://api.giphy.com/v1/stickers/search'
+        : 'https://api.giphy.com/v1/gifs/search';
+      const params=new URLSearchParams({
+        api_key:GIPHY_API_KEY,
+        q:clean||'reaction',
+        limit:'18',
+        rating:'pg-13',
+        lang:'pt'
+      });
+      const res=await fetch(`${endpoint}?${params.toString()}`);
+      if(!res.ok) throw new Error(`GIPHY HTTP ${res.status}`);
+      const data=await res.json();
+      return Array.isArray(data.data)?data.data:[];
+    }
+
+    function giphyMediaUrl(item,type){
+      const images=item?.images||{};
+      return type==='stickers'
+        ? (images.fixed_width?.webp||images.fixed_width?.url||images.original?.webp||images.original?.url||'')
+        : (images.fixed_width?.mp4||images.fixed_width?.url||images.original?.mp4||images.original?.url||'');
+    }
+
+    function giphySearchMarkup(type,items){
+      if(!items.length) return '<div class="feed-giphy-empty">Nenhum resultado.</div>';
+      return items.map(item=>{
+        const url=giphyMediaUrl(item,type);
+        if(!url) return '';
+        const id=escapeHtml(item.id||'');
+        return `<button type="button" class="feed-giphy-item" data-giphy-id="${id}" data-giphy-type="${escapeHtml(type)}" data-giphy-url="${escapeHtml(url)}"><img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async"><span class="sr-only">Selecionar</span></button>`;
+      }).join('');
+    }
+
+    function renderGiphyPoweredBy(target){
+      if(target&&!target.querySelector('.giphy-attribution')){
+        target.insertAdjacentHTML('beforeend','<div class="giphy-attribution">Powered by GIPHY</div>');
+      }
     }
 
     const ACHIEVEMENT_GOALS = {
@@ -3114,7 +3158,19 @@
             <input type="file" accept="image/*" class="hidden" data-comment-media-input>
           </div>
           <div class="feed-comment-media-picker hidden" data-comment-sticker-picker>
-            ${COMMENT_STICKERS.map(s=>`<button type="button" class="feed-sticker-option" data-comment-sticker="${escapeHtml(s.id)}"><img src="${escapeHtml(getCommentStickerDataUrl(s.id))}" alt="${escapeHtml(s.label)}" loading="lazy" decoding="async"></button>`).join('')}
+            <div class="feed-giphy-tabs">
+              <button type="button" class="feed-giphy-tab active" data-giphy-tab="mine">Minhas</button>
+              <button type="button" class="feed-giphy-tab" data-giphy-tab="gifs">GIFs</button>
+              <button type="button" class="feed-giphy-tab" data-giphy-tab="stickers">Stickers</button>
+            </div>
+            <div class="feed-giphy-search-row">
+              <input type="search" class="feed-giphy-search" data-giphy-search maxlength="50" placeholder="Pesquisar no GIPHY…">
+              <span class="feed-giphy-search-status" data-giphy-status></span>
+            </div>
+            <div class="feed-giphy-grid" data-giphy-grid>
+              <div class="feed-giphy-empty">Suas figurinhas ficam aqui.</div>
+            </div>
+            <div class="giphy-attribution">Powered by GIPHY</div>
           </div>
           <div class="feed-comment-attachment-preview hidden" data-comment-media-preview></div>
         </div>
@@ -3132,7 +3188,7 @@
             <div class="feed-comment-body">
               <div class="feed-comment-meta"><span class="feed-comment-name">${escapeHtml(name)}</span><span class="feed-comment-time">${escapeHtml(formatRelativeDate(comment))}</span></div>
               ${comment.text?`<p class="feed-comment-text">${escapeHtml(comment.text)}</p>`:''}
-              ${comment.attachmentType==='sticker'&&comment.stickerId?getCommentStickerPreviewHtml(comment.stickerId):comment.attachmentData?`<img src="${escapeHtml(comment.attachmentData)}" alt="${comment.attachmentType==='gif'?'GIF do comentário':'Foto do comentário'}" class="feed-comment-media ${comment.attachmentType==='gif'?'is-gif':''}" loading="lazy" decoding="async">`:''}
+              ${comment.attachmentType==='sticker'&&comment.stickerId?getCommentStickerPreviewHtml(comment.stickerId):comment.attachmentData?`<img src="${escapeHtml(comment.attachmentData)}" alt="${comment.attachmentType==='gif'?'GIF do comentário':comment.attachmentType==='giphy'?'Mídia do GIPHY':'Foto do comentário'}" class="feed-comment-media ${comment.attachmentType==='gif'||comment.attachmentType==='giphy'?'is-gif':''}" loading="lazy" decoding="async">`:''}
               <div class="feed-comment-actions"><button type="button" class="feed-comment-action" data-reply-trigger="${escapeHtml(comment.id)}">Responder</button></div>
               <div class="feed-reply-editor" data-reply-editor="${escapeHtml(comment.id)}" data-entry-id="${escapeHtml(entryId)}">${renderCommentEditor(entryId,comment.id)}</div>
             </div>
@@ -3173,6 +3229,8 @@
         editor._mediaType='';
         editor._mediaData='';
         editor._stickerId='';
+        editor._giphyType='';
+        editor._giphyUrl='';
 
         const renderAttachmentPreview=()=>{
           if(!mediaPreview) return;
@@ -3213,18 +3271,77 @@
           }
         });
 
+        const giphyGrid=editor.querySelector('[data-giphy-grid]');
+        const giphySearch=editor.querySelector('[data-giphy-search]');
+        const giphyStatus=editor.querySelector('[data-giphy-status]');
+        let giphyType='mine';
+
+        const renderMineStickers=()=>{
+          if(!giphyGrid) return;
+          if(!COMMENT_STICKERS.length){
+            giphyGrid.innerHTML='<div class="feed-giphy-empty">O pacote Minhas vai conter somente as 13 figurinhas que você enviou.</div>';
+            return;
+          }
+          giphyGrid.innerHTML=COMMENT_STICKERS.map(sticker=>`<button type="button" class="feed-giphy-item" data-local-sticker="${escapeHtml(sticker.id)}"><img src="${escapeHtml(sticker.data)}" alt="${escapeHtml(sticker.label||'Figurinha')}" loading="lazy"></button>`).join('');
+        };
+
+        const renderGiphySearch=async()=>{
+          if(giphyType==='mine'){renderMineStickers();return;}
+          if(!giphyGrid) return;
+          giphyGrid.innerHTML='<div class="feed-giphy-empty">Buscando…</div>';
+          try{
+            const items=await searchGiphy(giphyType,giphySearch?.value||'reaction');
+            giphyGrid.innerHTML=giphySearchMarkup(giphyType,items)||'<div class="feed-giphy-empty">Nenhum resultado.</div>';
+            renderGiphyPoweredBy(stickerPicker);
+          }catch(err){
+            console.error('GIPHY:',err);
+            giphyGrid.innerHTML='<div class="feed-giphy-empty">Não consegui carregar o GIPHY agora.</div>';
+            if(giphyStatus) giphyStatus.textContent='erro';
+          }
+        };
+
         editor.querySelector('[data-comment-sticker-trigger]')?.addEventListener('click',()=>{
           stickerPicker?.classList.toggle('hidden');
+          if(!stickerPicker?.classList.contains('hidden')) renderGiphySearch();
         });
 
-        editor.querySelectorAll('[data-comment-sticker]').forEach(button=>button.addEventListener('click',()=>{
-          const sticker=getCommentSticker(button.dataset.commentSticker);
-          editor._mediaType='sticker';
-          editor._mediaData=getCommentStickerDataUrl(sticker.id);
-          editor._stickerId=sticker.id;
+        editor.querySelectorAll('[data-giphy-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+          editor.querySelectorAll('[data-giphy-tab]').forEach(item=>item.classList.toggle('active',item===tab));
+          giphyType=tab.dataset.giphyTab||'mine';
+          if(giphySearch) giphySearch.value='';
+          renderGiphySearch();
+        }));
+
+        giphySearch?.addEventListener('input',()=>{
+          if(giphyType==='mine') return;
+          clearTimeout(giphySearchTimer);
+          giphySearchTimer=setTimeout(renderGiphySearch,350);
+        });
+
+        stickerPicker?.addEventListener('click',event=>{
+          const local=event.target.closest('[data-local-sticker]');
+          const remote=event.target.closest('[data-giphy-url]');
+          if(!local&&!remote) return;
+
+          if(local){
+            const sticker=getCommentSticker(local.dataset.localSticker);
+            if(!sticker?.data) return;
+            editor._mediaType='sticker';
+            editor._mediaData=sticker.data;
+            editor._stickerId=sticker.id;
+            editor._giphyType='';
+            editor._giphyUrl='';
+          }else{
+            const url=remote.dataset.giphyUrl;
+            editor._mediaType='giphy';
+            editor._mediaData=url;
+            editor._giphyType=remote.dataset.giphyType||'gifs';
+            editor._giphyUrl=url;
+            editor._stickerId='';
+          }
           stickerPicker?.classList.add('hidden');
           renderAttachmentPreview();
-        }));
+        });
       });
 
       panel.querySelectorAll('[data-comment-submit]').forEach(button=>button.addEventListener('click',()=>{
@@ -3258,6 +3375,8 @@
           attachmentType,
           attachmentData,
           stickerId,
+          giphyType:editor?._giphyType||'',
+          giphyUrl:editor?._giphyUrl||'',
           createdAt:Date.now()
         });
         await updateDoc(doc(db,'artifacts',appId,'public','data','entries',entryId),{commentCount:increment(1)}).catch(()=>{});
