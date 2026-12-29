@@ -1855,6 +1855,29 @@
     [data-open-profile-uid]{cursor:pointer;}
     .profile-achievement-preview-clean{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;}
     @media(max-width:639px){.profile-achievement-preview-clean{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;}.profile-achievement-mini-clean{border-radius:14px!important;}}
+
+    /* FINAL mobile composer override */
+    .app-tab-page[data-tab-page="0"] .social-composer-actions,
+    .app-tab-page[data-tab-page="1"] .social-composer-actions,
+    .app-tab-page[data-tab-page="2"] .social-composer-actions{
+      grid-column:auto!important;display:flex!important;width:auto!important;align-items:center!important;
+    }
+    .social-composer{min-height:0!important;height:auto!important;}
+    .social-composer.has-media-open{border-radius:20px!important;overflow:hidden!important;}
+    .social-composer.has-media-open .social-media-picker{margin:7px -7px -6px!important;border:0!important;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:0!important;box-shadow:none!important;}
+    @media(max-width:639px){
+      .app-tab-page[data-tab-page="0"] .social-composer-actions,
+      .app-tab-page[data-tab-page="1"] .social-composer-actions,
+      .app-tab-page[data-tab-page="2"] .social-composer-actions{grid-column:auto!important;display:flex!important;width:auto!important;}
+      .social-composer{width:calc(100% - 18px)!important;margin-left:auto!important;margin-right:auto!important;padding:6px 7px!important;}
+      .social-composer-main{grid-template-columns:33px minmax(0,1fr) auto!important;gap:6px!important;}
+      .social-composer-actions{gap:3px!important;}
+      .social-composer-btn{width:27px!important;height:27px!important;min-width:27px!important;}
+      .social-composer-publish{min-width:60px!important;}
+      .social-launch-round{width:33px!important;height:33px!important;min-width:33px!important;}
+      .social-composer.has-media-open{border-radius:18px!important;}
+      .social-composer.has-media-open .social-media-picker{margin:6px -7px -6px!important;}
+    }
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -5259,20 +5282,20 @@
         if(!html){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');syncPublishState();return;}
         photoPreview.innerHTML=html+'<button type="button" class="social-composer-photo-remove" data-social-media-remove aria-label="Remover mídia">×</button>';
         photoPreview.classList.add('is-visible');
-        photoPreview.querySelector('[data-social-media-remove]')?.addEventListener('click',()=>{clearPhoto();clearMedia();renderSelected();});
+        photoPreview.querySelector('[data-social-media-remove]')?.addEventListener('click',()=>{clearPhoto();clearMedia();composer.classList.remove('has-media-open');renderSelected();});
         syncPublishState();
       };
       const renderMine=()=>{if(mediaGrid)mediaGrid.innerHTML=COMMENT_STICKERS.map(s=>'<button type="button" class="social-media-item" data-social-local-sticker="'+escapeHtml(s.id)+'" title="'+escapeHtml(s.label)+'"><img src="'+escapeHtml(s.src)+'" alt="'+escapeHtml(s.label)+'" loading="lazy" decoding="async"></button>').join('');};
       const renderRemote=async(type)=>{if(!mediaGrid)return;mediaGrid.innerHTML='<div class="social-media-empty">Buscando…</div>';try{const items=await searchGiphy(type,mediaSearch?.value||'reaction');mediaGrid.innerHTML=giphySearchMarkup(type,items).replaceAll('feed-giphy-item','social-media-item');}catch(err){console.error('GIPHY post:',err);mediaGrid.innerHTML='<div class="social-media-empty">Não consegui carregar o GIPHY agora.</div>';}};
       const renderPicker=async()=>{const active=mediaPicker?.querySelector('.social-media-picker-tab.active')?.dataset.socialMediaTab||'mine';if(active==='mine')renderMine();else await renderRemote(active);};
       input?.addEventListener('input',syncPublishState);
-      composer.querySelector('[data-social-media-trigger]')?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}mediaPicker?.classList.toggle('hidden');if(!mediaPicker?.classList.contains('hidden'))await renderPicker();});
+      composer.querySelector('[data-social-media-trigger]')?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}const open=mediaPicker?.classList.toggle('hidden');composer.classList.toggle('has-media-open',!open);if(!open)await renderPicker();});
       composer.querySelector('[data-social-launch]')?.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para lançar uma bebida.','info');return;}openRegisterModal();});
       composer.querySelector('[data-social-photo-trigger]')?.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}photoInput?.click();});
       photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;try{showToast('Otimizando foto…','info');composer._photoData=await compressFeedImage(file);clearMedia();mediaPicker?.classList.add('hidden');renderSelected();}catch(err){clearPhoto();renderSelected();showToast(err?.message||'Não foi possível preparar a foto.','error');}});
       composer.querySelectorAll('[data-social-media-tab]').forEach(tab=>tab.addEventListener('click',async()=>{composer.querySelectorAll('[data-social-media-tab]').forEach(item=>item.classList.toggle('active',item===tab));if(mediaSearch)mediaSearch.value='';await renderPicker();}));
       mediaSearch?.addEventListener('input',()=>{const active=mediaPicker?.querySelector('.social-media-picker-tab.active')?.dataset.socialMediaTab||'mine';if(active==='mine')return;clearTimeout(giphySearchTimer);giphySearchTimer=setTimeout(()=>renderPicker(),350);});
-      mediaPicker?.addEventListener('click',event=>{const local=event.target.closest('[data-social-local-sticker]');const remote=event.target.closest('[data-giphy-url]');if(!local&&!remote)return;clearPhoto();if(local){const s=getCommentSticker(local.dataset.socialLocalSticker);if(!s)return;composer._mediaType='sticker';composer._mediaData=s.src;composer._stickerId=s.id;composer._giphyType='';composer._giphyUrl='';}else{composer._mediaType='giphy';composer._mediaData=remote.dataset.giphyUrl||'';composer._stickerId='';composer._giphyType=remote.dataset.giphyType||'gifs';composer._giphyUrl=remote.dataset.giphyUrl||'';}mediaPicker?.classList.add('hidden');renderSelected();});
+      mediaPicker?.addEventListener('click',event=>{const local=event.target.closest('[data-social-local-sticker]');const remote=event.target.closest('[data-giphy-url]');if(!local&&!remote)return;clearPhoto();if(local){const s=getCommentSticker(local.dataset.socialLocalSticker);if(!s)return;composer._mediaType='sticker';composer._mediaData=s.src;composer._stickerId=s.id;composer._giphyType='';composer._giphyUrl='';}else{composer._mediaType='giphy';composer._mediaData=remote.dataset.giphyUrl||'';composer._stickerId='';composer._giphyType=remote.dataset.giphyType||'gifs';composer._giphyUrl=remote.dataset.giphyUrl||'';}mediaPicker?.classList.add('hidden');composer.classList.remove('has-media-open');renderSelected();});
       submit?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}const text=String(input?.value||'').trim();const imageData=String(composer._photoData||'');const media={type:composer._mediaType||'',data:composer._mediaData||'',stickerId:composer._stickerId||'',giphyType:composer._giphyType||'',giphyUrl:composer._giphyUrl||''};if(!text&&!imageData&&!media.data&&!media.stickerId){input?.focus();return;}submit.disabled=true;const success=await createFeedPost(text,imageData,media);if(success){if(input)input.value='';clearPhoto();clearMedia();if(photoPreview){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');}mediaPicker?.classList.add('hidden');syncPublishState();}submit.disabled=false;});
       syncPublishState();
     });
