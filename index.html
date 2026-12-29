@@ -3305,7 +3305,7 @@
 
         return '<article class="feed-card-compact public-profile-post '+(isAchievement?'feed-achievement-post ':'')+'" data-public-profile-post="'+escapeHtml(entry.id)+'">'+
           '<div class="flex items-start gap-3">'+
-          '<img src="'+escapeHtml(avatar)+'" onerror="this.src=\''+getAvatarFallback(name)+'\''" alt="'+escapeHtml(name)+'" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">'+
+          '<img src="'+escapeHtml(avatar)+'" onerror="this.src=&quot;'+getAvatarFallback(name)+'&quot;" alt="'+escapeHtml(name)+'" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">'+
           '<div class="min-w-0 flex-1">'+
           '<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-white">'+escapeHtml(name)+'</p>'+(isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':'')+'</div><p class="text-[10px] text-gray-600 mt-0.5">'+escapeHtml(formatRelativeDate(entry))+'</p></div></div>'+
           body+
