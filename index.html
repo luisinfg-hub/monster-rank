@@ -355,27 +355,22 @@
       .app-tab-page.is-active{display:block;}
       .app-tab-page:not(.is-active){pointer-events:none;}
 
-      /* Feed mobile: compositor realmente fixo; o conteúdo fica no scroll normal da página. */
-      .app-tab-page[data-tab-page="1"] .page-inner{padding-top:126px;}
+      /* Feed mobile: o composer faz parte do fluxo do Feed.
+         Ele fica no topo do Feed, mas nunca sai da página para sobrepor outras abas. */
+      .app-tab-page[data-tab-page="1"] .page-inner{
+        padding-top:0;
+      }
       .app-tab-page[data-tab-page="1"] .social-composer{
-        position:fixed;
+        position:sticky;
         top:68px;
-        left:12px;
-        right:12px;
-        width:auto;
-        max-width:680px;
-        margin:0 auto!important;
-        z-index:60;
+        width:100%;
+        margin:0 0 18px!important;
+        z-index:20;
         padding:8px;
         border-radius:17px;
-        background:rgba(10,10,12,.97);
+        background:rgba(10,10,12,.98);
         border-color:rgba(255,255,255,.11);
-        box-shadow:0 14px 32px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045);
-      }
-      .app-tab-page[data-tab-page="1"]:not(.is-active) .social-composer{
-        opacity:0;
-        visibility:hidden;
-        pointer-events:none;
+        box-shadow:0 10px 24px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.045);
       }
       .app-tab-page[data-tab-page="1"] .social-composer-main{
         display:grid;
@@ -407,17 +402,12 @@
       .app-tab-page[data-tab-page="1"] .social-composer-actions .social-composer-btn.launch{
         padding:0 10px;
       }
-      .app-tab-page[data-tab-page="1"] .social-composer-editor{
-        margin-top:8px;
-      }
+      .app-tab-page[data-tab-page="1"] .social-composer-editor{margin-top:8px;}
       .app-tab-page[data-tab-page="1"] .social-composer.is-open{
-        box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.045);
+        box-shadow:0 16px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.045);
       }
       .app-tab-page[data-tab-page="1"] .social-composer.is-open .social-composer-main{
         grid-template-columns:34px minmax(0,1fr) auto auto;
-      }
-      .app-tab-page[data-tab-page="1"] .social-composer-editor .social-composer-bottom{
-        margin-bottom:1px;
       }
     }
 
