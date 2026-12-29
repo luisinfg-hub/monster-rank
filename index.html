@@ -2792,7 +2792,7 @@
               <div id="profile-media-grid" class="profile-media-grid"></div>
             </section>
 
-            <section class="profile-clean-section profile-publications-section">
+            <section class="profile-clean-section profile-publications-section hidden">
               <div class="profile-clean-heading">
                 <h3>Publicações</h3>
                 <span id="profile-post-count" class="profile-clean-count">0 posts</span>
@@ -3722,6 +3722,7 @@
               <span class="public-instagram-count">${unlockedCount}/38 desbloqueadas</span>
             </div>
             <div class="public-instagram-achievements">${publicAchievementPreview}</div>
+            ${!isOwnView?'<button type="button" class="profile-details-link public-instagram-details" data-public-full-info>Ver informações completas →</button>':''}
           </section>
 
           <section id="public-profile-details" class="public-instagram-section hidden">
@@ -3782,13 +3783,7 @@
 
           </section></section>
 
-          <section class="public-instagram-section">
-            <div class="public-instagram-section-head">
-              <h3>Publicações</h3>
-              <span class="public-instagram-count">${publicPosts.length} ${publicPosts.length===1?'post':'posts'}</span>
-            </div>
-            <div class="public-instagram-posts profile-feed-list">${publicProfilePosts}</div>
-          </section>
+          ${publicPostsMarkup}
         </div>`;
 
       container.querySelector('[data-public-profile-close]')?.addEventListener('click',closeProfileHub);
