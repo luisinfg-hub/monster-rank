@@ -2318,6 +2318,64 @@
     // =========================================================================
     // 6. FIRESTORE: LEITURA EM TEMPO REAL (REGRAS ESTRITAS)
     // =========================================================================
+    function subscribeToData(){
+      if(!currentUser) return;
+
+      achievementSnapshotReady=false;
+      achievementUnlockQueue=[];
+      achievementUnlockRunning=false;
+
+      if(unsubscribeEntries) unsubscribeEntries();
+      if(unsubscribeProfiles) unsubscribeProfiles();
+      if(unsubscribeNotifications) unsubscribeNotifications();
+
+      const profilesCol=collection(db,'artifacts',appId,'public','data','profiles');
+      unsubscribeProfiles=onSnapshot(profilesCol,(snapshot)=>{
+        const map={};
+        snapshot.forEach(d=>{map[d.id]=d.data();});
+        allProfiles=map;
+        renderAll();
+      },(error)=>{
+        console.error('Erro ao ouvir perfis:',error);
+      });
+
+      const entriesCol=collection(db,'artifacts',appId,'public','data','entries');
+      unsubscribeEntries=onSnapshot(entriesCol,(snapshot)=>{
+        const previousStats=currentUser?getProfileStats(currentUser.uid):null;
+        const previousStates=currentUser&&achievementSnapshotReady&&previousStats
+          ?getAchievementStates(currentUser.uid,previousStats)
+          :[];
+
+        const list=[];
+        snapshot.forEach(d=>list.push({id:d.id,...d.data()}));
+        allEntries=list;
+        renderAll();
+
+        if(currentUser&&achievementSnapshotReady){
+          const currentStats=getProfileStats(currentUser.uid);
+          const currentStates=getAchievementStates(currentUser.uid,currentStats);
+          const previousMap=new Map(previousStates.map(a=>[a.id,a.unlocked]));
+          const newlyUnlocked=currentStates.filter(a=>a.unlocked&&previousMap.get(a.id)===false);
+          if(newlyUnlocked.length){
+            newlyUnlocked.forEach(a=>ensureAchievementPost(currentUser.uid,a,Date.now()));
+            queueAchievementUnlocks(newlyUnlocked);
+          }
+        }
+
+        if(currentUser&&!achievementSnapshotReady){
+          achievementSnapshotReady=true;
+          ensureUnlockedAchievementPosts(currentUser.uid);
+        }
+      },(error)=>{
+        console.error('Erro ao ouvir registros:',error);
+        showToast('Erro ao sincronizar ranking em tempo real.','error');
+      });
+
+      subscribeToNotifications();
+      resetFeedPagination({render:true});
+      loadFeedPage();
+    }
+
     function resetFeedPagination({render=true}={}){
       feedEntries=[];
       feedLastDoc=null;
@@ -2730,9 +2788,11 @@
       }).join('');
 
       if(!cards.length&&!feedLoading){
-        container.innerHTML=feedHasMore
-          ?'<p class="text-sm text-gray-500 text-center py-8">Buscando publicações…</p>'
-          :'<p class="text-sm text-gray-500 text-center py-8">Nenhuma publicação ou registro em '+escapeHtml(selectedYear)+' ainda.</p>';
+        if(feedHasMore){
+          container.innerHTML='<p class="text-sm text-gray-500 text-center py-8">Buscando publicações…</p><div id="feed-load-sentinel" class="pt-1 pb-2"><div class="feed-load-more">Role para carregar mais</div></div>';
+        }else{
+          container.innerHTML='<p class="text-sm text-gray-500 text-center py-8">Nenhuma publicação ou registro em '+escapeHtml(selectedYear)+' ainda.</p>';
+        }
         setupFeedObserver();
         return;
       }
@@ -3483,6 +3543,10 @@
       const input=composer.querySelector('[data-social-input]');
       const count=composer.querySelector('[data-social-count]');
       const submit=composer.querySelector('[data-social-submit]');
+      const photoInput=composer.querySelector('[data-social-photo-input]');
+      const photoPreview=composer.querySelector('[data-social-photo-preview]');
+      const photoImage=composer.querySelector('[data-social-photo-image]');
+      composer._photoData='';
 
       composer.querySelectorAll('[data-social-post-trigger]').forEach(trigger=>{
         trigger.addEventListener('click',()=>{
@@ -3490,6 +3554,36 @@
           composer.classList.add('is-open');
           requestAnimationFrame(()=>input?.focus());
         });
+      });
+
+      composer.querySelector('[data-social-photo-trigger]')?.addEventListener('click',()=>{
+        if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
+        composer.classList.add('is-open');
+        photoInput?.click();
+      });
+
+      photoInput?.addEventListener('change',async()=>{
+        const file=photoInput.files?.[0];
+        if(!file) return;
+        try{
+          showToast('Otimizando foto…','info');
+          composer._photoData=await compressFeedImage(file);
+          if(photoImage) photoImage.src=composer._photoData;
+          photoPreview?.classList.add('is-visible');
+          composer.classList.add('is-open');
+        }catch(err){
+          composer._photoData='';
+          if(photoInput) photoInput.value='';
+          photoPreview?.classList.remove('is-visible');
+          showToast(err?.message||'Não foi possível preparar a foto.','error');
+        }
+      });
+
+      composer.querySelector('[data-social-photo-remove]')?.addEventListener('click',()=>{
+        composer._photoData='';
+        if(photoInput) photoInput.value='';
+        if(photoImage) photoImage.src='';
+        photoPreview?.classList.remove('is-visible');
       });
 
       composer.querySelector('[data-social-launch]')?.addEventListener('click',()=>{
@@ -3504,12 +3598,19 @@
       submit?.addEventListener('click',async()=>{
         if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
         const text=String(input?.value||'').trim();
-        if(!text){input?.focus();return;}
+        const imageData=String(composer._photoData||'');
+        if(!text&&!imageData){input?.focus();return;}
         submit.disabled=true;
-        await createFeedPost(text);
-        if(input) input.value='';
-        if(count) count.textContent='0/280';
-        composer.classList.remove('is-open');
+        const success=await createFeedPost(text,imageData);
+        if(success){
+          if(input) input.value='';
+          if(count) count.textContent='0/280';
+          composer._photoData='';
+          if(photoInput) photoInput.value='';
+          if(photoImage) photoImage.src='';
+          photoPreview?.classList.remove('is-visible');
+          composer.classList.remove('is-open');
+        }
         submit.disabled=false;
       });
     });
@@ -3553,6 +3654,24 @@
       if (event.key === 'Escape') closeAchievementReveal();
     });
     document.getElementById('header-logout-btn').addEventListener('click', handleLogout);
+
+    document.getElementById('notifications-btn')?.addEventListener('click',(event)=>{
+      event.stopPropagation();
+      notificationsPanelOpen=!notificationsPanelOpen;
+      const panel=document.getElementById('notifications-panel');
+      panel?.classList.toggle('is-open',notificationsPanelOpen);
+      if(notificationsPanelOpen) renderNotifications();
+    });
+    document.getElementById('mark-notifications-read-btn')?.addEventListener('click',markAllNotificationsRead);
+    document.addEventListener('click',(event)=>{
+      if(!notificationsPanelOpen) return;
+      const panel=document.getElementById('notifications-panel');
+      const button=document.getElementById('notifications-btn');
+      if(panel&&!panel.contains(event.target)&&button&&!button.contains(event.target)){
+        notificationsPanelOpen=false;
+        panel.classList.remove('is-open');
+      }
+    });
     document.getElementById('close-register-modal').addEventListener('click', closeRegisterModal);
     document.getElementById('brand-monster-btn').addEventListener('click',()=>setRegistrationBrand('Monster'));
     document.getElementById('brand-redbull-btn').addEventListener('click',()=>setRegistrationBrand('Red Bull'));
