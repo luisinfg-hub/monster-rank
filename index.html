@@ -1789,6 +1789,13 @@
     .profile-media-universal-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:#39ff14;flex:0 0 auto;}
     .profile-media-universal-icon svg{width:18px;height:18px;display:block;}
     @media(max-width:639px){.social-media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:320px;}}
+
+    /* Perfil mobile: mantém acesso ao conteúdo completo. */
+    @media(max-width:639px){
+      .profile-details-link{display:inline-flex!important;align-items:center;justify-content:center;min-height:28px;padding:4px 0!important;white-space:nowrap;}
+      .profile-name-clean{max-width:calc(100vw - 150px);}
+      .app-tab-page[data-tab-page="2"] .social-composer-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+    }
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -2382,7 +2389,12 @@
 
             <section class="profile-clean-section">
               <div class="profile-clean-heading">
-                <h3>Mídias</h3>
+                <div class="profile-section-title-with-icon">
+                  <span class="profile-media-universal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.8 2.3-2.3L21 18"></path></svg>
+                  </span>
+                  <h3>Mídias</h3>
+                </div>
                 <span id="profile-media-count" class="profile-clean-count">0 mídias</span>
               </div>
               <div id="profile-media-grid" class="profile-media-grid"></div>
