@@ -2069,6 +2069,64 @@
       }
     }
 
+
+    /* FINAL SAFETY PASS — locked achievements + one-line mobile composer */
+    .achievement-card.locked img,
+    .achievement-card.locked .achievement-art,
+    .achievement-card.locked [data-achievement-art]{
+      display:none!important;
+      visibility:hidden!important;
+    }
+    .achievement-card.locked .achievement-art-wrap{
+      display:flex!important;
+      width:100%!important;
+      aspect-ratio:1/1!important;
+      background:#26272b!important;
+      align-items:center!important;
+      justify-content:center!important;
+      overflow:hidden!important;
+    }
+    .achievement-card.locked .achievement-locked-placeholder{display:flex!important;}
+    .profile-achievement-mini-clean .profile-achievement-locked-mark{
+      width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+      background:#26272b;color:#737780;font-size:28px;
+    }
+    @media(max-width:639px){
+      .app-tab-page[data-tab-page="1"] .social-composer{
+        position:relative!important;width:100%!important;height:48px!important;min-height:48px!important;
+        padding:6px!important;margin:0 0 14px!important;border-radius:999px!important;
+        overflow:visible!important;box-sizing:border-box!important;display:block!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-main{
+        position:relative!important;display:flex!important;width:100%!important;height:36px!important;
+        min-height:36px!important;align-items:center!important;gap:0!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-avatar{
+        width:34px!important;height:34px!important;flex:0 0 34px!important;margin:0 6px 0 0!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-input{
+        position:absolute!important;inset:0!important;width:100%!important;height:36px!important;
+        min-width:0!important;padding:0 82px 0 43px!important;margin:0!important;
+        border:0!important;border-radius:999px!important;background:transparent!important;
+        box-shadow:none!important;line-height:36px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-actions{
+        position:absolute!important;z-index:3!important;right:1px!important;top:1px!important;
+        height:34px!important;width:auto!important;display:flex!important;flex-wrap:nowrap!important;
+        align-items:center!important;gap:2px!important;margin:0!important;padding:0!important;border:0!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-btn{
+        flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;
+        padding:0!important;margin:0!important;border-radius:50%!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer-publish{
+        min-width:56px!important;width:auto!important;flex:0 0 auto!important;padding:0 10px!important;border-radius:999px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-launch-round{
+        width:32px!important;height:32px!important;min-width:32px!important;flex:0 0 32px!important;
+      }
+    }
+
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -4599,9 +4657,9 @@
           return `
             <article class="feed-card-compact feed-event-card feed-achievement-post bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-3.5" data-achievement-post-id="${escapeHtml(entry.id)}" tabindex="0" role="button" aria-label="Ver detalhes da conquista ${escapeHtml(entry.achievementName||'')}" title="Clique para ver a conquista">
               <div class="flex items-start gap-3">
-                <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
+                <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" data-open-profile-uid="${escapeHtml(entry.uid)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0 cursor-pointer">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-white">${escapeHtml(name)}</p>${isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':''}</div><p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p></div></div>
+                  <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5"><button type="button" class="profile-name-click text-sm font-bold text-white" data-open-profile-uid="${escapeHtml(entry.uid)}">${escapeHtml(name)}</button>${isPinned?'<span class="text-[9px] uppercase tracking-wider font-black text-[#39ff14]">📌 Fixada</span>':''}</div><p class="text-[10px] text-gray-600 mt-0.5">${escapeHtml(formatRelativeDate(entry))}</p></div></div>
                   <div class="mt-3 rounded-2xl border border-[#39ff14]/18 bg-gradient-to-br from-[#39ff14]/[.06] to-transparent p-3"><div class="flex items-start gap-3">${entry.achievementAsset?`<img src="${escapeHtml(entry.achievementAsset)}" alt="${escapeHtml(entry.achievementName||'Conquista')}" loading="lazy" decoding="async" class="w-16 h-16 rounded-2xl object-cover border border-[#39ff14]/20 shrink-0">`:'<div class="w-16 h-16 rounded-2xl bg-[#0b0b0c] flex items-center justify-center text-2xl shrink-0">🏆</div>'}<div class="min-w-0"><p class="text-[10px] uppercase tracking-[.16em] font-black text-[#39ff14]">Conquista desbloqueada</p><p class="font-display text-xl font-bold text-white mt-1">${escapeHtml(entry.achievementName||'Nova conquista')}</p>${entry.achievementDescription?`<p class="text-xs text-gray-400 leading-5 mt-1">${escapeHtml(entry.achievementDescription)}</p>`:''}</div></div></div>
                   ${socialActions(entry)}
                 </div>
@@ -4617,9 +4675,9 @@
         return `
           <div class="feed-card-compact feed-entry-card bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5" style="--flavor-color:${fColor};">
             <div class="flex items-start gap-2.5">
-              <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0">
+              <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" data-open-profile-uid="${escapeHtml(entry.uid)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0 cursor-pointer">
               <div class="flex-1 min-w-0">
-                <p class="text-[12px] text-gray-300 leading-snug"><strong class="text-white">${escapeHtml(name)}</strong> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>
+                <p class="text-[12px] text-gray-300 leading-snug"><button type="button" class="profile-name-click font-bold text-white" data-open-profile-uid="${escapeHtml(entry.uid)}">${escapeHtml(name)}</button> ${isRedBull?'<span class="font-semibold text-red-400">foi traidor e bebeu</span>':'bebeu'} <span class="font-semibold" style="color:${fColor}">${escapeHtml(label)}</span><span class="text-gray-500">${escapeHtml(sizeLabel)}</span></p>
                 ${entry.note?`<p class="text-[11px] text-gray-500 italic mt-0.5 break-words">"${escapeHtml(entry.note)}"</p>`:''}
                 <p class="text-[10px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(entry))}</p>
                 ${socialActions(entry)}
@@ -4866,7 +4924,7 @@
       const pinnedIds=new Set(pinned.map(item=>item.id));
       const latest=states.filter(item=>!pinnedIds.has(item.id)).slice(-4).reverse();
       const featured=[...pinned,...latest].slice(0,4);
-      container.innerHTML=featured.map(item=>'<button type="button" class="profile-achievement-mini-clean" data-achievement-preview-id="'+escapeHtml(item.id)+'" aria-label="'+escapeHtml(item.name)+'" title="'+escapeHtml(item.name)+'"><img src="'+escapeHtml(item.asset)+'" alt="'+escapeHtml(item.name)+'" loading="lazy" decoding="async"></button>').join('');
+      container.innerHTML=featured.map(item=>'<button type="button" class="profile-achievement-mini-clean" data-achievement-preview-id="'+escapeHtml(item.id)+'" aria-label="'+escapeHtml(item.name)+'" title="'+escapeHtml(item.name)+'">'+(item.unlocked&&item.asset?'<img src="'+escapeHtml(item.asset)+'" alt="'+escapeHtml(item.name)+'" loading="lazy" decoding="async">':'<span class="profile-achievement-locked-mark">🔒</span>')+'</button>').join('');
       const stateMap=new Map(states.map(item=>[item.id,item]));
       container.querySelectorAll('[data-achievement-preview-id]').forEach(btn=>btn.addEventListener('click',()=>{const achievement=stateMap.get(btn.dataset.achievementPreviewId);if(achievement) openAchievementReveal(achievement,false);}));
     }
@@ -5562,11 +5620,11 @@
     });
 
     document.addEventListener('click',(event)=>{
-      const target=event.target.closest('[data-open-profile-uid]');
+      const target=event.target.closest('[data-open-profile-uid], [data-profile-avatar-uid]');
       if(!target) return;
       event.preventDefault();
       event.stopPropagation();
-      const uid=target.dataset.openProfileUid;
+      const uid=target.dataset.openProfileUid||target.dataset.profileAvatarUid;
       if(uid) openProfileHub(uid);
     });
     document.getElementById('edit-profile-btn')?.addEventListener('click', openEditProfileModal);
