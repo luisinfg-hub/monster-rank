@@ -402,6 +402,123 @@
       #auth-banner .login-panel{padding:1.1rem;}
       #auth-banner h2{font-size:2.45rem;}
     }
+
+    /* Navegação por abas — Liquid Glass */
+    .liquid-tabs{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:4px;
+      border:1px solid rgba(255,255,255,.10);
+      background:linear-gradient(120deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+      backdrop-filter:blur(22px) saturate(150%);
+      -webkit-backdrop-filter:blur(22px) saturate(150%);
+      border-radius:22px;
+      box-shadow:0 12px 36px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .liquid-tab-btn{
+      min-height:46px;
+      border-radius:17px;
+      color:#71717a;
+      font-size:11px;
+      font-weight:900;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+      position:relative;
+      transition:color .25s ease,transform .25s ease,background .25s ease,box-shadow .25s ease;
+    }
+    .liquid-tab-btn:hover{color:#fff;}
+    .liquid-tab-btn.is-active{
+      color:#fff;
+      background:linear-gradient(135deg,rgba(57,255,20,.14),rgba(255,255,255,.06));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 24px rgba(57,255,20,.08);
+    }
+    .liquid-tab-btn.is-active::after{
+      content:'';
+      position:absolute;
+      left:18%;
+      right:18%;
+      bottom:3px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,transparent,#39ff14,transparent);
+      filter:blur(.2px);
+      box-shadow:0 0 12px rgba(57,255,20,.8);
+    }
+    .tab-icon{font-size:12px;opacity:.85;}
+    .app-tab-track{
+      display:flex;
+      width:100%;
+      overflow-x:auto;
+      overflow-y:visible;
+      scroll-snap-type:x mandatory;
+      scroll-behavior:smooth;
+      overscroll-behavior-x:contain;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+    }
+    .app-tab-track::-webkit-scrollbar{display:none;}
+    .app-tab-page{
+      flex:0 0 100%;
+      width:100%;
+      scroll-snap-align:start;
+      scroll-snap-stop:always;
+      opacity:.64;
+      transform:scale(.985);
+      filter:blur(1.5px);
+      transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1),filter .38s ease;
+      padding-bottom:22px;
+    }
+    .app-tab-page.is-active{opacity:1;transform:scale(1);filter:none;}
+    .glass-panel,.stats-glass-card,.profile-glass-card,.profile-stat-glass{
+      border:1px solid rgba(255,255,255,.09);
+      background:linear-gradient(145deg,rgba(24,24,27,.88),rgba(12,12,14,.76));
+      backdrop-filter:blur(20px) saturate(135%);
+      -webkit-backdrop-filter:blur(20px) saturate(135%);
+      box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .glass-panel{border-radius:26px;}
+    .page-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:2px 2px;}
+    .eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.20em;color:#39ff14;font-weight:900;}
+    .glass-chip{font-size:10px;font-weight:800;color:#d4d4d8;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);padding:7px 10px;border-radius:999px;white-space:nowrap;}
+    .stats-glass-card{min-height:96px;border-radius:20px;padding:16px;display:flex;align-items:center;gap:13px;}
+    .stats-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+    .stats-icon.green{color:#39ff14;background:rgba(57,255,20,.07);border:1px solid rgba(57,255,20,.18);}
+    .stats-icon.cyan{color:#22d3ee;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.18);}
+    .stats-label{font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#71717a;font-weight:800;}
+    .stats-value{font-family:'Rajdhani',sans-serif;font-size:28px;line-height:1;font-weight:800;color:#fff;margin-top:5px;}
+    .stats-unit{font-size:15px;color:#71717a;}
+    .profile-glass-card{border-radius:28px;}
+    .profile-glass-orb{position:absolute;right:-100px;top:-110px;width:300px;height:300px;border-radius:999px;background:rgba(57,255,20,.08);filter:blur(50px);pointer-events:none;}
+    .profile-stat-glass{border-radius:20px;padding:15px;}
+    .profile-stat-glass p{font-size:9px;text-transform:uppercase;letter-spacing:.16em;color:#71717a;font-weight:800;}
+    .profile-stat-glass strong{display:block;margin-top:6px;font-family:'Rajdhani',sans-serif;font-size:25px;line-height:1;color:#fff;}
+    .feed-post-input{
+      width:100%;resize:vertical;min-height:82px;background:rgba(0,0,0,.20);border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;padding:12px 13px;color:#fff;outline:none;font-size:13px;line-height:1.5;
+      transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+    }
+    .feed-post-input::placeholder{color:#52525b;}
+    .feed-post-input:focus{border-color:rgba(57,255,20,.38);background:rgba(0,0,0,.28);box-shadow:0 0 0 3px rgba(57,255,20,.06);}
+    .feed-post-submit{
+      display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;
+      background:linear-gradient(135deg,#39ff14,#80ff00);color:#071006;font-size:10px;font-weight:900;
+      text-transform:uppercase;letter-spacing:.12em;box-shadow:0 8px 22px rgba(57,255,20,.12);
+      transition:transform .2s ease,box-shadow .2s ease,opacity .2s ease;
+    }
+    .feed-post-submit:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(57,255,20,.2);}
+    .feed-post-submit:disabled{opacity:.5;transform:none;cursor:wait;}
+    .feed-card-compact.manual-post{padding:12px 13px;}
+    @media(max-width:639px){
+      .liquid-tab-btn{min-height:44px;font-size:9px;letter-spacing:.08em;}
+      .tab-icon{font-size:11px;}
+      .glass-panel{border-radius:22px;}
+      .page-heading{align-items:center;}
+    }
+
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -606,18 +723,16 @@
   </header>
 
   <!-- Conteúdo Principal -->
-  <main class="max-w-6xl mx-auto px-4 py-6 pb-20 space-y-6">
-
-    <!-- Tela de Login (mostrada se não estiver logado com Google/conta) -->
-    <section id="auth-banner" class="min-h-[calc(100vh-7rem)] flex items-center justify-center">
-      <div class="w-full max-w-sm sm:max-w-md px-4">
+  <main class="min-h-screen pb-24">
+    <!-- Tela de Login -->
+    <section id="auth-banner" class="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
+      <div class="w-full max-w-sm sm:max-w-md">
         <div class="flex flex-col items-center">
           <img
             src="/assets/monster-rank-logo-real.webp"
             alt="Monster Rank"
             class="w-[240px] sm:w-[300px] max-w-full object-contain"
           />
-
           <button
             id="google-login-btn"
             type="button"
@@ -633,187 +748,172 @@
             </span>
             <span>Entrar com Google</span>
           </button>
-
           <span id="banner-year" class="sr-only">2026</span>
         </div>
       </div>
     </section>
 
     <div id="protected-content" class="hidden">
-    <!-- Card de Destaque do Usuário Logado + Botão +1 Monster -->
-    <section id="user-hero-card" class="hidden bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6 relative overflow-hidden">
-      <div class="absolute -left-16 -bottom-16 w-52 h-52 rounded-full bg-[#39ff14]/8 blur-3xl pointer-events-none"></div>
-      <div class="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
-        <!-- Info do Usuário -->
-        <div class="flex items-center gap-4 w-full md:w-auto">
-          <div class="relative shrink-0">
-            <img
-              id="user-avatar"
-              src="https://placehold.co/96x96/1c1c20/39ff14?text=M"
-              alt="Foto do perfil"
-              class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#39ff14] neon-glow"
-            />
-            <span id="user-rank-badge" class="absolute -bottom-2 -right-2 bg-[#39ff14] text-black font-display font-bold text-xs px-2 py-0.5 rounded-lg shadow">
-              #--
-            </span>
-          </div>
-          <div class="min-w-0">
-            <p class="text-[11px] font-bold uppercase tracking-widest text-[#39ff14]">Competidor Ativo</p>
-            <h2 id="user-name" class="text-xl sm:text-2xl font-bold text-white truncate">Carregando...</h2>
-            <p id="user-email" class="text-xs text-gray-400 truncate"></p>
-            <div class="flex items-center gap-3 mt-1.5 text-xs text-gray-300">
-              <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14] text-sm">0</strong></span>
-              <span class="text-gray-600">•</span>
-              <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Botão Gigante +1 Monster -->
-        <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full md:w-auto shrink-0">
-          <button
-            id="open-profile-btn"
-            type="button"
-            class="profile-action-btn"
-            aria-label="Abrir meu perfil"
-            title="Meu perfil"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0"/>
-            </svg>
-            <span>Perfil</span>
+      <!-- Navegação principal estilo app social -->
+      <div class="sticky top-[65px] sm:top-[72px] z-30 px-3 sm:px-4 pt-3">
+        <nav id="app-tabs-nav" class="liquid-tabs mx-auto max-w-2xl p-1" aria-label="Seções do Monster Rank">
+          <button type="button" class="liquid-tab-btn is-active" data-tab-target="0" aria-label="Ranking">
+            <span class="tab-icon">🏆</span><span>Ranking</span>
           </button>
-          <button
-            id="open-register-btn"
-            type="button"
-            class="btn-monster-plus w-full md:w-auto px-8 py-4 sm:py-5 rounded-2xl text-black font-display font-bold text-2xl tracking-wider uppercase flex items-center justify-center gap-3 cursor-pointer"
-          >
-            <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center text-2xl leading-none font-sans font-extrabold">+</span>
-            <span>1 MONSTER</span>
+          <button type="button" class="liquid-tab-btn" data-tab-target="1" aria-label="Feed">
+            <span class="tab-icon">◉</span><span>Feed</span>
           </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Estatísticas da Competição -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <!-- Total de Latas -->
-      <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-5 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-[#39ff14]/10 border border-[#39ff14]/25 flex items-center justify-center shrink-0 overflow-hidden shadow-[0_0_18px_rgba(57,255,20,0.10)]">
-          <img src="monster-can.webp" alt="Lata Monster" class="h-11 w-8 object-contain mix-blend-screen" />
-        </div>
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Latas da Família</p>
-          <p class="font-display text-3xl font-bold text-white leading-tight mt-0.5">
-            <span id="stat-total-cans">0</span>
-          </p>
-        </div>
+          <button type="button" class="liquid-tab-btn" data-tab-target="2" aria-label="Perfil">
+            <span class="tab-icon">●</span><span>Perfil</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- Litros Consumidos -->
-      <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-5 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 6.9-6.5 11.25a6.5 6.5 0 0013 0C18.5 10.15 12 3.25 12 3.25z"/>
-          </svg>
-        </div>
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Litros Estimados</p>
-          <p class="font-display text-3xl font-bold text-white leading-tight mt-0.5">
-            <span id="stat-total-liters">0,0</span> <span class="text-lg text-gray-400">L</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- Sabor Favorito da Família -->
-      <div class="bg-[#141416] border border-[#26262b] rounded-2xl p-5 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-[#39ff14]/10 border border-[#39ff14]/25 flex items-center justify-center shrink-0 overflow-hidden shadow-[0_0_18px_rgba(57,255,20,0.10)]">
-          <img src="monster-podium.webp" alt="Pódio de latas Monster" class="h-11 w-11 object-contain mix-blend-screen" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Sabor + Bebido</p>
-          <p id="stat-top-flavor" class="font-display text-2xl font-bold text-white leading-tight mt-0.5 truncate">—</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Grade Principal: Ranking (Esquerda) e Feed Recente (Direita) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-      <!-- Coluna Ranking & Pódio -->
-      <div class="lg:col-span-2 space-y-6">
-
-        <!-- Pódio Top 3 -->
-        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-6">
-            <div class="flex items-center gap-2.5">
-              <span class="w-2.5 h-6 rounded-sm bg-[#39ff14]"></span>
-              <h2 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Pódio <span id="podium-year">2026</span></h2>
+      <div id="app-tab-track" class="app-tab-track mt-3">
+        <!-- ABA 1 — RANKING -->
+        <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="0" aria-label="Ranking">
+          <div class="page-inner max-w-6xl mx-auto space-y-4 sm:space-y-5">
+            <div class="page-heading">
+              <div>
+                <p class="eyebrow">Competição da família</p>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
+              </div>
+              <span id="participants-count" class="glass-chip">0 competidores</span>
             </div>
-            <span class="text-xs text-gray-400 font-medium">Top 3 da Família</span>
-          </div>
 
-          <div id="podium-container" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-4 min-h-[210px]">
-            <!-- Renderizado via JS -->
+            <!-- Estatísticas gerais -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="stats-glass-card">
+                <div class="stats-icon green"><img src="monster-can.webp" alt="Latas" class="h-10 w-8 object-contain mix-blend-screen"/></div>
+                <div><p class="stats-label">Latas da família</p><p class="stats-value"><span id="stat-total-cans">0</span></p></div>
+              </div>
+              <div class="stats-glass-card">
+                <div class="stats-icon cyan"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 6.9-6.5 11.25a6.5 6.5 0 0013 0C18.5 10.15 12 3.25 12 3.25z"/></svg></div>
+                <div><p class="stats-label">Litros estimados</p><p class="stats-value"><span id="stat-total-liters">0,0</span> <span class="stats-unit">L</span></p></div>
+              </div>
+              <div class="stats-glass-card">
+                <div class="stats-icon green"><img src="monster-podium.webp" alt="Sabor" class="h-10 w-10 object-contain mix-blend-screen"/></div>
+                <div class="min-w-0"><p class="stats-label">Sabor + bebida</p><p id="stat-top-flavor" class="stats-value truncate">—</p></div>
+              </div>
+            </section>
+
+            <!-- Pódio -->
+            <section class="glass-panel p-4 sm:p-6">
+              <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5"><span class="w-2 h-6 rounded-full bg-[#39ff14]"></span><h2 class="font-display text-2xl font-bold tracking-wide uppercase text-white">Pódio</h2></div>
+                <span class="text-xs text-gray-500">Top 3 da família</span>
+              </div>
+              <div id="podium-container" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-3 min-h-[240px]"></div>
+            </section>
+
+            <!-- Ranking geral -->
+            <section class="glass-panel p-4 sm:p-6">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5"><span class="w-2 h-6 rounded-full bg-[#80ff00]"></span><h2 class="font-display text-2xl font-bold tracking-wide uppercase text-white">Ranking geral</h2></div>
+              </div>
+              <div id="leaderboard-list" class="space-y-2.5"></div>
+            </section>
+
+            <!-- Ranking de sabores -->
+            <section class="glass-panel p-4 sm:p-6">
+              <div class="flex items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5"><span class="w-2 h-6 rounded-full bg-[#39ff14]"></span><h2 class="font-display text-2xl font-bold tracking-wide uppercase text-white">Ranking de sabores</h2></div>
+                <span id="flavor-ranking-period" class="glass-chip">2026</span>
+              </div>
+              <p class="text-xs text-gray-500 mb-4">Baseado nas latas registradas pela família.</p>
+              <div id="flavor-ranking-list" class="space-y-2.5"></div>
+            </section>
           </div>
         </section>
 
-        <!-- Tabela / Lista Completa do Ranking -->
-        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2.5">
-              <span class="w-2.5 h-6 rounded-sm bg-[#80ff00]"></span>
-              <h2 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Ranking Geral</h2>
+        <!-- ABA 2 — FEED -->
+        <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="1" aria-label="Feed">
+          <div class="page-inner max-w-3xl mx-auto space-y-4 sm:space-y-5">
+            <div class="page-heading">
+              <div><p class="eyebrow">Vida da família</p><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Feed</h1></div>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#39ff14] shadow-[0_0_14px_rgba(57,255,20,.8)] animate-pulse"></span>
             </div>
-            <span id="participants-count" class="text-xs px-2.5 py-1 rounded-full bg-[#1f1f24] text-gray-300 font-semibold">
-              0 competidores
-            </span>
-          </div>
 
-          <div id="leaderboard-list" class="space-y-3">
-            <!-- Renderizado via JS -->
+            <!-- Postagem manual -->
+            <section class="glass-panel p-4 sm:p-5">
+              <form id="feed-post-form">
+                <div class="flex items-start gap-3">
+                  <img id="feed-composer-avatar" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil" class="w-10 h-10 rounded-xl object-cover border border-[#39ff14]/30 shrink-0"/>
+                  <div class="flex-1 min-w-0">
+                    <textarea id="feed-post-input" maxlength="280" rows="3" class="feed-post-input" placeholder="O que tá rolando na família?"></textarea>
+                    <div class="flex items-center justify-between gap-3 mt-2">
+                      <span id="feed-post-count" class="text-[10px] text-gray-600">0/280</span>
+                      <button id="feed-post-submit" type="submit" class="feed-post-submit"><span>Publicar</span><span>↗</span></button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <section class="glass-panel p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div><p class="eyebrow">Atualizações</p><h2 class="font-display text-2xl font-bold text-white">Feed recente</h2></div>
+                <span class="text-[10px] uppercase tracking-[.18em] text-gray-600">tempo real</span>
+              </div>
+              <div id="feed-list" class="feed-scroll space-y-2.5"></div>
+            </section>
           </div>
         </section>
 
-        <!-- Ranking de Sabores -->
-        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-2.5">
-              <span class="w-2.5 h-6 rounded-sm bg-[#39ff14]"></span>
-              <h2 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Ranking de Sabores</h2>
+        <!-- ABA 3 — PERFIL -->
+        <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="2" aria-label="Perfil">
+          <div class="page-inner max-w-4xl mx-auto space-y-4 sm:space-y-5">
+            <div class="page-heading">
+              <div><p class="eyebrow">Seu espaço</p><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Perfil</h1></div>
             </div>
-            <span id="flavor-ranking-period" class="text-xs px-2.5 py-1 rounded-full bg-[#1f1f24] text-gray-300 font-semibold">
-              2026
-            </span>
-          </div>
-          <p class="text-xs text-gray-500 mb-4">Baseado nas latas registradas pela família. Quanto mais registros, maior a posição.</p>
-          <div id="flavor-ranking-list" class="space-y-2.5">
-            <!-- Renderizado via JS -->
+
+            <section id="user-hero-card" class="hidden profile-glass-card p-4 sm:p-6 relative overflow-hidden">
+              <div class="profile-glass-orb"></div>
+              <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                <div class="flex items-center gap-4 min-w-0">
+                  <div class="relative shrink-0">
+                    <img id="user-avatar" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Foto do perfil" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,.18)]"/>
+                    <span id="user-rank-badge" class="absolute -bottom-2 -right-2 bg-[#39ff14] text-black font-display font-bold text-xs px-2 py-1 rounded-lg shadow">#--</span>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="eyebrow">Competidor ativo</p>
+                    <h2 id="user-name" class="font-display text-2xl sm:text-3xl font-bold text-white truncate">Carregando...</h2>
+                    <p id="user-email" class="text-xs text-gray-500 truncate"></p>
+                    <div class="flex flex-wrap items-center gap-2.5 mt-2 text-xs text-gray-400">
+                      <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14]">0</strong></span>
+                      <span class="text-gray-700">•</span>
+                      <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                  <button id="open-profile-btn" type="button" class="profile-action-btn">Ver perfil</button>
+                  <button id="open-register-btn" type="button" class="btn-monster-plus flex-1 sm:flex-none px-6 py-4 rounded-2xl text-black font-display font-bold text-xl tracking-wider uppercase flex items-center justify-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center text-2xl leading-none font-sans font-extrabold">+</span><span>1 MONSTER</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="profile-stat-glass"><p>Latas</p><strong id="profile-stat-cans">0</strong></div>
+              <div class="profile-stat-glass"><p>Litros</p><strong id="profile-stat-liters">0,0</strong></div>
+              <div class="profile-stat-glass"><p>Gasto</p><strong id="profile-stat-spent">R$ 0</strong></div>
+              <div class="profile-stat-glass"><p>Conquistas</p><strong id="profile-stat-achievements">0/38</strong></div>
+            </section>
+
+            <section class="glass-panel p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-3">
+                <div><p class="eyebrow">Atalho</p><h2 class="font-display text-2xl font-bold text-white">Seu perfil completo</h2><p class="text-xs text-gray-500 mt-1">Conquistas, histórico, comparativos e tudo mais em um só lugar.</p></div>
+                <button type="button" id="profile-tab-open-full" class="profile-inline-action shrink-0">Abrir</button>
+              </div>
+            </section>
           </div>
         </section>
       </div>
-
-      <!-- Coluna Feed Recente -->
-      <div class="lg:col-span-1 feed-sticky">
-        <section class="bg-[#141416] border border-[#26262b] rounded-3xl p-4 sm:p-5 feed-column-panel flex flex-col overflow-hidden">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2.5">
-              <span class="w-2.5 h-6 rounded-sm bg-[#39ff14]"></span>
-              <h2 class="font-display text-2xl font-bold tracking-wide text-white uppercase">Feed Recente</h2>
-            </div>
-            <span class="w-2 h-2 rounded-full bg-[#39ff14] animate-pulse" title="Atualização em tempo real"></span>
-          </div>
-
-          <div id="feed-list" class="feed-scroll space-y-2 pr-1 flex-1">
-            <!-- Renderizado via JS -->
-          </div>
-        </section>
-      </div>
-
-    </div>
     </div>
   </main>
-
   <!-- Script Principal (ES Module com Firebase) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
