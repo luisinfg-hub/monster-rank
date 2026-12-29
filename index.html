@@ -373,6 +373,19 @@
         position:relative!important;
         top:auto!important;
       }
+      .app-tab-page[data-tab-page="0"] .social-composer,
+      .app-tab-page[data-tab-page="1"] .social-composer,
+      .app-tab-page[data-tab-page="2"] .social-composer{
+        margin-top:4px!important;
+        margin-bottom:12px!important;
+      }
+      .app-tab-page[data-tab-page="1"] .social-composer{
+        margin-top:2px!important;
+      }
+      .app-tab-page[data-tab-page="2"] .social-composer{
+        margin-top:4px!important;
+      }
+
 
       /* Feed mobile: o composer faz parte do fluxo do Feed.
          Ele fica no topo do Feed, mas nunca sai da página para sobrepor outras abas. */
@@ -1262,7 +1275,7 @@
           <div class="page-inner max-w-3xl mx-auto space-y-4 sm:space-y-5">
             <div class="page-heading">
               <div><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Feed</h1></div>
-              <span class="w-2.5 h-2.5 rounded-full bg-[#39ff14] shadow-[0_0_14px_rgba(57,255,20,.8)] animate-pulse"></span>
+
             </div>
 
             <section class="social-composer" data-social-composer>
