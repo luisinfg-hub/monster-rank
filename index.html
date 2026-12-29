@@ -431,6 +431,8 @@
   
     /* Lançamento mobile: sempre acessível, inclusive no navegador e no PWA. */
     .register-modal-panel { max-height: 90dvh; overflow: hidden; }
+    body.register-modal-open #app-tabs-nav, body.register-modal-open #install-app-btn { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(18px); }
+    body.register-modal-open { overflow:hidden; }
     .register-modal-header { flex: 0 0 auto; }
     .register-form-scroll { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: max(8px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
     #install-app-btn { bottom: max(1rem, env(safe-area-inset-bottom)); }
@@ -933,7 +935,6 @@
           <div class="page-inner max-w-6xl mx-auto space-y-4 sm:space-y-5">
             <div class="page-heading">
               <div>
-                <p class="eyebrow">Competição da família</p>
                 <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
               </div>
               <span id="participants-count" class="glass-chip">0 competidores</span>
@@ -966,7 +967,7 @@
             <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="stats-glass-card">
                 <div class="stats-icon green"><img src="monster-can.webp" alt="Latas" class="h-10 w-8 object-contain mix-blend-screen"/></div>
-                <div><p class="stats-label">Latas da família</p><p class="stats-value"><span id="stat-total-cans">0</span></p></div>
+                <div><p class="stats-label">Latas no geral</p><p class="stats-value"><span id="stat-total-cans">0</span></p></div>
               </div>
               <div class="stats-glass-card">
                 <div class="stats-icon cyan"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 6.9-6.5 11.25a6.5 6.5 0 0013 0C18.5 10.15 12 3.25 12 3.25z"/></svg></div>
@@ -982,7 +983,7 @@
             <section class="glass-panel p-4 sm:p-6">
               <div class="flex items-center justify-between gap-3 mb-3">
                 <div class="flex items-center gap-2.5"><span class="w-2 h-6 rounded-full bg-[#39ff14]"></span><h2 class="font-display text-2xl font-bold tracking-wide uppercase text-white">Pódio</h2></div>
-                <span class="text-xs text-gray-500">Top 3 da família</span>
+                <span class="text-xs text-gray-500">Top 3 geral</span>
               </div>
               <div id="podium-container" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-3 min-h-[240px]"></div>
             </section>
@@ -1001,7 +1002,7 @@
                 <div class="flex items-center gap-2.5"><span class="w-2 h-6 rounded-full bg-[#39ff14]"></span><h2 class="font-display text-2xl font-bold tracking-wide uppercase text-white">Ranking de sabores</h2></div>
                 <span id="flavor-ranking-period" class="glass-chip">2026</span>
               </div>
-              <p class="text-xs text-gray-500 mb-4">Baseado nas latas registradas pela família.</p>
+              <p class="text-xs text-gray-500 mb-4">Baseado nas latas registradas.</p>
               <div id="flavor-ranking-list" class="space-y-2.5"></div>
             </section>
           </div>
@@ -1011,7 +1012,7 @@
         <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="1" aria-label="Feed">
           <div class="page-inner max-w-3xl mx-auto space-y-4 sm:space-y-5">
             <div class="page-heading">
-              <div><p class="eyebrow">Vida da família</p><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Feed</h1></div>
+              <div><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Feed</h1></div>
               <span class="w-2.5 h-2.5 rounded-full bg-[#39ff14] shadow-[0_0_14px_rgba(57,255,20,.8)] animate-pulse"></span>
             </div>
 
@@ -1052,7 +1053,7 @@
         <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="2" aria-label="Perfil">
           <div class="page-inner max-w-4xl mx-auto space-y-4 sm:space-y-5">
             <div class="page-heading">
-              <div><p class="eyebrow">Seu espaço</p><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Perfil</h1></div>
+              <div><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Perfil</h1></div>
             </div>
 
             <section id="user-hero-card" class="hidden profile-glass-card p-4 sm:p-6 relative overflow-hidden">
@@ -1065,7 +1066,6 @@
                       <span id="user-rank-badge" class="absolute -bottom-2 -right-2 bg-[#39ff14] text-black font-display font-bold text-xs px-2 py-1 rounded-lg shadow">#--</span>
                     </div>
                     <div class="min-w-0 pt-0.5">
-                      <p class="eyebrow">Competidor ativo</p>
                       <h2 id="user-name" class="font-display text-2xl sm:text-3xl font-bold text-white truncate">Carregando...</h2>
                       <p id="user-email" class="text-xs text-gray-500 truncate mt-0.5"></p>
                       <p id="user-bio" class="text-sm text-gray-300 leading-5 mt-2 max-w-xl whitespace-pre-wrap break-words"></p>
@@ -2033,12 +2033,16 @@
       setRegistrationBrand('Monster');
 
       const modal = document.getElementById('register-modal');
+      document.body.classList.add('register-modal-open');
+      modal.style.zIndex = '9999';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function closeRegisterModal() {
       const modal = document.getElementById('register-modal');
+      document.body.classList.remove('register-modal-open');
+      modal.style.zIndex = '';
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
