@@ -1796,6 +1796,35 @@
       .profile-name-clean{max-width:calc(100vw - 150px);}
       .app-tab-page[data-tab-page="2"] .social-composer-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
     }
+
+    .social-composer{padding:8px 9px!important;border-radius:999px!important;background:#0d0d0f!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.025)!important;}
+    .social-composer-main{display:grid!important;grid-template-columns:36px minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;}
+    .social-composer-avatar{width:36px!important;height:36px!important;border-radius:50%!important;object-fit:cover!important;border:1px solid rgba(57,255,20,.28)!important;box-shadow:none!important;}
+    .social-composer-input{width:100%!important;min-width:0!important;height:36px!important;border:1px solid rgba(255,255,255,.055)!important;border-radius:999px!important;background:#111114!important;color:#f4f4f5!important;padding:0 13px!important;font-size:12px!important;outline:none!important;}
+    .social-composer-input::placeholder{color:#66666f!important;}
+    .social-composer-input:focus{border-color:rgba(255,255,255,.11)!important;background:#131316!important;box-shadow:none!important;}
+    .social-composer-actions{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;}
+    .social-composer-btn{width:30px!important;height:30px!important;min-width:30px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#a1a1aa!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:12px!important;}
+    .social-composer-btn svg{width:17px!important;height:17px!important;display:block;}
+    .social-composer-btn:hover{transform:none!important;color:#fff!important;background:rgba(255,255,255,.05)!important;}
+    .social-composer-publish{display:none!important;width:auto!important;min-width:68px!important;padding:0 11px!important;border-radius:999px!important;background:#39ff14!important;color:#050505!important;font-weight:900!important;}
+    .social-composer-publish.is-visible{display:inline-flex!important;}
+    .social-launch-round{width:34px!important;height:34px!important;min-width:34px!important;background:#39ff14!important;color:#050505!important;box-shadow:0 0 18px rgba(57,255,20,.14)!important;}
+    .social-launch-round span{font-size:22px!important;line-height:1!important;font-weight:500!important;}
+    .social-media-picker{margin:8px 0 0!important;padding:10px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;background:#0d0d10!important;box-shadow:0 16px 38px rgba(0,0,0,.22)!important;}
+    .social-media-picker.hidden{display:none!important;}
+    .social-media-picker-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+    .social-media-picker-label{font-size:12px;color:#71717a;font-weight:800;}
+    .social-media-photo-btn{height:32px;padding:0 11px;border:1px solid rgba(255,255,255,.08);border-radius:999px;background:#111114;color:#d4d4d8;font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:6px;}
+    .social-media-picker-tabs{display:flex!important;gap:6px!important;margin-bottom:8px!important;}
+    .social-media-picker-tab{height:32px!important;min-width:0!important;padding:0 12px!important;font-size:12px!important;}
+    .social-media-grid{max-height:280px!important;}
+    .social-composer-photo{display:none;margin-top:8px;position:relative;border-radius:14px;overflow:hidden;background:#09090b;}
+    .social-composer-photo.is-visible{display:block!important;max-width:260px;}
+    .social-media-selected-image{display:block;width:100%;max-height:260px;object-fit:contain;background:#09090b;}
+    .profile-name-clean,.profile-handle-clean{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important;word-break:break-word!important;}
+    .profile-details-link-bottom{display:inline-flex!important;margin-top:10px!important;padding:0!important;}
+    @media(max-width:639px){.social-composer{padding:7px 8px!important;border-radius:999px!important;}.social-composer-main{grid-template-columns:34px minmax(0,1fr) auto!important;gap:7px!important;}.social-composer-avatar{width:34px!important;height:34px!important;}.social-composer-input{height:34px!important;font-size:12px!important;padding:0 11px!important;}.social-composer-actions{gap:4px!important;}.social-composer-publish{min-width:63px!important;padding:0 9px!important;}.social-launch-round{width:34px!important;height:34px!important;min-width:34px!important;}.profile-name-clean{font-size:26px!important;line-height:1.05!important;}.profile-handle-clean{font-size:12px!important;}}
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -2135,51 +2164,28 @@
               <span id="participants-count" class="glass-chip">0 competidores</span>
             </div>
 
-            <section class="social-composer" data-social-composer>
-              <div class="social-composer-main">
-                <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
-                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que você está pensando?</button>
-                <div class="social-composer-actions">
-                  <button type="button" class="social-composer-btn" data-social-post-trigger>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
-                    Postar
-                  </button>
-                  <button type="button" class="social-composer-btn" data-social-photo-trigger>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m4 7 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><circle cx="12" cy="12.5" r="3"/></svg>
-                    Foto
-                  </button>
-                  <button type="button" class="social-composer-btn launch" data-social-launch>
-                    <span class="text-base leading-none">+</span> Lançar
-                  </button>
-                </div>
-                <input type="file" accept="image/*" class="hidden" data-social-photo-input>
-                <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.8 2.3-2.3L21 18"></path></svg>
-                  Mídia
-                </button>
-              </div>
-              <div class="social-media-picker hidden" data-social-media-picker>
-                <div class="social-media-picker-tabs">
-                  <button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button>
-                  <button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button>
-                  <button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button>
-                </div>
-                <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
-                <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
-                <div class="social-media-attribution">Powered by GIPHY</div>
-              </div>
-              <div class="social-composer-editor">
-                <div class="social-composer-photo" data-social-photo-preview>
-                  <img data-social-photo-image src="" alt="Prévia da foto da publicação">
-                  <button type="button" class="social-composer-photo-remove" data-social-photo-remove aria-label="Remover foto">×</button>
-                </div>
-                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que você está pensando?"></textarea>
-                <div class="social-composer-bottom">
-                  <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
-                  <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
-                </div>
-              </div>
-            </section>
+            <section class="social-composer
+
+" data-social-composer>
+  <div class="social-composer-main">
+    <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
+    <input type="text" class="social-composer-input" data-social-input maxlength="280" placeholder="O que você está pensando?" autocomplete="off">
+    <div class="social-composer-actions">
+      <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias" title="Foto, GIF ou figurinha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2-2.3 2.3 2.3L21 18"></path></svg></button>
+      <button type="button" class="social-composer-btn social-composer-publish" data-social-submit>Publicar</button>
+      <button type="button" class="social-composer-btn launch social-launch-round" data-social-launch aria-label="Lançar uma lata" title="Lançar uma lata"><span>+</span></button>
+    </div>
+    <input type="file" accept="image/*" class="hidden" data-social-photo-input>
+  </div>
+  <div class="social-media-picker hidden" data-social-media-picker>
+    <div class="social-media-picker-top"><button type="button" class="social-media-photo-btn" data-social-photo-trigger><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 7 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"></path><circle cx="12" cy="12.5" r="3"></circle></svg>Adicionar foto</button><span class="social-media-picker-label">Escolher mídia</span></div>
+    <div class="social-media-picker-tabs"><button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button><button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button><button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button></div>
+    <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
+    <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
+    <div class="social-media-attribution">Powered by GIPHY</div>
+  </div>
+  <div class="social-composer-photo" data-social-photo-preview></div>
+</section>
 
             <!-- Estatísticas gerais -->
             <section class="ranking-kpi-strip" aria-label="Estatísticas do ranking">
@@ -2236,51 +2242,28 @@
 
             </div>
 
-            <section class="social-composer" data-social-composer>
-              <div class="social-composer-main">
-                <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
-                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que você está pensando?</button>
-                <div class="social-composer-actions">
-                  <button type="button" class="social-composer-btn" data-social-post-trigger>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
-                    Postar
-                  </button>
-                  <button type="button" class="social-composer-btn" data-social-photo-trigger>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m4 7 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><circle cx="12" cy="12.5" r="3"/></svg>
-                    Foto
-                  </button>
-                  <button type="button" class="social-composer-btn launch" data-social-launch>
-                    <span class="text-base leading-none">+</span> Lançar
-                  </button>
-                </div>
-                <input type="file" accept="image/*" class="hidden" data-social-photo-input>
-                <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.8 2.3-2.3L21 18"></path></svg>
-                  Mídia
-                </button>
-              </div>
-              <div class="social-media-picker hidden" data-social-media-picker>
-                <div class="social-media-picker-tabs">
-                  <button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button>
-                  <button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button>
-                  <button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button>
-                </div>
-                <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
-                <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
-                <div class="social-media-attribution">Powered by GIPHY</div>
-              </div>
-              <div class="social-composer-editor">
-                <div class="social-composer-photo" data-social-photo-preview>
-                  <img data-social-photo-image src="" alt="Prévia da foto da publicação">
-                  <button type="button" class="social-composer-photo-remove" data-social-photo-remove aria-label="Remover foto">×</button>
-                </div>
-                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que você está pensando?"></textarea>
-                <div class="social-composer-bottom">
-                  <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
-                  <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
-                </div>
-              </div>
-            </section>
+            <section class="social-composer
+
+" data-social-composer>
+  <div class="social-composer-main">
+    <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
+    <input type="text" class="social-composer-input" data-social-input maxlength="280" placeholder="O que você está pensando?" autocomplete="off">
+    <div class="social-composer-actions">
+      <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias" title="Foto, GIF ou figurinha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2-2.3 2.3 2.3L21 18"></path></svg></button>
+      <button type="button" class="social-composer-btn social-composer-publish" data-social-submit>Publicar</button>
+      <button type="button" class="social-composer-btn launch social-launch-round" data-social-launch aria-label="Lançar uma lata" title="Lançar uma lata"><span>+</span></button>
+    </div>
+    <input type="file" accept="image/*" class="hidden" data-social-photo-input>
+  </div>
+  <div class="social-media-picker hidden" data-social-media-picker>
+    <div class="social-media-picker-top"><button type="button" class="social-media-photo-btn" data-social-photo-trigger><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 7 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"></path><circle cx="12" cy="12.5" r="3"></circle></svg>Adicionar foto</button><span class="social-media-picker-label">Escolher mídia</span></div>
+    <div class="social-media-picker-tabs"><button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button><button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button><button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button></div>
+    <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
+    <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
+    <div class="social-media-attribution">Powered by GIPHY</div>
+  </div>
+  <div class="social-composer-photo" data-social-photo-preview></div>
+</section>
 
             <section class="glass-panel p-4 sm:p-5">
               <div class="flex items-center justify-between gap-3 mb-4">
@@ -2311,7 +2294,6 @@
                       <p id="user-email" class="profile-handle-clean truncate"></p>
                     </div>
                     <div class="profile-hero-actions">
-                      <button id="open-profile-btn" type="button" class="profile-details-link">Ver informações completas →</button>
                       <button id="edit-profile-btn" type="button" class="profile-edit-clean" aria-label="Editar perfil" title="Editar perfil">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m14.5 6.5 3 3M5 19l3.5-.8L19 7.7a2.12 2.12 0 0 0-3-3L5.5 15.2 5 19Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m14 7 3 3"/></svg>
                       </button>
@@ -2322,6 +2304,7 @@
                     <span>Latas em <strong id="user-year-label">2026</strong>: <strong id="user-total-cans">0</strong></span>
                     <span>Favorito: <strong id="user-fav-flavor">—</strong></span>
                   </div>
+                  <button id="open-profile-btn" type="button" class="profile-details-link profile-details-link-bottom">Ver informações completas →</button>
                 </div>
               </div>
             </section>
@@ -2341,51 +2324,28 @@
               <div id="profile-achievement-preview" class="profile-achievement-preview-clean"></div>
             </section>
 
-            <section class="social-composer profile-clean-composer" data-social-composer>
-              <div class="social-composer-main">
-                <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
-                <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que você está pensando?</button>
-                <div class="social-composer-actions">
-                  <button type="button" class="social-composer-btn" data-social-post-trigger>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H7l-3 3V5Z"/></svg>
-                    Postar
-                  </button>
-                  <button type="button" class="social-composer-btn" data-social-photo-trigger>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m4 7 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><circle cx="12" cy="12.5" r="3"/></svg>
-                    Foto
-                  </button>
-                  <button type="button" class="social-composer-btn launch" data-social-launch>
-                    <span class="text-base leading-none">+</span> Lançar
-                  </button>
-                </div>
-                <input type="file" accept="image/*" class="hidden" data-social-photo-input>
-                <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.8 2.3-2.3L21 18"></path></svg>
-                  Mídia
-                </button>
-              </div>
-              <div class="social-media-picker hidden" data-social-media-picker>
-                <div class="social-media-picker-tabs">
-                  <button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button>
-                  <button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button>
-                  <button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button>
-                </div>
-                <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
-                <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
-                <div class="social-media-attribution">Powered by GIPHY</div>
-              </div>
-              <div class="social-composer-editor">
-                <div class="social-composer-photo" data-social-photo-preview>
-                  <img data-social-photo-image src="" alt="Prévia da foto da publicação">
-                  <button type="button" class="social-composer-photo-remove" data-social-photo-remove aria-label="Remover foto">×</button>
-                </div>
-                <textarea class="social-composer-textarea" data-social-input maxlength="280" rows="3" placeholder="O que você está pensando?"></textarea>
-                <div class="social-composer-bottom">
-                  <span class="text-[10px] text-gray-600" data-social-count>0/280</span>
-                  <button type="button" class="social-composer-submit" data-social-submit>Publicar ↗</button>
-                </div>
-              </div>
-            </section>
+            <section class="social-composer
+ profile-clean-composer
+" data-social-composer>
+  <div class="social-composer-main">
+    <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
+    <input type="text" class="social-composer-input" data-social-input maxlength="280" placeholder="O que você está pensando?" autocomplete="off">
+    <div class="social-composer-actions">
+      <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias" title="Foto, GIF ou figurinha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2-2.3 2.3 2.3L21 18"></path></svg></button>
+      <button type="button" class="social-composer-btn social-composer-publish" data-social-submit>Publicar</button>
+      <button type="button" class="social-composer-btn launch social-launch-round" data-social-launch aria-label="Lançar uma lata" title="Lançar uma lata"><span>+</span></button>
+    </div>
+    <input type="file" accept="image/*" class="hidden" data-social-photo-input>
+  </div>
+  <div class="social-media-picker hidden" data-social-media-picker>
+    <div class="social-media-picker-top"><button type="button" class="social-media-photo-btn" data-social-photo-trigger><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 7 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"></path><circle cx="12" cy="12.5" r="3"></circle></svg>Adicionar foto</button><span class="social-media-picker-label">Escolher mídia</span></div>
+    <div class="social-media-picker-tabs"><button type="button" class="social-media-picker-tab active" data-social-media-tab="mine">Minhas</button><button type="button" class="social-media-picker-tab" data-social-media-tab="gifs">GIFs</button><button type="button" class="social-media-picker-tab" data-social-media-tab="stickers">Stickers</button></div>
+    <div class="social-media-search-row"><input type="search" class="social-media-search" data-social-media-search maxlength="50" placeholder="Pesquisar no GIPHY…"></div>
+    <div class="social-media-grid" data-social-media-grid><div class="social-media-empty">Suas 13 figurinhas ficam aqui.</div></div>
+    <div class="social-media-attribution">Powered by GIPHY</div>
+  </div>
+  <div class="social-composer-photo" data-social-photo-preview></div>
+</section>
 
             <section class="profile-clean-section">
               <div class="profile-clean-heading">
@@ -5216,7 +5176,6 @@
 
     document.querySelectorAll('[data-social-composer]').forEach(composer=>{
       const input=composer.querySelector('[data-social-input]');
-      const count=composer.querySelector('[data-social-count]');
       const submit=composer.querySelector('[data-social-submit]');
       const photoInput=composer.querySelector('[data-social-photo-input]');
       const photoPreview=composer.querySelector('[data-social-photo-preview]');
@@ -5224,6 +5183,7 @@
       const mediaGrid=composer.querySelector('[data-social-media-grid]');
       const mediaSearch=composer.querySelector('[data-social-media-search]');
       composer._photoData='';composer._mediaType='';composer._mediaData='';composer._stickerId='';composer._giphyType='';composer._giphyUrl='';
+      const syncPublishState=()=>{const hasContent=Boolean(String(input?.value||'').trim()||composer._photoData||composer._mediaData||composer._stickerId);submit?.classList.toggle('is-visible',hasContent);};
       const clearPhoto=()=>{composer._photoData='';if(photoInput)photoInput.value='';};
       const clearMedia=()=>{composer._mediaType='';composer._mediaData='';composer._stickerId='';composer._giphyType='';composer._giphyUrl='';};
       const renderSelected=()=>{
@@ -5231,32 +5191,25 @@
         let html='';
         if(composer._mediaType==='sticker')html=getCommentStickerPreviewHtml(composer._stickerId,'social-media-selected-image');
         else if(composer._mediaData)html='<img src="'+escapeHtml(composer._mediaData)+'" alt="Mídia selecionada" class="social-media-selected-image">';
-        else if(composer._photoData)html='<img src="'+escapeHtml(composer._photoData)+'" alt="Prévia da foto da publicação">';
-        if(!html){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');return;}
-        photoPreview.innerHTML=html+'<button type="button" class="social-composer-photo-remove" data-social-media-remove aria-label="Remover mídia">×</button>';photoPreview.classList.add('is-visible');
-        photoPreview.querySelector('[data-social-media-remove]')?.addEventListener('click',()=>{clearPhoto();clearMedia();mediaPicker?.classList.add('hidden');renderSelected();});
+        else if(composer._photoData)html='<img src="'+escapeHtml(composer._photoData)+'" alt="Foto selecionada" class="social-media-selected-image">';
+        if(!html){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');syncPublishState();return;}
+        photoPreview.innerHTML=html+'<button type="button" class="social-composer-photo-remove" data-social-media-remove aria-label="Remover mídia">×</button>';
+        photoPreview.classList.add('is-visible');
+        photoPreview.querySelector('[data-social-media-remove]')?.addEventListener('click',()=>{clearPhoto();clearMedia();renderSelected();});
+        syncPublishState();
       };
       const renderMine=()=>{if(mediaGrid)mediaGrid.innerHTML=COMMENT_STICKERS.map(s=>'<button type="button" class="social-media-item" data-social-local-sticker="'+escapeHtml(s.id)+'" title="'+escapeHtml(s.label)+'"><img src="'+escapeHtml(s.src)+'" alt="'+escapeHtml(s.label)+'" loading="lazy" decoding="async"></button>').join('');};
       const renderRemote=async(type)=>{if(!mediaGrid)return;mediaGrid.innerHTML='<div class="social-media-empty">Buscando…</div>';try{const items=await searchGiphy(type,mediaSearch?.value||'reaction');mediaGrid.innerHTML=giphySearchMarkup(type,items).replaceAll('feed-giphy-item','social-media-item');}catch(err){console.error('GIPHY post:',err);mediaGrid.innerHTML='<div class="social-media-empty">Não consegui carregar o GIPHY agora.</div>';}};
       const renderPicker=async()=>{const active=mediaPicker?.querySelector('.social-media-picker-tab.active')?.dataset.socialMediaTab||'mine';if(active==='mine')renderMine();else await renderRemote(active);};
-      composer.querySelectorAll('[data-social-post-trigger]').forEach(trigger=>trigger.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}composer.classList.add('is-open');requestAnimationFrame(()=>input?.focus());}));
-      composer.querySelector('[data-social-photo-trigger]')?.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}clearMedia();composer.classList.add('is-open');photoInput?.click();});
-      composer.querySelector('[data-social-media-trigger]')?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}composer.classList.add('is-open');mediaPicker?.classList.toggle('hidden');if(!mediaPicker?.classList.contains('hidden'))await renderPicker();});
-      photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;try{showToast('Otimizando foto…','info');composer._photoData=await compressFeedImage(file);clearMedia();renderSelected();}catch(err){clearPhoto();renderSelected();showToast(err?.message||'Não foi possível preparar a foto.','error');}});
+      input?.addEventListener('input',syncPublishState);
+      composer.querySelector('[data-social-media-trigger]')?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}mediaPicker?.classList.toggle('hidden');if(!mediaPicker?.classList.contains('hidden'))await renderPicker();});
+      composer.querySelector('[data-social-photo-trigger]')?.addEventListener('click',()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}photoInput?.click();});
+      photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;try{showToast('Otimizando foto…','info');composer._photoData=await compressFeedImage(file);clearMedia();mediaPicker?.classList.add('hidden');renderSelected();}catch(err){clearPhoto();renderSelected();showToast(err?.message||'Não foi possível preparar a foto.','error');}});
       composer.querySelectorAll('[data-social-media-tab]').forEach(tab=>tab.addEventListener('click',async()=>{composer.querySelectorAll('[data-social-media-tab]').forEach(item=>item.classList.toggle('active',item===tab));if(mediaSearch)mediaSearch.value='';await renderPicker();}));
       mediaSearch?.addEventListener('input',()=>{const active=mediaPicker?.querySelector('.social-media-picker-tab.active')?.dataset.socialMediaTab||'mine';if(active==='mine')return;clearTimeout(giphySearchTimer);giphySearchTimer=setTimeout(()=>renderPicker(),350);});
       mediaPicker?.addEventListener('click',event=>{const local=event.target.closest('[data-social-local-sticker]');const remote=event.target.closest('[data-giphy-url]');if(!local&&!remote)return;clearPhoto();if(local){const s=getCommentSticker(local.dataset.socialLocalSticker);if(!s)return;composer._mediaType='sticker';composer._mediaData=s.src;composer._stickerId=s.id;composer._giphyType='';composer._giphyUrl='';}else{composer._mediaType='giphy';composer._mediaData=remote.dataset.giphyUrl||'';composer._stickerId='';composer._giphyType=remote.dataset.giphyType||'gifs';composer._giphyUrl=remote.dataset.giphyUrl||'';}mediaPicker?.classList.add('hidden');renderSelected();});
-      input?.addEventListener('input',()=>{if(count)count.textContent=input.value.length+'/280';});
-      submit?.addEventListener('click',async()=>{
-        if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}
-        const text=String(input?.value||'').trim();
-        const imageData=String(composer._photoData||'');
-        const media={type:composer._mediaType||'',data:composer._mediaData||'',stickerId:composer._stickerId||'',giphyType:composer._giphyType||'',giphyUrl:composer._giphyUrl||''};
-        if(!text&&!imageData&&!media.data&&!media.stickerId){input?.focus();return;}
-        submit.disabled=true;const success=await createFeedPost(text,imageData,media);
-        if(success){if(input)input.value='';if(count)count.textContent='0/280';clearPhoto();clearMedia();if(photoPreview){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');}mediaPicker?.classList.add('hidden');composer.classList.remove('is-open');}
-        submit.disabled=false;
-      });
+      submit?.addEventListener('click',async()=>{if(!currentUser){showToast('Faça login com o Google para publicar.','info');return;}const text=String(input?.value||'').trim();const imageData=String(composer._photoData||'');const media={type:composer._mediaType||'',data:composer._mediaData||'',stickerId:composer._stickerId||'',giphyType:composer._giphyType||'',giphyUrl:composer._giphyUrl||''};if(!text&&!imageData&&!media.data&&!media.stickerId){input?.focus();return;}submit.disabled=true;const success=await createFeedPost(text,imageData,media);if(success){if(input)input.value='';clearPhoto();clearMedia();if(photoPreview){photoPreview.innerHTML='';photoPreview.classList.remove('is-visible');}mediaPicker?.classList.add('hidden');syncPublishState();}submit.disabled=false;});
+      syncPublishState();
     });
 
     document.getElementById('edit-profile-btn')?.addEventListener('click', openEditProfileModal);
