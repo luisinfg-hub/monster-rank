@@ -3623,7 +3623,7 @@
       }).join('');
     }
 
-    function openProfileHub(uid) {
+    function openProfileHub(uid, viewOptions = {}) {
       if (!uid) return;
       const profile=allProfiles[uid]||{};
       const stats=getProfileStats(uid);
@@ -3727,7 +3727,7 @@
 
             <div class="profile-main-grid">
               <div class="min-w-0">
-                \${monthChart}
+                ${monthChart}
 
                 <section class="profile-section mt-4">
                   <div class="flex items-end justify-between gap-4 mb-3">
@@ -3735,10 +3735,10 @@
                       <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p>
                       <h4 class="font-display text-xl font-bold text-white mt-1">Registros recentes</h4>
                     </div>
-                    <span class="text-xs text-gray-500">\${stats.total} no total</span>
+                    <span class="text-xs text-gray-500">${stats.total} no total</span>
                   </div>
-                  <div class="profile-history-scroll">\${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>
-                  \${olderRows?'<div id="public-profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">'+olderRows+'</div><div class="mt-3 text-center"><button type="button" id="public-profile-entries-toggle" class="profile-inline-action">Ver mais ('+olderEntries.length+')</button></div>':''}
+                  <div class="profile-history-scroll">${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>
+                  ${olderRows?'<div id="public-profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">'+olderRows+'</div><div class="mt-3 text-center"><button type="button" id="public-profile-entries-toggle" class="profile-inline-action">Ver mais ('+olderEntries.length+')</button></div>':''}
                 </section>
               </div>
 
@@ -3746,7 +3746,7 @@
                 <section class="profile-section">
                   <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p>
                   <h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>
-                  \${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}
+                  ${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}
                 </section>
 
                 <section class="profile-section">
@@ -3755,9 +3755,9 @@
                       <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p>
                       <h4 class="font-display text-xl font-bold text-white mt-1">Latas por ano</h4>
                     </div>
-                    <span class="text-xs text-gray-500">\${selectedYear}: <strong class="text-white">\${stats.currentYearCount}</strong></span>
+                    <span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span>
                   </div>
-                  <div class="grid grid-cols-2 gap-2.5">\${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div>
+                  <div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div>
                 </section>
 
                 <section class="profile-section">
@@ -3766,11 +3766,11 @@
                       <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Gasto</p>
                       <h4 class="font-display text-xl font-bold text-white">Comparativos</h4>
                     </div>
-                    <p class="text-sm font-bold text-emerald-300">\${formatBRL(stats.spent)}</p>
+                    <p class="text-sm font-bold text-emerald-300">${formatBRL(stats.spent)}</p>
                   </div>
-                  \${currentComparisonHtml}
-                  \${nextComparisonHtml}
-                  \${previousComparisons.length?'<div class="mt-3 text-center"><button type="button" id="public-profile-comparisons-toggle" class="profile-inline-action">Ver anteriores ('+previousComparisons.length+')</button></div><div id="public-profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">'+previousComparisonRows+'</div>':''}
+                  ${currentComparisonHtml}
+                  ${nextComparisonHtml}
+                  ${previousComparisons.length?'<div class="mt-3 text-center"><button type="button" id="public-profile-comparisons-toggle" class="profile-inline-action">Ver anteriores ('+previousComparisons.length+')</button></div><div id="public-profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">'+previousComparisonRows+'</div>':''}
                 </section>
               </aside>
             </div>
@@ -3781,7 +3781,7 @@
                   <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas</p>
                   <h4 class="font-display text-xl sm:text-2xl font-bold text-white">Todas as conquistas</h4>
                 </div>
-                <span class="text-xs text-gray-500">\${unlockedCount}/38</span>
+                <span class="text-xs text-gray-500">${unlockedCount}/38</span>
               </div>
 
               <div class="achievement-filter-row" role="tablist" aria-label="Filtrar conquistas">
@@ -3791,7 +3791,7 @@
                 <button type="button" class="achievement-filter-btn" data-public-achievement-filter="secret">Secretas</button>
               </div>
 
-              <div id="public-profile-achievement-grid" class="achievement-grid mt-3">\${achievementGrid}</div>
+              <div id="public-profile-achievement-grid" class="achievement-grid mt-3">${achievementGrid}</div>
             </section>
           </section></section>
 
@@ -3844,6 +3844,19 @@
       });
       bindPublicProfileReactions();
       bindAchievementCards(uid,achievementStates);
+
+      if(viewOptions.openDetails){
+        const details=document.getElementById('public-profile-details');
+        if(details){
+          details.classList.remove('hidden');
+          requestAnimationFrame(()=>{
+            const target=viewOptions.focus==='achievements'
+              ? document.getElementById('public-profile-achievement-grid')
+              : details;
+            target?.scrollIntoView({behavior:'smooth',block:'start'});
+          });
+        }
+      }
       const achToggle=document.getElementById('profile-achievements-toggle');
       const allAchievements=document.getElementById('profile-all-achievements');
       const featuredAchievements=document.getElementById('profile-featured-achievements');
@@ -5927,17 +5940,13 @@
     });
 
     document.getElementById('open-profile-btn').addEventListener('click', () => {
-      if (currentUser) openProfileHub(currentUser.uid);
+      if (currentUser) openProfileHub(currentUser.uid,{openDetails:true});
       else showToast('Faça login para abrir seu perfil.', 'info');
     });
 
     document.getElementById('profile-achievement-view-all')?.addEventListener('click',()=>{
       if(!currentUser){showToast('Faça login para ver suas conquistas.','info');return;}
-      openProfileHub(currentUser.uid);
-      const toggle=document.getElementById('profile-achievements-toggle');
-      const allAchievements=document.getElementById('profile-all-achievements');
-      if(toggle&&allAchievements&&allAchievements.classList.contains('is-collapsed')) toggle.click();
-      if(toggle) toggle.textContent='Todas as conquistadas';
+      openProfileHub(currentUser.uid,{openDetails:true,focus:'achievements'});
     });
     document.getElementById('close-profile-modal').addEventListener('click', closeProfileHub);
     document.getElementById('profile-modal').addEventListener('click', (event) => {
