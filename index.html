@@ -2193,6 +2193,70 @@
         z-index:10!important;
       }
     }
+
+    /* FINAL FEED COMPOSER GEOMETRY */
+    @media(max-width:639px){
+      .feed-social-composer .social-composer-input{
+        position:static!important;
+        inset:auto!important;
+        display:block!important;
+        z-index:auto!important;
+      }
+      .feed-social-composer-main{position:relative!important;}
+      .feed-social-composer .feed-composer-media,
+      .feed-social-composer .feed-composer-launch{
+        position:static!important;
+        z-index:auto!important;
+      }
+    }
+
+    /* Perfil público: mesma linguagem do perfil próprio, estilo Instagram. */
+    .public-profile-view > div > div:first-child{display:none!important;}
+    .public-profile-view > div{
+      max-width:760px!important;
+      background:#0b0b0c!important;
+      border:0!important;
+      border-radius:0!important;
+    }
+    .public-profile-view #profile-hub-content{padding:0 14px 30px!important;overflow-y:auto!important;}
+    .public-instagram-profile{width:100%;max-width:760px;margin:0 auto;}
+    .public-instagram-topbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;min-height:54px;background:rgba(11,11,12,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06);}
+    .public-instagram-topbar-title{font:800 18px/1 'Rajdhani',sans-serif;color:#fff;letter-spacing:.04em;}
+    .public-instagram-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:#111114;color:#a1a1aa;display:flex;align-items:center;justify-content:center;}
+    .public-instagram-head{display:flex;align-items:center;gap:17px;}
+    .public-instagram-hero{padding:18px 2px 0;}
+    .public-instagram-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid rgba(57,255,20,.72);box-shadow:0 0 24px rgba(57,255,20,.11);flex:0 0 auto;}
+    .public-instagram-identity{min-width:0;flex:1;}
+    .public-instagram-name{font:800 28px/1 'Rajdhani',sans-serif;color:#fff;letter-spacing:.02em;word-break:break-word;}
+    .public-instagram-handle{margin-top:5px;color:#71717a;font-size:12px;word-break:break-word;}
+    .public-instagram-bio{margin-top:9px;color:#d4d4d8;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;}
+    .public-instagram-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px;color:#71717a;font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;}
+    .public-instagram-meta strong{color:#fff;}
+    .public-instagram-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:17px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);}
+    .public-instagram-stat{min-width:0;padding:13px 8px;text-align:center;position:relative;}
+    .public-instagram-stat:not(:last-child)::after{content:'';position:absolute;right:0;top:15px;bottom:15px;width:1px;background:rgba(255,255,255,.08);}
+    .public-instagram-stat strong{display:block;font:800 24px/.95 'Rajdhani',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .public-instagram-stat span{display:block;margin-top:5px;font-size:8px;line-height:1;text-transform:uppercase;letter-spacing:.1em;color:#71717a;font-weight:900;}
+    .public-instagram-section{margin-top:18px;}
+    .public-instagram-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;padding:0 2px;}
+    .public-instagram-section-head h3{font:800 18px/1 'Rajdhani',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff;}
+    .public-instagram-count{font-size:10px;color:#71717a;}
+    .public-instagram-achievements{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;}
+    .public-instagram-achievement{aspect-ratio:1/1;border-radius:14px;background:#0b0b0d;border:1px solid rgba(255,255,255,.08);overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+    .public-instagram-achievement img{display:block;width:100%;height:100%;object-fit:contain;padding:4px;}
+    @media(max-width:639px){
+      .public-profile-view #profile-hub-content{padding:0 12px 24px!important;}
+      .public-instagram-topbar{margin:0 -12px;padding:0 10px;}
+      .public-instagram-head{gap:12px;}
+      .public-instagram-avatar{width:78px;height:78px;}
+      .public-instagram-name{font-size:24px;}
+      .public-instagram-handle{font-size:11px;}
+      .public-instagram-bio{font-size:11px;}
+      .public-instagram-stat{padding:11px 4px 10px;}
+      .public-instagram-stat strong{font-size:20px;}
+      .public-instagram-stat span{font-size:7px;letter-spacing:.07em;}
+      .public-instagram-achievements{gap:7px;}
+    }
 </style>
 <script>if(location.pathname===" /".trim() && !location.search.includes("v=4")){location.replace("/?v=4");}</script>
 </head>
@@ -3603,36 +3667,69 @@
       const nextComparisonHtml=nextComparison?`<div class="profile-compact-comparison mt-2"><div class="flex items-center gap-3"><span class="text-xl">❓</span><div class="min-w-0 flex-1"><p class="text-[9px] uppercase tracking-[.16em] text-cyan-300 font-bold">Próximo</p><p class="text-sm font-bold text-white">???</p><p class="text-[10px] text-gray-500">Faltam <strong class="text-cyan-300">${formatBRL(nextComparison.value-stats.spent)}</strong></p></div></div></div>`:'';
       const previousComparisonRows=previousComparisons.map(item=>`<div class="comparison-row reached"><div class="text-lg w-7 text-center shrink-0">${item.emoji}</div><div class="comparison-value">${formatBRL(item.value)}</div><div class="comparison-label">${escapeHtml(item.label)}</div><div class="comparison-status text-[#39ff14]">✓</div></div>`).join('');
       const publicProfilePosts=renderPublicProfilePosts(uid);
-      const publicProfileHeader=`
-        <section class="profile-section public-profile-clean">
-          <div class="public-profile-head">
-            <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="public-profile-avatar">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 min-w-0"><h2 class="public-profile-name">${escapeHtml(name)}</h2><span class="profile-verified-dot shrink-0">✓</span></div>
-              <p class="public-profile-handle">@${escapeHtml(getProfileUsername(profile))}</p>
-              ${profile.bio?'<p class="public-profile-bio">'+escapeHtml(profile.bio)+'</p>':''}
-            </div>
-          </div>
-          <div class="public-profile-stats">
-            <div class="public-profile-stat"><strong>${stats.total}</strong><span>Latas</span></div>
-            <div class="public-profile-stat"><strong>${stats.liters.toFixed(1).replace('.',',')}</strong><span>Litros</span></div>
-            <div class="public-profile-stat"><strong>${formatBRL(stats.spent)}</strong><span>Gasto</span></div>
-            <div class="public-profile-stat"><strong>${unlockedCount}/38</strong><span>Conquistas</span></div>
-          </div>
-        </section>`;
+      
+      const publicUnlocked=featuredUnlocked;
+      const publicPosts=allEntries.filter(e=>e.uid===uid&&(e.type==='post'||e.type==='achievement')).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      const publicAchievementPreview=publicUnlocked.length
+        ? publicUnlocked.map(a=>'<button type="button" class="public-instagram-achievement" data-public-achievement-id="'+escapeHtml(a.id)+'" aria-label="'+escapeHtml(a.name)+'" title="'+escapeHtml(a.name)+'"><img src="'+escapeHtml(a.asset||'')+'" alt="'+escapeHtml(a.name)+'" loading="lazy" decoding="async"></button>').join('')
+        : '<div class="col-span-full py-8 text-center text-sm text-gray-500">Nenhuma conquista desbloqueada ainda.</div>';
 
-      container.innerHTML=`
-        <div class="space-y-5">
-          ${publicProfileHeader}
-          <section class="profile-section public-profile-posts-section">
-            <div class="public-profile-section-title"><h4>Publicações</h4><span>${publicProfilePosts ? allEntries.filter(e=>e.uid===uid && (e.type==='post'||e.type==='achievement')).length : 0} posts</span></div>
-            <div class="profile-feed-list">${publicProfilePosts}</div>
+      container.innerHTML=\`
+        <div class="public-instagram-profile">
+          <div class="public-instagram-topbar">
+            <span class="public-instagram-topbar-title">Perfil</span>
+            <button type="button" class="public-instagram-close" data-public-profile-close aria-label="Fechar perfil">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <section class="public-instagram-hero">
+            <div class="public-instagram-head">
+              <img src="\${escapeHtml(avatar)}" onerror="this.src='\${getAvatarFallback(name)}'" alt="\${escapeHtml(name)}" class="public-instagram-avatar">
+              <div class="public-instagram-identity">
+                <div class="flex items-center gap-2 min-w-0">
+                  <h2 class="public-instagram-name">\${escapeHtml(name)}</h2>
+                  <span class="profile-verified-dot shrink-0">✓</span>
+                </div>
+                <p class="public-instagram-handle">@\${escapeHtml(getProfileUsername(profile))}</p>
+                \${profile.bio?'<p class="public-instagram-bio">'+escapeHtml(profile.bio)+'</p>':''}
+                <div class="public-instagram-meta">
+                  <span>Latas em <strong>\${selectedYear}: \${stats.total}</strong></span>
+                  <span>Favorito <strong>\${escapeHtml(stats.favoriteFlavor)}</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="public-instagram-stats">
+              <div class="public-instagram-stat"><strong>\${stats.total}</strong><span>Latas</span></div>
+              <div class="public-instagram-stat"><strong>\${stats.liters.toFixed(1).replace('.',',')}</strong><span>Litros</span></div>
+              <div class="public-instagram-stat"><strong>\${formatBRL(stats.spent)}</strong><span>Gasto</span></div>
+              <div class="public-instagram-stat"><strong>\${unlockedCount}/38</strong><span>Conquistas</span></div>
+            </div>
           </section>
-          <section class="profile-hero p-5 sm:p-6"><div class="relative flex flex-col gap-5"><div class="flex items-center gap-4 min-w-0"><div class="relative shrink-0"><img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,0.18)]" alt="${escapeHtml(name)}"/><span class="absolute -bottom-2 -right-2 rounded-lg border border-[#141416] bg-[#39ff14] px-2 py-1 text-[10px] font-display font-bold text-black">${stats.total} LATAS</span></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Perfil do competidor</p><h4 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-wide truncate">${escapeHtml(name)}</h4><p class="text-xs text-gray-500 truncate mt-1">@${escapeHtml(getProfileUsername(profile))}${profile.email?' · '+escapeHtml(profile.email):''}</p><div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 text-[11px] text-gray-400"><span>Temporada <strong class="text-white">${selectedYear}</strong></span><span class="text-gray-700">•</span><span>Favorito <strong class="text-white">${escapeHtml(stats.favoriteFlavor)}</strong></span></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Latas</p><p class="font-display text-2xl font-bold text-[#39ff14] mt-1">${stats.total}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Litros</p><p class="font-display text-2xl font-bold text-white mt-1">${stats.liters.toFixed(1).replace('.',',')} L</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Gasto</p><p class="font-display text-2xl font-bold text-emerald-300 mt-1">${formatBRL(stats.spent)}</p></div><div class="profile-stat"><p class="text-[9px] uppercase tracking-widest text-gray-500">Conquistas</p><p class="font-display text-2xl font-bold text-white mt-1">${unlockedCount}<span class="text-sm text-gray-500">/38</span></p></div></div></div></section>
-          <section class="profile-section"><div class="flex items-end justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Conquistas em destaque</p><h4 class="font-display text-xl sm:text-2xl font-bold text-white">Últimas 4 desbloqueadas</h4></div><span class="text-xs text-gray-500">${unlockedCount}/38</span></div><div class="achievement-featured-grid">${latestAchievementGrid}</div><div class="mt-3 text-center"><button type="button" id="profile-achievements-toggle" class="profile-inline-action">Ver restantes (${remainingAchievementCount})</button></div><div id="profile-all-achievements" class="achievement-all-grid profile-hidden-list is-collapsed mt-3" style="max-height:0"><div class="achievement-filter-row" role="tablist" aria-label="Filtrar conquistas"><button type="button" class="achievement-filter-btn is-active" data-achievement-filter="all">Todas</button><button type="button" class="achievement-filter-btn" data-achievement-filter="unlocked">Desbloqueadas</button><button type="button" class="achievement-filter-btn" data-achievement-filter="locked">Bloqueadas</button><button type="button" class="achievement-filter-btn" data-achievement-filter="secret">Secretas</button></div><div class="achievement-grid mt-3">${achievementGrid}</div></div></section>
-          <div class="profile-main-grid"><div class="min-w-0">${monthChart}<section class="profile-section mt-4"><div class="flex items-end justify-between gap-4 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p><h4 class="font-display text-xl font-bold text-white mt-1">Registros recentes</h4></div><span class="text-xs text-gray-500">${stats.total} no total</span></div><div class="profile-history-scroll">${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>${olderRows?`<div id="profile-older-entries" class="profile-hidden-list profile-history-scroll mt-2 is-collapsed" style="max-height:0">${olderRows}</div><div class="mt-3 text-center"><button type="button" id="profile-entries-toggle" class="profile-inline-action">Ver mais (${olderEntries.length})</button></div>`:''}</section></div>
-            <aside class="profile-side-stack"><section class="profile-section"><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p><h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}</section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p><h4 class="font-display text-xl font-bold text-white mt-1">Latas por ano</h4></div><span class="text-xs text-gray-500">${selectedYear}: <strong class="text-white">${stats.currentYearCount}</strong></span></div><div class="grid grid-cols-2 gap-2.5">${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div></section><section class="profile-section"><div class="flex items-center justify-between gap-3 mb-3"><div><p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Gasto</p><h4 class="font-display text-xl font-bold text-white">Comparativos</h4></div><p class="text-sm font-bold text-emerald-300">${formatBRL(stats.spent)}</p></div>${currentComparisonHtml}${nextComparisonHtml}${previousComparisons.length?`<div class="mt-3 text-center"><button type="button" id="profile-comparisons-toggle" class="profile-inline-action">Ver anteriores (${previousComparisons.length})</button></div><div id="profile-comparison-history" class="profile-hidden-list comparison-history-scroll mt-3 is-collapsed" style="max-height:0">${previousComparisonRows}</div>`:''}</section></aside></div>
-        </div>`;
+
+          <section class="public-instagram-section">
+            <div class="public-instagram-section-head">
+              <h3>Conquistas</h3>
+              <span class="public-instagram-count">\${unlockedCount}/38 desbloqueadas</span>
+            </div>
+            <div class="public-instagram-achievements">\${publicAchievementPreview}</div>
+          </section>
+
+          <section class="public-instagram-section">
+            <div class="public-instagram-section-head">
+              <h3>Publicações</h3>
+              <span class="public-instagram-count">\${publicPosts.length} \${publicPosts.length===1?'post':'posts'}</span>
+            </div>
+            <div class="public-instagram-posts profile-feed-list">\${publicProfilePosts}</div>
+          </section>
+        </div>\`;
+
+      container.querySelector('[data-public-profile-close]')?.addEventListener('click',closeProfileHub);
+      container.querySelectorAll('[data-public-achievement-id]').forEach(btn=>{
+        const achievement=publicUnlocked.find(a=>a.id===btn.dataset.publicAchievementId);
+        if(achievement) btn.addEventListener('click',()=>openAchievementReveal(achievement,false));
+      });
       bindPublicProfileReactions();
       bindAchievementCards(uid,achievementStates);
       const achToggle=document.getElementById('profile-achievements-toggle');
@@ -3665,12 +3762,12 @@
       const comparisonHistory=document.getElementById('profile-comparison-history');
       if(comparisonToggle&&comparisonHistory){comparisonToggle.addEventListener('click',()=>{const collapsed=comparisonHistory.classList.toggle('is-collapsed');comparisonToggle.textContent=collapsed?'Ver anteriores ('+previousComparisons.length+')':'Ocultar anteriores';comparisonHistory.style.maxHeight=collapsed?'0':comparisonHistory.scrollHeight+'px';});}
       bindMonthChart(stats,uid);
-      const modal=document.getElementById('profile-modal'); modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('profile-open');
+      const modal=document.getElementById('profile-modal'); modal.classList.remove('hidden'); modal.classList.add('flex','public-profile-view'); document.body.classList.add('profile-open');
     }
     function closeProfileHub() {
       const modal = document.getElementById('profile-modal');
       modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.remove('flex','public-profile-view');
       document.body.classList.remove('profile-open');
     }
 
