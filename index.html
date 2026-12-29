@@ -1470,6 +1470,130 @@
       }
     }
 
+    /* FINAL media picker — vertical, full-width, social-style */
+    #feed-list .feed-comment-media-picker{
+      display:block!important;
+      position:relative!important;
+      width:100%!important;
+      max-width:100%!important;
+      min-width:0!important;
+      box-sizing:border-box!important;
+      margin:10px 0 0!important;
+      padding:12px!important;
+      border:1px solid rgba(255,255,255,.08)!important;
+      border-radius:18px!important;
+      background:linear-gradient(180deg,#111115 0%,#0c0c0f 100%)!important;
+      box-shadow:0 18px 42px rgba(0,0,0,.28)!important;
+    }
+
+    #feed-list .feed-giphy-tabs{
+      display:flex!important;
+      flex-wrap:wrap!important;
+      width:100%!important;
+      gap:6px!important;
+      margin:0 0 10px!important;
+    }
+
+    #feed-list .feed-giphy-tab{
+      flex:0 0 auto!important;
+      min-width:86px!important;
+      height:34px!important;
+      padding:0 14px!important;
+      border-radius:999px!important;
+      font-size:12px!important;
+      font-weight:900!important;
+    }
+
+    #feed-list .feed-giphy-search-row{
+      display:block!important;
+      width:100%!important;
+      margin:0 0 10px!important;
+    }
+
+    #feed-list .feed-giphy-search{
+      width:100%!important;
+      height:40px!important;
+      display:block!important;
+      box-sizing:border-box!important;
+      border-radius:20px!important;
+    }
+
+    #feed-list .feed-giphy-grid{
+      display:grid!important;
+      width:100%!important;
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      gap:8px!important;
+      max-height:380px!important;
+      overflow-y:auto!important;
+      overflow-x:hidden!important;
+      padding:1px!important;
+      box-sizing:border-box!important;
+    }
+
+    #feed-list .feed-giphy-item{
+      width:100%!important;
+      min-width:0!important;
+      min-height:0!important;
+      aspect-ratio:1/1!important;
+      padding:4px!important;
+      border-radius:12px!important;
+      overflow:hidden!important;
+      background:#0a0a0d!important;
+      border:1px solid rgba(255,255,255,.07)!important;
+    }
+
+    #feed-list .feed-giphy-item img,
+    #feed-list .feed-giphy-local-item .feed-sticker-sprite{
+      display:block!important;
+      width:100%!important;
+      height:100%!important;
+      min-height:0!important;
+      object-fit:contain!important;
+      border-radius:9px!important;
+      background:#09090b!important;
+    }
+
+    #feed-list .giphy-attribution{
+      margin-top:8px!important;
+      text-align:right!important;
+    }
+
+    @media(max-width:639px){
+      #feed-list .feed-comment-media-picker{
+        padding:10px!important;
+        border-radius:16px!important;
+      }
+      #feed-list .feed-giphy-grid{
+        grid-template-columns:repeat(3,minmax(0,1fr))!important;
+        gap:7px!important;
+        max-height:360px!important;
+      }
+      #feed-list .feed-giphy-item{
+        padding:3px!important;
+      }
+    }
+
+    /* FINAL profile gallery */
+    .profile-media-grid{
+      display:grid!important;
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      gap:8px!important;
+    }
+    .profile-media-item{
+      width:100%!important;
+      aspect-ratio:1/1!important;
+      min-width:0!important;
+      overflow:hidden!important;
+      border-radius:16px!important;
+      background:#0c0c0f!important;
+    }
+    @media(max-width:639px){
+      .profile-media-grid{
+        grid-template-columns:repeat(3,minmax(0,1fr))!important;
+        gap:7px!important;
+      }
+    }
+
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -3753,19 +3877,23 @@
         });
 
         if(attachmentData){
-          const mediaRef=doc(collection(db,'artifacts',appId,'public','data','profiles',currentUser.uid,'media'),commentRef.id);
-          await setDoc(mediaRef,{
-            source:'comment',
-            commentId:commentRef.id,
-            entryId,
-            uid:currentUser.uid,
-            type:attachmentType,
-            data:attachmentData,
-            stickerId,
-            giphyType:editor?._giphyType||'',
-            giphyUrl:editor?._giphyUrl||'',
-            createdAt
-          });
+          try{
+            const mediaRef=doc(collection(db,'artifacts',appId,'public','data','profiles',currentUser.uid,'media'),commentRef.id);
+            await setDoc(mediaRef,{
+              source:'comment',
+              commentId:commentRef.id,
+              entryId,
+              uid:currentUser.uid,
+              type:attachmentType,
+              data:attachmentData,
+              stickerId,
+              giphyType:editor?._giphyType||'',
+              giphyUrl:editor?._giphyUrl||'',
+              createdAt
+            });
+          }catch(mediaErr){
+            console.warn('Galeria de mídia opcional não foi persistida:',mediaErr);
+          }
         }
         await updateDoc(doc(db,'artifacts',appId,'public','data','entries',entryId),{commentCount:increment(1)}).catch(()=>{});
         updateFeedEntryLocal(entryId,next=>{next.commentCount=Number(next.commentCount||0)+1;});
@@ -4441,7 +4569,7 @@
         const items=[];
         const seen=new Set();
 
-        // Publicações com imagem.
+        // Fotos publicadas no próprio perfil.
         allEntries.filter(entry=>entry.uid===uid&&entry.postImage).forEach(entry=>{
           const id='post_'+entry.id;
           if(seen.has(id)) return;
@@ -4456,36 +4584,15 @@
           });
         });
 
-        // Mídias novas: fonte principal e segura do próprio perfil.
-        const mediaCol=collection(db,'artifacts',appId,'public','data','profiles',uid,'media');
-        const mediaSnap=await getDocs(mediaCol);
-        mediaSnap.docs.forEach(mediaDoc=>{
-          const data=mediaDoc.data()||{};
-          if(!data.data) return;
-          const id='media_'+mediaDoc.id;
-          if(seen.has(id)) return;
-          seen.add(id);
-          items.push({
-            id,
-            type:data.type||'photo',
-            data:data.data,
-            stickerId:data.stickerId||'',
-            giphyType:data.giphyType||'',
-            giphyUrl:data.giphyUrl||'',
-            createdAt:data.createdAt||0,
-            label:data.type==='sticker'?'Figurinha':data.type==='giphy'?(data.giphyType==='stickers'?'Sticker GIPHY':'GIF GIPHY'):data.type==='gif'?'GIF':'Comentário',
-            entryId:data.entryId||'',
-            commentId:data.commentId||''
-          });
-        });
-
-        // Backfill leve: recupera mídias de comentários recentes que foram criadas
-        // antes da coleção de mídias do perfil existir.
-        const recentEntries=(feedEntries.length?feedEntries:allEntries)
+        // Comentários: a subcoleção já possui leitura autenticada nas regras atuais.
+        // Percorremos os posts existentes para achar mídias do usuário sem depender
+        // de collectionGroup nem de uma regra nova publicada.
+        const entriesToScan=[...allEntries]
           .filter(entry=>entry?.id)
-          .slice(0,25);
+          .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))
+          .slice(0,120);
 
-        const commentSnaps=await Promise.all(recentEntries.map(entry=>
+        const commentSnaps=await Promise.all(entriesToScan.map(entry=>
           getDocs(collection(db,'artifacts',appId,'public','data','entries',entry.id,'comments')).catch(()=>null)
         ));
 
@@ -4494,9 +4601,11 @@
           snap.docs.forEach(commentDoc=>{
             const data=commentDoc.data()||{};
             if(data.uid!==uid||!data.attachmentData) return;
+
             const id='comment_'+commentDoc.id;
             if(seen.has(id)) return;
             seen.add(id);
+
             items.push({
               id,
               type:data.attachmentType||'photo',
@@ -4505,8 +4614,14 @@
               giphyType:data.giphyType||'',
               giphyUrl:data.giphyUrl||'',
               createdAt:data.createdAt||0,
-              label:data.attachmentType==='sticker'?'Figurinha':data.attachmentType==='giphy'?(data.giphyType==='stickers'?'Sticker GIPHY':'GIF GIPHY'):data.attachmentType==='gif'?'GIF':'Comentário',
-              entryId:recentEntries[idx]?.id||'',
+              label:data.attachmentType==='sticker'
+                ?'Figurinha'
+                :data.attachmentType==='giphy'
+                  ?(data.giphyType==='stickers'?'Sticker GIPHY':'GIF GIPHY')
+                  :data.attachmentType==='gif'
+                    ?'GIF'
+                    :'Foto',
+              entryId:entriesToScan[idx]?.id||'',
               commentId:commentDoc.id
             });
           });
