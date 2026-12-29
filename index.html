@@ -2211,20 +2211,18 @@
     }
 
 
-    /* MOBILE FEED COMPOSER — geometria estável */
+    /* FEED MOBILE — composer isolado das regras genéricas */
     @media(max-width:639px){
       .app-tab-page[data-tab-page="1"] .feed-social-composer{
-        position:relative!important;
-        inset:auto!important;
-        transform:none!important;
+        all:unset!important;
         display:block!important;
+        position:relative!important;
+        box-sizing:border-box!important;
         width:100%!important;
-        max-width:none!important;
         height:50px!important;
         min-height:50px!important;
         margin:0 0 14px!important;
         padding:6px!important;
-        box-sizing:border-box!important;
         border:1px solid rgba(255,255,255,.09)!important;
         border-radius:999px!important;
         background:linear-gradient(180deg,rgba(22,22,25,.98),rgba(12,12,14,.98))!important;
@@ -2233,30 +2231,38 @@
         z-index:20!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer-main{
-        position:relative!important;
+      .app-tab-page[data-tab-page="1"] .feed-composer-row{
+        all:unset!important;
         display:flex!important;
+        position:static!important;
+        box-sizing:border-box!important;
         align-items:center!important;
         width:100%!important;
         height:36px!important;
         min-height:36px!important;
         gap:5px!important;
-        margin:0!important;
-        padding:0!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .social-composer-avatar{
+      .app-tab-page[data-tab-page="1"] .feed-composer-avatar{
+        all:unset!important;
+        display:block!important;
         flex:0 0 32px!important;
+        box-sizing:border-box!important;
         width:32px!important;
         height:32px!important;
         min-width:32px!important;
-        margin:0!important;
+        min-height:32px!important;
         border-radius:50%!important;
         object-fit:cover!important;
+        border:1px solid rgba(57,255,20,.28)!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .social-composer-input{
-        flex:1 1 auto!important;
+      .app-tab-page[data-tab-page="1"] .feed-composer-input{
+        all:unset!important;
+        display:block!important;
+        position:static!important;
+        flex:1 1 0!important;
+        box-sizing:border-box!important;
         width:auto!important;
         min-width:0!important;
         max-width:none!important;
@@ -2264,77 +2270,83 @@
         min-height:36px!important;
         margin:0!important;
         padding:0 7px!important;
+        color:#f4f4f5!important;
+        font:500 12px/36px Inter,sans-serif!important;
+        text-align:left!important;
+        overflow:hidden!important;
+        text-overflow:ellipsis!important;
+        white-space:nowrap!important;
+        background:transparent!important;
         border:0!important;
         outline:0!important;
-        border-radius:999px!important;
-        background:transparent!important;
-        color:#f4f4f5!important;
         box-shadow:none!important;
-        line-height:36px!important;
-        font-size:12px!important;
         appearance:none!important;
         -webkit-appearance:none!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .social-composer-input::placeholder{
-        color:#71717a!important;
+      .app-tab-page[data-tab-page="1"] .feed-composer-input::placeholder{
+        color:#777782!important;
         opacity:1!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-media,
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-publish,
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-launch{
-        flex:0 0 auto!important;
-        margin:0!important;
+      .app-tab-page[data-tab-page="1"] .feed-composer-media,
+      .app-tab-page[data-tab-page="1"] .feed-composer-publish,
+      .app-tab-page[data-tab-page="1"] .feed-composer-launch{
+        all:unset!important;
         box-sizing:border-box!important;
+        flex:0 0 auto!important;
+        position:static!important;
+        display:inline-flex!important;
         align-items:center!important;
         justify-content:center!important;
+        margin:0!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-media{
-        display:inline-flex!important;
+      .app-tab-page[data-tab-page="1"] .feed-composer-media{
         width:30px!important;
-        min-width:30px!important;
         height:30px!important;
+        min-width:30px!important;
         min-height:30px!important;
-        padding:0!important;
-        border:0!important;
         border-radius:50%!important;
         background:rgba(255,255,255,.045)!important;
         color:#b4b4bb!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-publish{
+      .app-tab-page[data-tab-page="1"] .feed-composer-media svg{
+        display:block!important;
+        width:17px!important;
+        height:17px!important;
+      }
+
+      .app-tab-page[data-tab-page="1"] .feed-composer-publish{
         display:none!important;
         width:auto!important;
         min-width:54px!important;
         height:30px!important;
-        min-height:30px!important;
         padding:0 9px!important;
-        border:0!important;
         border-radius:999px!important;
-        font-size:9px!important;
-        line-height:1!important;
+        background:#39ff14!important;
+        color:#050505!important;
+        font:900 9px/1 Inter,sans-serif!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-publish.is-visible{
+      .app-tab-page[data-tab-page="1"] .feed-composer-publish.is-visible{
         display:inline-flex!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .feed-composer-launch{
-        display:inline-flex!important;
+      .app-tab-page[data-tab-page="1"] .feed-composer-launch{
         width:32px!important;
-        min-width:32px!important;
         height:32px!important;
+        min-width:32px!important;
         min-height:32px!important;
-        padding:0!important;
         border:1px solid rgba(57,255,20,.24)!important;
         border-radius:50%!important;
         background:rgba(57,255,20,.09)!important;
         color:#39ff14!important;
+        font:800 22px/1 Inter,sans-serif!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .social-media-picker{
+      .app-tab-page[data-tab-page="1"] .social-media-picker{
         position:absolute!important;
         left:0!important;
         right:0!important;
@@ -2343,7 +2355,7 @@
         width:100%!important;
       }
 
-      .app-tab-page[data-tab-page="1"] .feed-social-composer .social-composer-photo{
+      .app-tab-page[data-tab-page="1"] .social-composer-photo{
         position:absolute!important;
         left:0!important;
         right:0!important;
@@ -2819,9 +2831,9 @@
             </div>
 
             <section class="social-composer feed-social-composer" data-social-composer>
-  <div class="feed-social-composer-main">
-    <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
-    <input type="text" class="social-composer-input" data-social-input maxlength="280" placeholder="O que você está pensando?" autocomplete="off">
+  <div class="feed-composer-row">
+    <img class="feed-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
+    <input type="text" class="feed-composer-input" data-social-input maxlength="280" placeholder="O que você está pensando?" autocomplete="off">
     <button type="button" class="social-composer-btn social-media-trigger feed-composer-media" data-social-media-trigger aria-label="Abrir mídias" title="Foto, GIF ou figurinha">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.3 2.3 2.3L21 18"></path></svg>
     </button>
