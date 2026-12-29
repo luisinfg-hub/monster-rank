@@ -3674,7 +3674,7 @@
         ? publicUnlocked.map(a=>'<button type="button" class="public-instagram-achievement" data-public-achievement-id="'+escapeHtml(a.id)+'" aria-label="'+escapeHtml(a.name)+'" title="'+escapeHtml(a.name)+'"><img src="'+escapeHtml(a.asset||'')+'" alt="'+escapeHtml(a.name)+'" loading="lazy" decoding="async"></button>').join('')
         : '<div class="col-span-full py-8 text-center text-sm text-gray-500">Nenhuma conquista desbloqueada ainda.</div>';
 
-      container.innerHTML=\`
+      container.innerHTML=`
         <div class="public-instagram-profile">
           <div class="public-instagram-topbar">
             <span class="public-instagram-topbar-title">Perfil</span>
@@ -3685,45 +3685,45 @@
 
           <section class="public-instagram-hero">
             <div class="public-instagram-head">
-              <img src="\${escapeHtml(avatar)}" onerror="this.src='\${getAvatarFallback(name)}'" alt="\${escapeHtml(name)}" class="public-instagram-avatar">
+              <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" class="public-instagram-avatar">
               <div class="public-instagram-identity">
                 <div class="flex items-center gap-2 min-w-0">
-                  <h2 class="public-instagram-name">\${escapeHtml(name)}</h2>
+                  <h2 class="public-instagram-name">${escapeHtml(name)}</h2>
                   <span class="profile-verified-dot shrink-0">✓</span>
                 </div>
-                <p class="public-instagram-handle">@\${escapeHtml(getProfileUsername(profile))}</p>
-                \${profile.bio?'<p class="public-instagram-bio">'+escapeHtml(profile.bio)+'</p>':''}
+                <p class="public-instagram-handle">@${escapeHtml(getProfileUsername(profile))}</p>
+                ${profile.bio?'<p class="public-instagram-bio">'+escapeHtml(profile.bio)+'</p>':''}
                 <div class="public-instagram-meta">
-                  <span>Latas em <strong>\${selectedYear}: \${stats.total}</strong></span>
-                  <span>Favorito <strong>\${escapeHtml(stats.favoriteFlavor)}</strong></span>
+                  <span>Latas em <strong>${selectedYear}: ${stats.total}</strong></span>
+                  <span>Favorito <strong>${escapeHtml(stats.favoriteFlavor)}</strong></span>
                 </div>
               </div>
             </div>
 
             <div class="public-instagram-stats">
-              <div class="public-instagram-stat"><strong>\${stats.total}</strong><span>Latas</span></div>
-              <div class="public-instagram-stat"><strong>\${stats.liters.toFixed(1).replace('.',',')}</strong><span>Litros</span></div>
-              <div class="public-instagram-stat"><strong>\${formatBRL(stats.spent)}</strong><span>Gasto</span></div>
-              <div class="public-instagram-stat"><strong>\${unlockedCount}/38</strong><span>Conquistas</span></div>
+              <div class="public-instagram-stat"><strong>${stats.total}</strong><span>Latas</span></div>
+              <div class="public-instagram-stat"><strong>${stats.liters.toFixed(1).replace('.',',')}</strong><span>Litros</span></div>
+              <div class="public-instagram-stat"><strong>${formatBRL(stats.spent)}</strong><span>Gasto</span></div>
+              <div class="public-instagram-stat"><strong>${unlockedCount}/38</strong><span>Conquistas</span></div>
             </div>
           </section>
 
           <section class="public-instagram-section">
             <div class="public-instagram-section-head">
               <h3>Conquistas</h3>
-              <span class="public-instagram-count">\${unlockedCount}/38 desbloqueadas</span>
+              <span class="public-instagram-count">${unlockedCount}/38 desbloqueadas</span>
             </div>
-            <div class="public-instagram-achievements">\${publicAchievementPreview}</div>
+            <div class="public-instagram-achievements">${publicAchievementPreview}</div>
           </section>
 
           <section class="public-instagram-section">
             <div class="public-instagram-section-head">
               <h3>Publicações</h3>
-              <span class="public-instagram-count">\${publicPosts.length} \${publicPosts.length===1?'post':'posts'}</span>
+              <span class="public-instagram-count">${publicPosts.length} ${publicPosts.length===1?'post':'posts'}</span>
             </div>
-            <div class="public-instagram-posts profile-feed-list">\${publicProfilePosts}</div>
+            <div class="public-instagram-posts profile-feed-list">${publicProfilePosts}</div>
           </section>
-        </div>\`;
+        </div>`;
 
       container.querySelector('[data-public-profile-close]')?.addEventListener('click',closeProfileHub);
       container.querySelectorAll('[data-public-achievement-id]').forEach(btn=>{
