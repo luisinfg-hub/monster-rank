@@ -1195,6 +1195,7 @@
       background:transparent!important;
       box-shadow:none!important;
     }
+    #feed-list .feed-comment-media-picker:not(.hidden){display:block!important;}
     #feed-list .feed-giphy-tabs{
       grid-template-columns:repeat(3,max-content)!important;
       justify-content:start!important;
@@ -1472,7 +1473,7 @@
 
     /* FINAL media picker — vertical, full-width, social-style */
     #feed-list .feed-comment-media-picker{
-      display:block!important;
+      display:none!important;
       position:relative!important;
       width:100%!important;
       max-width:100%!important;
@@ -3410,6 +3411,8 @@
         const list=[];
         snapshot.forEach(d=>list.push({id:d.id,...d.data()}));
         allEntries=list;
+        profileMediaUid='';
+        profileMediaItems=[];
         renderAll();
 
         if(currentUser&&achievementSnapshotReady){
@@ -4246,7 +4249,7 @@
         document.getElementById('profile-stat-spent').textContent = formatBRL(personalStats.spent);
         document.getElementById('profile-stat-achievements').textContent = `${achievementCount}/38`;
         renderProfilePosts();
-        loadProfileMedia(currentUser.uid);
+        loadProfileMedia(currentUser.uid, true);
       }
 
       renderPodium(ranking);
