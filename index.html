@@ -2257,6 +2257,9 @@
       .public-instagram-stat span{font-size:7px;letter-spacing:.07em;}
       .public-instagram-achievements{gap:7px;}
     }
+
+    .public-instagram-details{display:inline-flex!important;margin-top:10px!important;margin-left:2px!important;padding:0!important;background:transparent!important;border:0!important;color:#39ff14!important;font-size:10px!important;font-weight:900!important;letter-spacing:.04em!important;text-decoration:none!important;}
+    .public-instagram-details:hover{color:#80ff00!important;}
 </style>
 <script>if(location.pathname===" /".trim() && !location.search.includes("v=4")){location.replace("/?v=4");}</script>
 </head>
@@ -3716,6 +3719,45 @@
             <div class="public-instagram-achievements">${publicAchievementPreview}</div>
           </section>
 
+          <section id="public-profile-details" class="public-instagram-section hidden">
+            <div class="public-instagram-section-head">
+              <h3>Informações completas</h3>
+              <span class="public-instagram-count">Detalhes</span>
+            </div>
+            <div class="profile-main-grid">
+              <div class="min-w-0">
+                \${monthChart}
+                <section class="profile-section mt-4">
+                  <div class="flex items-end justify-between gap-4 mb-3">
+                    <div>
+                      <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Últimos lançamentos</p>
+                      <h4 class="font-display text-xl font-bold text-white mt-1">Registros recentes</h4>
+                    </div>
+                    <span class="text-xs text-gray-500">\${stats.total} no total</span>
+                  </div>
+                  <div class="profile-history-scroll">\${recentRows || '<div class="py-8 text-center text-sm text-gray-500">Ainda não há lançamentos.</div>'}</div>
+                </section>
+              </div>
+              <aside class="profile-side-stack">
+                <section class="profile-section">
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Mais consumidos</p>
+                  <h4 class="font-display text-xl font-bold text-white mt-1 mb-2">Top sabores</h4>
+                  \${flavorRows||'<p class="text-sm text-gray-500 py-3">Sem dados ainda.</p>'}
+                </section>
+                <section class="profile-section">
+                  <div class="flex items-center justify-between gap-3 mb-3">
+                    <div>
+                      <p class="text-[10px] uppercase tracking-[0.2em] text-[#39ff14] font-bold">Resumo anual</p>
+                      <h4 class="font-display text-xl font-bold text-white mt-1">Latas por ano</h4>
+                    </div>
+                    <span class="text-xs text-gray-500">\${selectedYear}: <strong class="text-white">\${stats.currentYearCount}</strong></span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">\${yearRows||'<p class="text-sm text-gray-500">Sem histórico.</p>'}</div>
+                </section>
+              </aside>
+            </div>
+          </section>
+
           <section class="public-instagram-section">
             <div class="public-instagram-section-head">
               <h3>Publicações</h3>
@@ -3726,6 +3768,13 @@
         </div>`;
 
       container.querySelector('[data-public-profile-close]')?.addEventListener('click',closeProfileHub);
+      container.querySelector('[data-public-full-info]')?.addEventListener('click',()=>{
+        const details=document.getElementById('public-profile-details');
+        if(!details) return;
+        const willOpen=details.classList.contains('hidden');
+        details.classList.toggle('hidden',!willOpen);
+        if(willOpen) details.scrollIntoView({behavior:'smooth',block:'start'});
+      });
       container.querySelectorAll('[data-public-achievement-id]').forEach(btn=>{
         const achievement=publicUnlocked.find(a=>a.id===btn.dataset.publicAchievementId);
         if(achievement) btn.addEventListener('click',()=>openAchievementReveal(achievement,false));
