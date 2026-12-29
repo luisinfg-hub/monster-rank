@@ -2127,6 +2127,72 @@
       }
     }
 
+
+    /* Feed mobile: estrutura dedicada, sem wrapper de ações que possa quebrar linha. */
+    .feed-social-composer-main{
+      display:grid!important;
+      grid-template-columns:38px minmax(0,1fr) 30px auto 34px!important;
+      align-items:center!important;
+      gap:7px!important;
+      width:100%!important;
+    }
+    .feed-social-composer .social-composer-avatar{
+      width:38px!important;height:38px!important;border-radius:50%!important;
+      margin:0!important;
+    }
+    .feed-social-composer .social-composer-input{
+      width:100%!important;min-width:0!important;height:36px!important;
+      margin:0!important;border:1px solid rgba(255,255,255,.055)!important;
+      border-radius:999px!important;background:#111114!important;
+      padding:0 13px!important;line-height:36px!important;
+    }
+    .feed-social-composer .feed-composer-media{
+      width:30px!important;height:30px!important;min-width:30px!important;
+      padding:0!important;border-radius:50%!important;
+    }
+    .feed-social-composer .feed-composer-publish{
+      display:none!important;min-width:60px!important;width:auto!important;
+      height:30px!important;padding:0 10px!important;border-radius:999px!important;
+    }
+    .feed-social-composer .feed-composer-publish.is-visible{display:inline-flex!important;}
+    .feed-social-composer .feed-composer-launch{
+      width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;
+      border-radius:50%!important;
+    }
+    @media(max-width:639px){
+      .feed-social-composer{
+        width:100%!important;height:52px!important;min-height:52px!important;
+        padding:7px!important;margin:0 0 14px!important;
+        border-radius:999px!important;overflow:visible!important;
+      }
+      .feed-social-composer-main{
+        grid-template-columns:34px minmax(0,1fr) 28px auto 32px!important;
+        gap:4px!important;height:36px!important;
+      }
+      .feed-social-composer .social-composer-avatar{
+        width:34px!important;height:34px!important;
+      }
+      .feed-social-composer .social-composer-input{
+        height:34px!important;line-height:34px!important;
+        border:0!important;background:transparent!important;
+        padding:0 6px!important;box-shadow:none!important;
+      }
+      .feed-social-composer .feed-composer-media{
+        width:28px!important;height:28px!important;min-width:28px!important;
+      }
+      .feed-social-composer .feed-composer-publish{
+        min-width:54px!important;height:28px!important;padding:0 8px!important;
+        font-size:9px!important;
+      }
+      .feed-social-composer .feed-composer-launch{
+        width:32px!important;height:32px!important;min-width:32px!important;
+      }
+      .feed-social-composer .social-media-picker,
+      .feed-social-composer .social-composer-photo{
+        position:relative!important;
+        z-index:10!important;
+      }
+    }
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -2542,15 +2608,15 @@
 
             </div>
 
-            <section class="social-composer" data-social-composer>
-  <div class="social-composer-main">
+            <section class="social-composer feed-social-composer" data-social-composer>
+  <div class="feed-social-composer-main">
     <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
     <input type="text" class="social-composer-input" data-social-input maxlength="280" placeholder="O que você está pensando?" autocomplete="off">
-    <div class="social-composer-actions">
-      <button type="button" class="social-composer-btn social-media-trigger" data-social-media-trigger aria-label="Abrir mídias" title="Foto, GIF ou figurinha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2-2.3 2.3 2.3L21 18"></path></svg></button>
-      <button type="button" class="social-composer-btn social-composer-publish" data-social-submit>Publicar</button>
-      <button type="button" class="social-composer-btn launch social-launch-round" data-social-launch aria-label="Lançar uma lata" title="Lançar uma lata"><span>+</span></button>
-    </div>
+    <button type="button" class="social-composer-btn social-media-trigger feed-composer-media" data-social-media-trigger aria-label="Abrir mídias" title="Foto, GIF ou figurinha">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m5 17 4.5-4 3.2 2.3 2.3 2.3L21 18"></path></svg>
+    </button>
+    <button type="button" class="social-composer-btn social-composer-publish feed-composer-publish" data-social-submit>Publicar</button>
+    <button type="button" class="social-composer-btn launch social-launch-round feed-composer-launch" data-social-launch aria-label="Lançar uma lata" title="Lançar uma lata"><span>+</span></button>
     <input type="file" accept="image/*" class="hidden" data-social-photo-input>
   </div>
   <div class="social-media-picker hidden" data-social-media-picker>
