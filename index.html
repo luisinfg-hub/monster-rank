@@ -639,6 +639,7 @@
       </div>
     </section>
 
+    <div id="protected-content" class="hidden">
     <!-- Card de Destaque do Usuário Logado + Botão +1 Monster -->
     <section id="user-hero-card" class="hidden bg-[#141416] border border-[#26262b] rounded-3xl p-5 sm:p-6 relative overflow-hidden">
       <div class="absolute -left-16 -bottom-16 w-52 h-52 rounded-full bg-[#39ff14]/8 blur-3xl pointer-events-none"></div>
@@ -809,6 +810,7 @@
         </section>
       </div>
 
+    </div>
     </div>
   </main>
 
@@ -1686,6 +1688,8 @@
       const logoutBtn = document.getElementById('header-logout-btn');
       const mobileLaunchBtn = document.getElementById('mobile-open-register-btn');
       const appHeader = document.getElementById('app-header');
+      const protectedContent = document.getElementById('protected-content');
+      const installAppBtn = document.getElementById('install-app-btn');
 
       if (user) {
         const isAnon = user.isAnonymous;
@@ -1695,11 +1699,16 @@
           authBanner.classList.add('hidden');
         }
         heroCard.classList.remove('hidden');
+        protectedContent?.classList.remove('hidden');
         appHeader?.classList.remove('hidden');
         logoutBtn.classList.remove('hidden');
         logoutBtn.classList.add('flex');
         mobileLaunchBtn?.classList.remove('hidden');
         mobileLaunchBtn?.classList.add('flex');
+        if (installAppBtn) {
+          installAppBtn.classList.remove('hidden');
+          installAppBtn.classList.add('flex');
+        }
 
         const displayName = user.displayName || (isAnon ? 'Convidado (Teste)' : 'Competidor');
         document.getElementById('user-name').textContent = displayName;
@@ -1710,11 +1719,14 @@
       } else {
         authBanner.classList.remove('hidden');
         heroCard.classList.add('hidden');
+        protectedContent?.classList.add('hidden');
         appHeader?.classList.add('hidden');
         logoutBtn.classList.add('hidden');
         logoutBtn.classList.remove('flex');
         mobileLaunchBtn?.classList.add('hidden');
         mobileLaunchBtn?.classList.remove('flex');
+        installAppBtn?.classList.add('hidden');
+        installAppBtn?.classList.remove('flex');
       }
     }
 
