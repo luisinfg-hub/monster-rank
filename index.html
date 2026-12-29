@@ -1128,6 +1128,7 @@
       return y && m && d ? `${d}/${m}/${y}` : String(value);
     }
 
+    function isCompetitionEntry(entry) { return entry && entry.type !== 'post'; }
     function isMonsterEntry(entry) { return !entry.brand || entry.brand === 'Monster'; }
     function getEntryLiters(entry) {
       const size = Number(entry.sizeMl);
@@ -1239,7 +1240,7 @@
 
     function getYearRanking(year) {
       const counts = {};
-      allEntries.forEach(e => {
+      allEntries.filter(isCompetitionEntry).forEach(e => {
         if (String(e.year || (e.date || '').slice(0,4)) !== String(year) || !e.uid) return;
         counts[e.uid] = (counts[e.uid] || 0) + 1;
       });
@@ -1260,9 +1261,9 @@
         if(ym)byMonth[ym]=(byMonth[ym]||0)+1;
         if(year&&month){monthsByYear[year] ||= new Set();monthsByYear[year].add(month);}
       });
-      allEntries.forEach(e=>{if(!e.date)return;uniqueUsersByDate[e.date] ||= new Set();if(e.uid)uniqueUsersByDate[e.date].add(e.uid);});
+      allEntries.filter(isCompetitionEntry).forEach(e=>{if(!e.date)return;uniqueUsersByDate[e.date] ||= new Set();if(e.uid)uniqueUsersByDate[e.date].add(e.uid);});
       const yearlyFirsts=new Set();
-      for(const year of [...new Set(allEntries.map(e=>String(e.year||(e.date||'').slice(0,4))).filter(Boolean))]){
+      for(const year of [...new Set(allEntries.filter(isCompetitionEntry).map(e=>String(e.year||(e.date||'').slice(0,4))).filter(Boolean))]){
         const top=getYearRanking(year)[0];if(top&&top.uid===uid)yearlyFirsts.add(year);
       }
       const selectedRank=getYearRanking(selectedYear).find(x=>x.uid===uid)?.rank||null;
@@ -2324,7 +2325,7 @@
       if(!clean){showToast('Escreva alguma coisa antes de publicar.','info');return;}
       const entriesCol=collection(db,'artifacts',appId,'public','data','entries');
       const now=new Date();
-      const date=now.toISOString().slice(0,10);
+      const date=getTodayISO();
       try{
         await addDoc(entriesCol,{
           uid:currentUser.uid,
@@ -2333,7 +2334,7 @@
           type:'post',
           postText:clean,
           date,
-          year:String(now.getFullYear()),
+          year:String(date).slice(0,4),
           reactions:{},
           createdAt:Date.now()
         });
