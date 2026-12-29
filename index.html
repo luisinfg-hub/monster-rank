@@ -1595,59 +1595,78 @@
       }
     }
 
-    .ranking-kpi-row{
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:12px;
+    .ranking-kpi-strip{
+      display:flex;
+      align-items:center;
+      width:100%;
+      min-height:68px;
+      padding:12px 14px;
+      border-top:1px solid rgba(255,255,255,.06);
+      border-bottom:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(255,255,255,.008));
     }
-    .ranking-kpi-row .stats-glass-card{
+    .ranking-kpi{
       min-width:0;
+      flex:1 1 0;
+      padding:0 12px;
     }
-    .ranking-kpi-row .stats-value{
+    .ranking-kpi:first-child{padding-left:2px;}
+    .ranking-kpi:last-child{padding-right:2px;}
+    .ranking-kpi-label{
+      display:block;
+      font-size:9px;
+      line-height:1;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#71717a;
+      font-weight:900;
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
     }
+    .ranking-kpi-value{
+      display:block;
+      margin-top:6px;
+      color:#fff;
+      font-family:'Rajdhani',sans-serif;
+      font-size:25px;
+      line-height:.95;
+      font-weight:800;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .ranking-kpi-unit{
+      font-size:13px;
+      color:#71717a;
+      font-family:inherit;
+      font-weight:700;
+    }
+    .ranking-kpi-flavor{flex:1.5 1 0;}
+    .ranking-kpi-flavor-value{font-size:22px;color:#f4f4f5;}
+    .ranking-kpi-sep{
+      width:1px;
+      height:34px;
+      flex:0 0 auto;
+      background:rgba(255,255,255,.08);
+    }
     @media(max-width:639px){
-      .ranking-kpi-row{gap:7px;}
-      .ranking-kpi-row .stats-glass-card{
-        min-height:76px!important;
-        padding:10px 8px!important;
-        border-radius:15px!important;
-        gap:7px!important;
-        flex-direction:column!important;
-        align-items:flex-start!important;
-        justify-content:center!important;
+      .ranking-kpi-strip{
+        min-height:62px;
+        padding:9px 4px;
       }
-      .ranking-kpi-row .stats-icon{
-        width:28px!important;
-        height:28px!important;
-        border-radius:9px!important;
-        flex:0 0 auto!important;
+      .ranking-kpi{padding:0 8px;}
+      .ranking-kpi-label{
+        font-size:8px;
+        letter-spacing:.10em;
       }
-      .ranking-kpi-row .stats-icon svg{
-        width:15px!important;
-        height:15px!important;
+      .ranking-kpi-value{
+        margin-top:5px;
+        font-size:21px;
       }
-      .ranking-kpi-row .stats-icon img{
-        width:19px!important;
-        height:19px!important;
-      }
-      .ranking-kpi-row .stats-label{
-        font-size:8px!important;
-        letter-spacing:.10em!important;
-        white-space:nowrap!important;
-        overflow:hidden!important;
-        text-overflow:ellipsis!important;
-        width:100%!important;
-      }
-      .ranking-kpi-row .stats-value{
-        font-size:20px!important;
-        margin-top:2px!important;
-        line-height:.95!important;
-        max-width:100%!important;
-      }
-      .ranking-kpi-row .stats-unit{font-size:11px!important;}
+      .ranking-kpi-flavor-value{font-size:19px;}
+      .ranking-kpi-unit{font-size:11px;}
+      .ranking-kpi-sep{height:30px;}
     }
 
 </style>
@@ -2013,18 +2032,20 @@
             </section>
 
             <!-- Estatísticas gerais -->
-            <section class="ranking-kpi-row">
-              <div class="stats-glass-card">
-                <div class="stats-icon cyan"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 6.9-6.5 11.25a6.5 6.5 0 0013 0C18.5 10.15 12 3.25 12 3.25z"/></svg></div>
-                <div class="min-w-0"><p class="stats-label">Litros</p><p class="stats-value"><span id="stat-total-liters">0,0</span> <span class="stats-unit">L</span></p></div>
+            <section class="ranking-kpi-strip" aria-label="Estatísticas do ranking">
+              <div class="ranking-kpi">
+                <span class="ranking-kpi-label">Litros</span>
+                <strong class="ranking-kpi-value"><span id="stat-total-liters">0,0</span> <span class="ranking-kpi-unit">L</span></strong>
               </div>
-              <div class="stats-glass-card">
-                <div class="stats-icon green"><img src="monster-podium.webp" alt="Sabor mais bebido" class="h-8 w-8 object-contain mix-blend-screen"/></div>
-                <div class="min-w-0"><p class="stats-label">Sabor mais bebido</p><p id="stat-top-flavor" class="stats-value truncate">—</p></div>
+              <div class="ranking-kpi-sep"></div>
+              <div class="ranking-kpi ranking-kpi-flavor">
+                <span class="ranking-kpi-label">Sabor mais bebido</span>
+                <strong id="stat-top-flavor" class="ranking-kpi-value ranking-kpi-flavor-value">—</strong>
               </div>
-              <div class="stats-glass-card">
-                <div class="stats-icon green"><img src="monster-can.webp" alt="Latas" class="h-8 w-7 object-contain mix-blend-screen"/></div>
-                <div><p class="stats-label">Latas</p><p class="stats-value"><span id="stat-total-cans">0</span></p></div>
+              <div class="ranking-kpi-sep"></div>
+              <div class="ranking-kpi">
+                <span class="ranking-kpi-label">Latas</span>
+                <strong id="stat-total-cans" class="ranking-kpi-value">0</strong>
               </div>
             </section>
 
