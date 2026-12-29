@@ -4249,7 +4249,7 @@
         document.getElementById('profile-stat-spent').textContent = formatBRL(personalStats.spent);
         document.getElementById('profile-stat-achievements').textContent = `${achievementCount}/38`;
         renderProfilePosts();
-        loadProfileMedia(currentUser.uid, true);
+        loadProfileMedia(currentUser.uid);
       }
 
       renderPodium(ranking);
@@ -4560,6 +4560,12 @@
 
     async function loadProfileMedia(uid=currentUser?.uid,force=false){
       if(!uid||profileMediaLoading) return;
+      if(!allEntries.length){
+        profileMediaItems=[];
+        profileMediaUid='';
+        renderProfileMedia();
+        return;
+      }
       if(!force&&profileMediaUid===uid) return;
 
       profileMediaLoading=true;
