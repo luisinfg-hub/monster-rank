@@ -85,8 +85,8 @@
     /* Performance pass — fluidez mobile */
     html { scroll-behavior: auto; }
     body { overscroll-behavior-y: none; }
-    .app-tab-track { will-change: scroll-position; -webkit-overflow-scrolling: touch; }
-    .app-tab-page { contain: layout style; }
+    .app-tab-track { will-change: transform; touch-action: pan-y; }
+    .app-tab-page { contain: none; }
     .feed-card-compact, .feed-event-card, .profile-achievement-mini { contain: layout paint; }
     .feed-reaction-btn, .profile-action-btn, .achievement-filter-btn { will-change: transform; }
     .profile-achievement-preview { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
@@ -503,28 +503,25 @@
     .app-tab-track{
       display:flex;
       width:100%;
-      overflow-x:auto;
+      overflow:hidden;
       overflow-y:visible;
-      scroll-snap-type:x proximity;
-      scroll-behavior:auto;
-      overscroll-behavior-x:contain;
-      -webkit-overflow-scrolling:touch;
-      scrollbar-width:none;
-      scroll-padding:0;
+      touch-action:pan-y;
+      overscroll-behavior-x:none;
+      transform:translate3d(0,0,0);
+      transition:transform .26s cubic-bezier(.22,.8,.2,1);
     }
     .app-tab-track::-webkit-scrollbar{display:none;}
     .app-tab-page{
       flex:0 0 100%;
       width:100%;
-      scroll-snap-align:start;
-      scroll-snap-stop:normal;
-      opacity:.72;
-      transform:scale(.992);
-      transition:opacity .42s cubic-bezier(.22,.8,.2,1),transform .48s cubic-bezier(.22,.8,.2,1);
+      opacity:1;
+      transform:none;
+      transition:none;
       padding-bottom:22px;
-      will-change:opacity,transform;
+      will-change:transform;
     }
-    .app-tab-page.is-active{opacity:1;transform:scale(1);}
+    .app-tab-page:not(.is-active){pointer-events:none;}
+    .app-tab-page.is-active{opacity:1;transform:none;}
     .glass-panel,.stats-glass-card,.profile-glass-card,.profile-stat-glass{
       border:1px solid rgba(255,255,255,.09);
       background:
@@ -2484,65 +2481,51 @@
       const pages=[...document.querySelectorAll('.app-tab-page')];
       if(!track||!buttons.length||!pages.length)return;
 
+      let activeIndex=0;
       let heightRaf=0;
-      const syncTrackHeight=(index)=>{
-        const page=pages[index];
+      let swipeStartX=0, swipeStartY=0, swipeTracking=false;
+
+      const syncTrackHeight=()=>{
+        const page=pages[activeIndex];
         if(!page)return;
         cancelAnimationFrame(heightRaf);
         heightRaf=requestAnimationFrame(()=>{
-          const height=Math.max(1,page.offsetHeight, page.scrollHeight);
-          track.style.height=height+'px';
+          track.style.height=Math.max(1,page.scrollHeight,page.offsetHeight)+'px';
         });
       };
-      window.__syncAppTabHeight=()=>{
-        const index=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/Math.max(track.clientWidth,1))));
-        syncTrackHeight(index);
-      };
 
-      const setActiveVisual=(index)=>{
-        track.parentElement?.style.setProperty('--tab-index',String(index));
+      const activate=(index)=>{
+        activeIndex=Math.max(0,Math.min(pages.length-1,index));
+        track.style.transform=`translate3d(-${activeIndex*100}%,0,0)`;
         const nav=document.getElementById('app-tabs-nav');
-        nav?.style.setProperty('--tab-index',String(index));
-        buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===index));
-        pages.forEach((page,i)=>page.classList.toggle('is-active',i===index));
-        syncTrackHeight(index);
+        nav?.style.setProperty('--tab-index',String(activeIndex));
+        buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===activeIndex));
+        pages.forEach((page,i)=>page.classList.toggle('is-active',i===activeIndex));
+        syncTrackHeight();
       };
 
-      const activate=(index,behavior='smooth')=>{
-        const target=pages[index];
-        if(!target)return;
-        setActiveVisual(index);
-        track.scrollTo({left:index*track.clientWidth,behavior});
-      };
-
+      window.__syncAppTabHeight=syncTrackHeight;
       buttons.forEach(btn=>btn.addEventListener('click',()=>activate(Number(btn.dataset.tabTarget||0))));
-      activate(0,'auto');
 
-      let ticking=false;
-      track.addEventListener('scroll',()=>{
-        if(ticking)return;
-        ticking=true;
-        requestAnimationFrame(()=>{
-          const index=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/Math.max(track.clientWidth,1))));
-          const nav=document.getElementById('app-tabs-nav');
-          nav?.style.setProperty('--tab-index',String(index));
-          buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===index));
-          pages.forEach((page,i)=>page.classList.toggle('is-active',i===index));
-          syncTrackHeight(index);
-          ticking=false;
-        });
+      track.addEventListener('touchstart',(event)=>{
+        if(event.touches.length!==1)return;
+        swipeStartX=event.touches[0].clientX;
+        swipeStartY=event.touches[0].clientY;
+        swipeTracking=true;
       },{passive:true});
 
-      let resizeRaf=0;
-      window.addEventListener('resize',()=>{
-        cancelAnimationFrame(resizeRaf);
-        resizeRaf=requestAnimationFrame(()=>{
-          const index=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/Math.max(track.clientWidth,1))));
-          syncTrackHeight(index);
-        });
+      track.addEventListener('touchend',(event)=>{
+        if(!swipeTracking)return;
+        swipeTracking=false;
+        const touch=event.changedTouches[0];
+        const dx=touch.clientX-swipeStartX;
+        const dy=touch.clientY-swipeStartY;
+        if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.15) activate(activeIndex+(dx<0?1:-1));
       },{passive:true});
+
+      window.addEventListener('resize',syncTrackHeight,{passive:true});
+      activate(0);
     }
-
     // =========================================================================
     // 8. EVENTOS E INICIALIZAÇÃO
     // =========================================================================
@@ -2648,44 +2631,55 @@
     renderAll();
     initAuth();
   </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((error) => {
-          console.warn('Service worker não pôde ser registrado:', error);
-        });
-      });
-    }
-  </script>
 
   <script>
     (() => {
       let deferredInstallPrompt = null;
       const installBtn = document.getElementById('install-app-btn');
 
-      window.addEventListener('beforeinstallprompt', (event) => {
-        event.preventDefault();
-        deferredInstallPrompt = event;
-        if (installBtn) installBtn.classList.remove('hidden');
-        if (installBtn) installBtn.classList.add('flex');
-      });
+      const isStandalone = () =>
+        window.matchMedia?.('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        document.referrer.startsWith('android-app://');
 
-      installBtn?.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        const promptEvent = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-        installBtn.classList.add('hidden');
-        installBtn.classList.remove('flex');
-        try {
-          await promptEvent.prompt();
-          await promptEvent.userChoice;
-        } catch (_) {}
-      });
-
-      window.addEventListener('appinstalled', () => {
+      const hideInstallButton = () => {
         deferredInstallPrompt = null;
         installBtn?.classList.add('hidden');
         installBtn?.classList.remove('flex');
+      };
+
+      const showInstallButton = () => {
+        if (isStandalone()) return hideInstallButton();
+        installBtn?.classList.remove('hidden');
+        installBtn?.classList.add('flex');
+      };
+
+      hideInstallButton();
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        if (isStandalone()) return;
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        showInstallButton();
+      });
+
+      installBtn?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt || isStandalone()) return hideInstallButton();
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        hideInstallButton();
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice?.outcome !== 'accepted') showInstallButton();
+        } catch (_) {
+          hideInstallButton();
+        }
+      });
+
+      window.addEventListener('appinstalled', hideInstallButton);
+      window.matchMedia?.('(display-mode: standalone)')?.addEventListener?.('change', (event) => {
+        if (event.matches) hideInstallButton();
       });
 
       if ('serviceWorker' in navigator) {
