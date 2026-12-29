@@ -2595,38 +2595,36 @@
       return ACHIEVEMENTS.map(a => ({ ...a, unlocked: a.id === 'a29' ? ctx.baseUnlockedCount >= 10 : a.id === 'a30' ? ctx.baseUnlockedCount >= 20 : a.check(ctx) }));
     }
 
-    // Suas 13 figurinhas do WhatsApp, mantidas em um único sprite para o app ficar leve.
-    const STICKER_SPRITE_URL='/stickers/monster-rank-stickers-sprite.webp';
+    // Suas 13 figurinhas do WhatsApp, usando os arquivos reais do repositório.
     const COMMENT_STICKERS=[
-      {id:'01',label:'Stitch',slot:0},{id:'02',label:'Gato',slot:1},{id:'03',label:'Passarinho',slot:2},
-      {id:'04',label:'Gato joinha',slot:3},{id:'05',label:'Pinguim',slot:4},{id:'06',label:'Cachorro',slot:5},
-      {id:'07',label:'Surpreso',slot:6},{id:'08',label:'Sorriso',slot:7},{id:'09',label:'Gato rosa',slot:8},
-      {id:'10',label:'Gato com flor',slot:9},{id:'11',label:'Stitch azul',slot:10},{id:'12',label:'Gargalhada',slot:11},
-      {id:'13',label:'Facepalm',slot:12}
+      {id:'01',label:'Stitch',src:'/stickers/01.webp'},
+      {id:'02',label:'Gato',src:'/stickers/02.webp'},
+      {id:'03',label:'Passarinho',src:'/stickers/03.webp'},
+      {id:'04',label:'Gato joinha',src:'/stickers/04.webp'},
+      {id:'05',label:'Pinguim',src:'/stickers/05.webp'},
+      {id:'06',label:'Cachorro',src:'/stickers/06.webp'},
+      {id:'07',label:'Surpreso',src:'/stickers/07.webp'},
+      {id:'08',label:'Sorriso',src:'/stickers/08.webp'},
+      {id:'09',label:'Gato rosa',src:'/stickers/09.webp'},
+      {id:'10',label:'Gato com flor',src:'/stickers/10.webp'},
+      {id:'11',label:'Stitch azul',src:'/stickers/11.webp'},
+      {id:'12',label:'Gargalhada',src:'/stickers/12.webp'},
+      {id:'13',label:'Facepalm',src:'/stickers/13.webp'}
     ];
 
     function getCommentSticker(id){
       return COMMENT_STICKERS.find(item=>item.id===id)||null;
     }
 
-    function getStickerSpriteStyle(sticker){
-      if(!sticker) return '';
-      const col=sticker.slot%4;
-      const row=Math.floor(sticker.slot/4);
-      const x=col===0?0:col===1?33.333:col===2?66.667:100;
-      const y=row===0?0:row===1?33.333:row===2?66.667:100;
-      return `background-image:url("${STICKER_SPRITE_URL}");background-size:400% 400%;background-position:${x}% ${y}%;`;
-    }
-
     function getCommentStickerDataUrl(id){
-      return STICKER_SPRITE_URL;
+      return getCommentSticker(id)?.src||'';
     }
 
     function getCommentStickerPreviewHtml(id,className=''){
       const sticker=getCommentSticker(id);
-      if(!sticker) return '';
+      if(!sticker?.src) return '';
       const extra=className||'feed-comment-media feed-comment-sticker';
-      return `<span class="${escapeHtml(extra)} feed-sticker-sprite" style="${getStickerSpriteStyle(sticker)}" role="img" aria-label="${escapeHtml(sticker.label)}"></span>`;
+      return `<img src="${escapeHtml(sticker.src)}" alt="${escapeHtml(sticker.label)}" class="${escapeHtml(extra)}" loading="lazy" decoding="async">`;
     }
 
     function readFileAsDataUrl(file){
@@ -3780,7 +3778,7 @@
             giphyGrid.innerHTML='<div class="feed-giphy-empty">O pacote Minhas vai conter somente as 13 figurinhas que você enviou.</div>';
             return;
           }
-          giphyGrid.innerHTML=COMMENT_STICKERS.map(sticker=>`<button type="button" class="feed-giphy-item feed-giphy-local-item" data-local-sticker="${escapeHtml(sticker.id)}" title="${escapeHtml(sticker.label)}"><span class="feed-sticker-sprite" style="${getStickerSpriteStyle(sticker)}" role="img" aria-label="${escapeHtml(sticker.label)}"></span></button>`).join('');
+          giphyGrid.innerHTML=COMMENT_STICKERS.map(sticker=>`<button type="button" class="feed-giphy-item feed-giphy-local-item" data-local-sticker="${escapeHtml(sticker.id)}" title="${escapeHtml(sticker.label)}"><img src="${escapeHtml(sticker.src)}" alt="${escapeHtml(sticker.label)}" loading="lazy" decoding="async"></button>`).join('');
         };
 
         const renderGiphySearch=async()=>{
@@ -3825,7 +3823,7 @@
             const sticker=getCommentSticker(local.dataset.localSticker);
             if(!sticker) return;
             editor._mediaType='sticker';
-            editor._mediaData=STICKER_SPRITE_URL;
+            editor._mediaData=sticker.src;
             editor._stickerId=sticker.id;
             editor._giphyType='';
             editor._giphyUrl='';
