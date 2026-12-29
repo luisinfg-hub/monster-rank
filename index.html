@@ -2259,8 +2259,10 @@
         renderProfilePosts();
         const composerAvatar = document.getElementById('feed-composer-avatar');
         if (composerAvatar) {
-          composerAvatar.src = currentUser.photoURL || getAvatarFallback(currentUser.displayName || 'Competidor');
-          composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(currentUser.displayName || 'Competidor'); };
+          const composerProfile=allProfiles[currentUser.uid]||{};
+          const composerName=composerProfile.displayName||currentUser.displayName||'Competidor';
+          composerAvatar.src = composerProfile.photoURL || currentUser.photoURL || getAvatarFallback(composerName);
+          composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(composerName); };
         }
       }
 
