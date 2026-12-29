@@ -1669,6 +1669,95 @@
       .ranking-kpi-sep{height:30px;}
     }
 
+
+    /* Perfil clean — visual inspirado no modelo aprovado */
+    .profile-page-inner{padding-top:4px;}
+    .profile-hero-clean{position:relative;overflow:hidden;padding:8px 2px 2px;}
+    .profile-hero-clean-main{display:flex;align-items:flex-start;gap:16px;}
+    .profile-avatar-clean{
+      display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;
+      border:2px solid #39ff14;box-shadow:0 0 0 4px rgba(57,255,20,.05),0 0 30px rgba(57,255,20,.10);
+      background:#0c0c0f;
+    }
+    .profile-rank-badge{
+      position:absolute;right:-5px;bottom:-4px;min-width:30px;height:30px;padding:0 7px;
+      display:flex;align-items:center;justify-content:center;border-radius:999px;
+      background:#39ff14;color:#050505;font:800 12px/1 'Rajdhani',sans-serif;
+      box-shadow:0 8px 18px rgba(0,0,0,.35),0 0 14px rgba(57,255,20,.15);
+    }
+    .profile-identity{min-width:0;flex:1;padding-top:2px;}
+    .profile-identity-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+    .profile-name-clean{font:800 32px/1.05 'Rajdhani',sans-serif;letter-spacing:.01em;color:#fff;}
+    .profile-verified-dot{width:18px;height:18px;flex:0 0 auto;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#39ff14;color:#050505;font-size:11px;font-weight:900;}
+    .profile-handle-clean{margin-top:3px;font-size:12px;color:#71717a;}
+    .profile-bio-clean{margin-top:10px;max-width:680px;font-size:13px;line-height:1.45;color:#d4d4d8;}
+    .profile-meta-clean{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:10px;color:#71717a;}
+    .profile-meta-clean strong{color:#fff;}
+    .profile-meta-clean strong:last-child{color:#39ff14;}
+    .profile-hero-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+    .profile-details-link{border:0;background:transparent;color:#39ff14;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:7px 2px;}
+    .profile-edit-clean{width:38px;height:38px;border:1px solid rgba(255,255,255,.10);border-radius:50%;background:rgba(255,255,255,.035);color:#d4d4d8;display:inline-flex;align-items:center;justify-content:center;transition:border-color .18s ease,color .18s ease,background .18s ease;}
+    .profile-edit-clean svg{width:17px;height:17px;}
+    .profile-edit-clean:hover{border-color:rgba(57,255,20,.48);color:#39ff14;background:rgba(57,255,20,.07);}
+    .profile-inline-stats{
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+      margin-top:16px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .profile-inline-stat{min-width:0;padding:13px 12px 12px;text-align:center;position:relative;}
+    .profile-inline-stat:not(:last-child)::after{content:'';position:absolute;right:0;top:15px;bottom:15px;width:1px;background:rgba(255,255,255,.08);}
+    .profile-inline-stat strong{display:block;font:800 25px/.95 'Rajdhani',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .profile-inline-stat span{display:block;margin-top:5px;font-size:9px;line-height:1;text-transform:uppercase;letter-spacing:.12em;color:#71717a;font-weight:900;}
+    .profile-clean-section{margin-top:18px;}
+    .profile-clean-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;padding:0 2px;}
+    .profile-clean-heading h3{font:800 18px/1 'Rajdhani',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff;}
+    .profile-clean-link{border:0;background:transparent;padding:2px 0;color:#39ff14;font-size:10px;font-weight:900;white-space:nowrap;}
+    .profile-clean-count{font-size:10px;color:#71717a;white-space:nowrap;}
+    .profile-achievement-preview-clean{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+    .profile-achievement-mini-clean{aspect-ratio:1/1;border-radius:16px;background:#0b0b0d;border:1px solid rgba(255,255,255,.08);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+    .profile-achievement-mini-clean img{display:block;width:100%;height:100%;object-fit:contain;padding:6px;}
+    .profile-achievement-empty-clean{grid-column:1/-1;padding:18px 0;color:#71717a;font-size:12px;text-align:center;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);}
+    .profile-clean-composer{margin-top:18px!important;}
+    .profile-clean-composer.social-composer{box-shadow:none;}
+    .profile-clean-section .profile-media-grid{padding-top:1px;}
+    .profile-publications-section{padding-bottom:20px;}
+    .profile-page .profile-media-grid{gap:7px!important;}
+    .profile-page .profile-media-item{border-color:rgba(255,255,255,.07)!important;border-radius:12px!important;}
+    .profile-page .profile-media-item:hover{border-color:rgba(57,255,20,.28)!important;}
+    @media(max-width:639px){
+      .profile-page-inner{padding-top:0;}
+      .profile-hero-clean{padding:0;}
+      .profile-hero-clean-main{gap:12px;}
+      .profile-avatar-clean{width:82px;height:82px;}
+      .profile-name-clean{font-size:27px;}
+      .profile-verified-dot{width:16px;height:16px;font-size:10px;}
+      .profile-identity-top{gap:8px;}
+      .profile-details-link{display:none;}
+      .profile-edit-clean{width:34px;height:34px;}
+      .profile-edit-clean svg{width:15px;height:15px;}
+      .profile-bio-clean{font-size:12px;margin-top:8px;}
+      .profile-meta-clean{font-size:9px;gap:9px;margin-top:8px;}
+      .profile-inline-stats{margin-top:14px;}
+      .profile-inline-stat{padding:11px 5px 10px;}
+      .profile-inline-stat strong{font-size:21px;}
+      .profile-inline-stat span{font-size:7.5px;letter-spacing:.08em;}
+      .profile-clean-section{margin-top:16px;}
+      .profile-clean-heading h3{font-size:17px;}
+      .profile-achievement-preview-clean{gap:7px;}
+      .profile-achievement-mini-clean{border-radius:12px;}
+      .profile-achievement-mini-clean img{padding:4px;}
+      .profile-clean-composer{margin-top:16px!important;}
+    }
+    @media(max-width:380px){
+      .profile-hero-clean-main{gap:9px;}
+      .profile-avatar-clean{width:74px;height:74px;}
+      .profile-name-clean{font-size:24px;}
+      .profile-inline-stat{padding-left:3px;padding-right:3px;}
+      .profile-inline-stat strong{font-size:19px;}
+      .profile-inline-stat span{font-size:7px;}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .profile-edit-clean{transition:none!important;}
+    }
 </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#39ff14] selection:text-black">
@@ -2129,52 +2218,55 @@
         </section>
 
         <!-- ABA 3 — PERFIL -->
-        <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="2" aria-label="Perfil">
-          <div class="page-inner max-w-4xl mx-auto space-y-4 sm:space-y-5">
-            <div class="page-heading">
-              <div><h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Perfil</h1></div>
-            </div>
-
-            <section id="user-hero-card" class="hidden profile-glass-card p-4 sm:p-6 relative overflow-hidden">
-              <div class="profile-glass-orb"></div>
-              <div class="relative z-10 flex flex-col gap-5">
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
-                  <div class="flex items-start gap-4 min-w-0">
-                    <div class="relative shrink-0">
-                      <img id="user-avatar" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Foto do perfil" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#39ff14] shadow-[0_0_26px_rgba(57,255,20,.18)]"/>
-                      <span id="user-rank-badge" class="absolute -bottom-2 -right-2 bg-[#39ff14] text-black font-display font-bold text-xs px-2 py-1 rounded-lg shadow">#--</span>
-                    </div>
-                    <div class="min-w-0 pt-0.5">
-                      <h2 id="user-name" class="font-display text-2xl sm:text-3xl font-bold text-white truncate">Carregando...</h2>
-                      <p id="user-email" class="text-xs text-gray-500 truncate mt-0.5"></p>
-                      <p id="user-bio" class="text-sm text-gray-300 leading-5 mt-2 max-w-xl whitespace-pre-wrap break-words"></p>
-                      <div class="flex flex-wrap items-center gap-2.5 mt-3 text-xs text-gray-400">
-                        <span>Latas em <strong id="user-year-label" class="text-white">2026</strong>: <strong id="user-total-cans" class="text-[#39ff14]">0</strong></span>
-                        <span class="text-gray-700">•</span>
-                        <span>Favorito: <strong id="user-fav-flavor" class="text-white">—</strong></span>
+        <section class="app-tab-page liquid-page px-3 sm:px-4 profile-page" data-tab-page="2" aria-label="Perfil">
+          <div class="page-inner max-w-4xl mx-auto profile-page-inner">
+            <section id="user-hero-card" class="profile-hero-clean hidden">
+              <div class="profile-hero-clean-main">
+                <div class="relative shrink-0">
+                  <img id="user-avatar" src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Foto do perfil" class="profile-avatar-clean"/>
+                  <span id="user-rank-badge" class="profile-rank-badge">#--</span>
+                </div>
+                <div class="profile-identity">
+                  <div class="profile-identity-top">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <h2 id="user-name" class="profile-name-clean truncate">Carregando...</h2>
+                        <span class="profile-verified-dot" aria-hidden="true">✓</span>
                       </div>
+                      <p id="user-email" class="profile-handle-clean truncate"></p>
+                    </div>
+                    <div class="profile-hero-actions">
+                      <button id="open-profile-btn" type="button" class="profile-details-link">Ver detalhes</button>
+                      <button id="edit-profile-btn" type="button" class="profile-edit-clean" aria-label="Editar perfil" title="Editar perfil">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m14.5 6.5 3 3M5 19l3.5-.8L19 7.7a2.12 2.12 0 0 0-3-3L5.5 15.2 5 19Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m14 7 3 3"/></svg>
+                      </button>
                     </div>
                   </div>
-
-                  <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                    <button id="open-profile-btn" type="button" class="profile-action-btn flex-1 sm:flex-none">Ver perfil</button>
-                    <button id="edit-profile-btn" type="button" class="profile-action-btn w-11 sm:w-11 px-0 flex-none" aria-label="Editar perfil" title="Editar perfil">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m14.5 6.5 3 3M5 19l3.5-.8L19 7.7a2.12 2.12 0 0 0-3-3L5.5 15.2 5 19Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m14 7 3 3"/></svg>
-                    </button>
-
+                  <p id="user-bio" class="profile-bio-clean whitespace-pre-wrap break-words"></p>
+                  <div class="profile-meta-clean">
+                    <span>Latas em <strong id="user-year-label">2026</strong>: <strong id="user-total-cans">0</strong></span>
+                    <span>Favorito: <strong id="user-fav-flavor">—</strong></span>
                   </div>
                 </div>
               </div>
             </section>
 
-            <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div class="profile-stat-glass"><p>Latas</p><strong id="profile-stat-cans">0</strong></div>
-              <div class="profile-stat-glass"><p>Litros</p><strong id="profile-stat-liters">0,0</strong></div>
-              <div class="profile-stat-glass"><p>Gasto</p><strong id="profile-stat-spent">R$ 0</strong></div>
-              <div class="profile-stat-glass"><p>Conquistas</p><strong id="profile-stat-achievements">0/38</strong></div>
+            <section class="profile-inline-stats" aria-label="Estatísticas do perfil">
+              <div class="profile-inline-stat"><strong id="profile-stat-cans">0</strong><span>Latas</span></div>
+              <div class="profile-inline-stat"><strong id="profile-stat-liters">0,0</strong><span>Litros</span></div>
+              <div class="profile-inline-stat"><strong id="profile-stat-spent">R$ 0</strong><span>Gasto</span></div>
+              <div class="profile-inline-stat"><strong id="profile-stat-achievements">0/38</strong><span>Conquistas</span></div>
             </section>
 
-            <section class="social-composer" data-social-composer>
+            <section class="profile-clean-section">
+              <div class="profile-clean-heading">
+                <h3>Conquistas</h3>
+                <button type="button" id="profile-achievement-view-all" class="profile-clean-link">Ver todas →</button>
+              </div>
+              <div id="profile-achievement-preview" class="profile-achievement-preview-clean"></div>
+            </section>
+
+            <section class="social-composer profile-clean-composer" data-social-composer>
               <div class="social-composer-main">
                 <img class="social-composer-avatar" data-social-avatar src="https://placehold.co/96x96/1c1c20/39ff14?text=M" alt="Seu perfil">
                 <button type="button" class="social-composer-prompt text-left hover:text-gray-300 transition" data-social-post-trigger>O que você está pensando?</button>
@@ -2206,25 +2298,24 @@
               </div>
             </section>
 
-            <section class="glass-panel p-4 sm:p-5">
-              <div class="flex items-center justify-between gap-3 mb-3">
-                <div><p class="eyebrow">Mídias</p><h2 class="font-display text-2xl font-bold text-white">Galeria</h2></div>
-                <span id="profile-media-count" class="glass-chip">0 mídias</span>
+            <section class="profile-clean-section">
+              <div class="profile-clean-heading">
+                <h3>Mídias</h3>
+                <span id="profile-media-count" class="profile-clean-count">0 mídias</span>
               </div>
               <div id="profile-media-grid" class="profile-media-grid"></div>
             </section>
 
-            <section class="glass-panel p-4 sm:p-5">
-              <div class="flex items-center justify-between gap-3 mb-3">
-                <div><p class="eyebrow">Mural</p><h2 class="font-display text-2xl font-bold text-white">Publicações</h2></div>
-                <span id="profile-post-count" class="glass-chip">0 posts</span>
+            <section class="profile-clean-section profile-publications-section">
+              <div class="profile-clean-heading">
+                <h3>Publicações</h3>
+                <span id="profile-post-count" class="profile-clean-count">0 posts</span>
               </div>
               <div id="profile-posts-list" class="space-y-2.5"></div>
             </section>
-
-
           </div>
         </section>
+
       </div>
     </div>
   </main>
@@ -4329,8 +4420,30 @@
       renderPodium(ranking);
       renderLeaderboard(ranking);
       renderFlavorRanking(globalFlavorCount);
+      if(currentUser){
+        renderProfileAchievementPreview(currentUser.uid, getProfileStats(currentUser.uid));
+      }
       renderFeed(feedEntries);
       window.__syncAppTabHeight?.();
+    }
+
+    function renderProfileAchievementPreview(uid, stats){
+      const container=document.getElementById('profile-achievement-preview');
+      if(!container) return;
+      const states=getAchievementStates(uid,stats).filter(item=>item.unlocked);
+      if(!states.length){
+        container.innerHTML='<div class="profile-achievement-empty-clean">Nenhuma conquista desbloqueada ainda.</div>';
+        return;
+      }
+      const featured=states.slice(-5).reverse();
+      container.innerHTML=featured.map(item=>
+        `<button type="button" class="profile-achievement-mini-clean" data-achievement-preview-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)}">
+          <img src="${escapeHtml(item.asset)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
+        </button>`
+      ).join('');
+      container.querySelectorAll('[data-achievement-preview-id]').forEach(btn=>{
+        btn.addEventListener('click',()=>openAchievementReveal(btn.dataset.achievementPreviewId,uid));
+      });
     }
 
     function renderPodium(ranking) {
