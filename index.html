@@ -1297,6 +1297,19 @@
         console.error('Erro ao criar postagem automática da conquista:',err);
       }
     }
+    async function ensureUnlockedAchievementPosts(uid){
+      if(!uid) return;
+      try{
+        const stats=getProfileStats(uid);
+        const unlocked=getAchievementStates(uid,stats).filter(a=>a.unlocked);
+        if(unlocked.length){
+          await Promise.all(unlocked.map(a=>ensureAchievementPost(uid,a)));
+        }
+      }catch(err){
+        console.error('Erro ao sincronizar posts de conquistas:',err);
+      }
+    }
+
 
     function showNextAchievementUnlock() {
       const next = achievementUnlockQueue.shift();
@@ -2209,7 +2222,10 @@
               queueAchievementUnlocks(newlyUnlocked);
             }
           }
-          if (currentUser && !achievementSnapshotReady) achievementSnapshotReady = true;
+          if (currentUser && !achievementSnapshotReady) {
+            achievementSnapshotReady = true;
+            ensureUnlockedAchievementPosts(currentUser.uid);
+          }
         },
         (error) => {
           console.error('Erro ao ouvir registros:', error);
@@ -2338,24 +2354,11 @@
         document.getElementById('profile-stat-spent').textContent = formatBRL(personalStats.spent);
         document.getElementById('profile-stat-achievements').textContent = `${achievementCount}/38`;
         renderProfilePosts();
-        const composerAvatar = document.getElementById('feed-composer-avatar');
-        if (composerAvatar) {
-          const composerProfile=allProfiles[currentUser.uid]||{};
-          const composerName=composerProfile.displayName||currentUser.displayName||'Competidor';
-          document.querySelectorAll('[data-social-avatar]').forEach(img=>{
-            img.src = composerProfile.photoURL || currentUser.photoURL || getAvatarFallback(composerName);
-            img.onerror = () => { img.src = getAvatarFallback(composerName); };
-          });
-
-          composerAvatar.src = composerProfile.photoURL || currentUser.photoURL || getAvatarFallback(composerName);
-          composerAvatar.onerror = () => { composerAvatar.src = getAvatarFallback(composerName); };
-        }
       }
 
       renderPodium(ranking);
       renderLeaderboard(ranking);
       renderFlavorRanking(globalFlavorCount);
-      renderProfilePosts();
       renderFeed(yearEntries);
       window.__syncAppTabHeight?.();
     }
@@ -2674,28 +2677,6 @@
       });
     }
 
-    function renderProfileAchievementPreview(){
-      const container=document.getElementById('profile-achievement-preview');
-      if(!container || !currentUser) return;
-      const states=getAchievementStates(currentUser.uid,getProfileStats(currentUser.uid));
-      const unlocked=states.filter(a=>a.unlocked);
-      if(!unlocked.length){
-        container.innerHTML='<div class="profile-achievement-empty">Ainda não há conquistas desbloqueadas. Registre sua próxima lata e comece sua coleção.</div>';
-        return;
-      }
-      const pins=Array.isArray(allProfiles[currentUser.uid]?.achievementPins)?allProfiles[currentUser.uid].achievementPins:[];
-      const pinned=pins.map(id=>unlocked.find(a=>a.id===id)).filter(Boolean);
-      const rest=unlocked.filter(a=>!pins.includes(a.id));
-      const shown=[...pinned,...rest];
-      container.innerHTML=shown.map(a=>{
-        const art=a.asset?'<img src="'+escapeHtml(a.asset)+'" alt="'+escapeHtml(a.name)+'" loading="lazy">':'<div class="aspect-square flex items-center justify-center text-3xl bg-[#0b0b0c]">'+escapeHtml(a.icon||'🏆')+'</div>';
-        return '<button type="button" class="profile-achievement-mini text-left" data-preview-achievement="'+escapeHtml(a.id)+'">'+art+'<div class="mini-label">'+escapeHtml(a.name)+'</div></button>';
-      }).join('');
-      container.querySelectorAll('[data-preview-achievement]').forEach(btn=>btn.addEventListener('click',()=>{
-        const a=states.find(x=>x.id===btn.dataset.previewAchievement);
-        if(a) openAchievementReveal(a,false);
-      }));
-    }
 
     function setupFeedObserver(){
       if(feedObserver){feedObserver.disconnect();feedObserver=null;}
