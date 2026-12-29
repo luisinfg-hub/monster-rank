@@ -3792,6 +3792,24 @@
         </div>`;
 
       container.querySelector('[data-public-profile-close]')?.addEventListener('click',closeProfileHub);
+      const publicTopAchToggle=container.querySelector('#public-profile-top-achievements-toggle');
+      const publicTopAchRest=container.querySelector('#public-profile-top-achievement-rest');
+      if(publicTopAchToggle&&publicTopAchRest){
+        publicTopAchToggle.addEventListener('click',()=>{
+          const collapsed=publicTopAchRest.classList.toggle('is-collapsed');
+          publicTopAchToggle.textContent=collapsed?'Ver todas ('+publicRemainingAchievements.length+')':'Ocultar conquistas ↑';
+          publicTopAchRest.style.maxHeight=collapsed?'0':publicTopAchRest.scrollHeight+'px';
+        });
+      }
+      container.querySelectorAll('[data-public-top-achievement-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+        container.querySelectorAll('[data-public-top-achievement-filter]').forEach(item=>item.classList.toggle('is-active',item===btn));
+        const filter=btn.dataset.publicTopAchievementFilter||'all';
+        container.querySelectorAll('#public-profile-top-achievement-grid .achievement-card').forEach(card=>{
+          const unlocked=card.dataset.unlocked==='true';
+          const secret=card.classList.contains('secret');
+          card.style.display=filter==='all'||(filter==='unlocked'&&unlocked)||(filter==='locked'&&!unlocked&&!secret)||(filter==='secret'&&secret)?'':'none';
+        });
+      });
       container.querySelector('[data-public-full-info]')?.addEventListener('click',()=>{
         const details=document.getElementById('public-profile-details');
         if(!details) return;
