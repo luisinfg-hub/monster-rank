@@ -3121,16 +3121,83 @@
         editor?.classList.toggle('is-open');
         editor?.querySelector('textarea')?.focus();
       }));
+
+      panel.querySelectorAll('[data-comment-editor]').forEach(editor=>{
+        const mediaInput=editor.querySelector('[data-comment-media-input]');
+        const mediaPreview=editor.querySelector('[data-comment-media-preview]');
+        const stickerPicker=editor.querySelector('[data-comment-sticker-picker]');
+
+        editor._mediaType='';
+        editor._mediaData='';
+        editor._stickerId='';
+
+        const renderAttachmentPreview=()=>{
+          if(!mediaPreview) return;
+          if(!editor._mediaType){
+            mediaPreview.innerHTML='';
+            mediaPreview.classList.add('hidden');
+            return;
+          }
+          mediaPreview.classList.remove('hidden');
+          mediaPreview.innerHTML=editor._mediaType==='sticker'
+            ? getCommentStickerPreviewHtml(editor._stickerId,'feed-comment-attachment-img')
+            : `<img src="${escapeHtml(editor._mediaData)}" alt="${editor._mediaType==='gif'?'GIF selecionado':'Foto selecionada'}" class="feed-comment-attachment-img">`;
+          mediaPreview.insertAdjacentHTML('beforeend','<button type="button" class="feed-comment-attachment-remove" data-comment-media-remove>×</button>');
+          mediaPreview.querySelector('[data-comment-media-remove]')?.addEventListener('click',()=>{
+            editor._mediaType='';
+            editor._mediaData='';
+            editor._stickerId='';
+            if(mediaInput) mediaInput.value='';
+            renderAttachmentPreview();
+          });
+        };
+
+        editor.querySelector('[data-comment-media-trigger]')?.addEventListener('click',()=>mediaInput?.click());
+
+        mediaInput?.addEventListener('change',async()=>{
+          const file=mediaInput.files?.[0];
+          if(!file) return;
+          try{
+            const prepared=await prepareCommentAttachment(file);
+            editor._mediaType=prepared.type;
+            editor._mediaData=prepared.data;
+            editor._stickerId='';
+            stickerPicker?.classList.add('hidden');
+            renderAttachmentPreview();
+          }catch(err){
+            showToast(err?.message||'Não foi possível anexar essa mídia.','error');
+            mediaInput.value='';
+          }
+        });
+
+        editor.querySelector('[data-comment-sticker-trigger]')?.addEventListener('click',()=>{
+          stickerPicker?.classList.toggle('hidden');
+        });
+
+        editor.querySelectorAll('[data-comment-sticker]').forEach(button=>button.addEventListener('click',()=>{
+          const sticker=getCommentSticker(button.dataset.commentSticker);
+          editor._mediaType='sticker';
+          editor._mediaData=getCommentStickerDataUrl(sticker.id);
+          editor._stickerId=sticker.id;
+          stickerPicker?.classList.add('hidden');
+          renderAttachmentPreview();
+        }));
+      });
+
       panel.querySelectorAll('[data-comment-submit]').forEach(button=>button.addEventListener('click',()=>{
-        const input=button.parentElement?.querySelector('textarea[data-comment-input]');
-        submitComment(button.dataset.entryId,button.dataset.parentId||'',input,panel);
+        const editor=button.closest('[data-comment-editor]');
+        submitComment(button.dataset.entryId,button.dataset.parentId||'',editor,panel);
       }));
     }
 
-    async function submitComment(entryId,parentId,input,panel){
+    async function submitComment(entryId,parentId,editor,panel){
       if(!currentUser){showToast('Faça login para comentar.','info');return;}
+      const input=editor?.querySelector('textarea[data-comment-input]');
       const text=String(input?.value||'').trim().slice(0,280);
-      if(!text){input?.focus();return;}
+      const attachmentType=editor?._mediaType||'';
+      const attachmentData=editor?._mediaData||'';
+      const stickerId=editor?._stickerId||'';
+      if(!text&&!attachmentData){input?.focus();return;}
       const entry=getFeedEntryById(entryId);
       if(!entry) return;
       const commentsCol=collection(db,'artifacts',appId,'public','data','entries',entryId,'comments');
@@ -3144,6 +3211,10 @@
           userPhoto:actorPhoto,
           text,
           parentId:parentId||null,
+          entryId,
+          attachmentType,
+          attachmentData,
+          stickerId,
           createdAt:Date.now()
         });
         await updateDoc(doc(db,'artifacts',appId,'public','data','entries',entryId),{commentCount:increment(1)}).catch(()=>{});
@@ -3159,7 +3230,15 @@
         }
 
         if(input) input.value='';
+        if(editor){
+          editor._mediaType='';
+          editor._mediaData='';
+          editor._stickerId='';
+          const mediaInput=editor.querySelector('[data-comment-media-input]');
+          if(mediaInput) mediaInput.value='';
+        }
         await loadEntryComments(entryId,panel);
+        loadProfileMedia(currentUser.uid,true);
       }catch(err){
         console.error('Erro ao comentar:',err);
         showToast('Não foi possível publicar o comentário.','error');
