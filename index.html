@@ -268,6 +268,76 @@
       .social-composer-btn{width:100%;min-width:0;}
     }
 
+    /* Social composer — refinado, estilo app social */
+    .social-composer{
+      border-color:rgba(255,255,255,.08);
+      background:
+        linear-gradient(145deg,rgba(22,22,25,.96),rgba(9,9,11,.94)),
+        radial-gradient(circle at 0% 0%,rgba(57,255,20,.07),transparent 36%);
+      box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.045);
+      border-radius:20px;
+      padding:10px;
+    }
+    .social-composer-main{grid-template-columns:36px minmax(0,1fr) auto;gap:9px;}
+    .social-composer-avatar{
+      width:36px;height:36px;border-radius:50%;
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow:0 0 0 2px rgba(57,255,20,.06);
+    }
+    .social-composer-prompt{
+      display:flex;align-items:center;
+      min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.07);
+      border-radius:999px;background:rgba(255,255,255,.035);
+      color:#73737c;font-size:12px;
+      transition:border-color .18s ease,background .18s ease,color .18s ease;
+    }
+    .social-composer-prompt:hover{
+      color:#a1a1aa;
+      border-color:rgba(57,255,20,.18);
+      background:rgba(255,255,255,.045);
+    }
+    .social-composer-actions{gap:5px;}
+    .social-composer-btn{
+      height:34px;padding:0 10px;border-radius:10px;
+      border:1px solid transparent;background:transparent;color:#a1a1aa;
+      font-size:9px;letter-spacing:.08em;
+    }
+    .social-composer-btn:hover{transform:none;border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.045);color:#fff;}
+    .social-composer-btn.launch{
+      color:#39ff14;background:rgba(57,255,20,.08);
+      border-color:rgba(57,255,20,.18);
+    }
+    .social-composer-btn.launch:hover{
+      background:rgba(57,255,20,.13);
+      border-color:rgba(57,255,20,.32);
+    }
+    .social-composer-editor{margin-top:8px;}
+    .social-composer-textarea{border-radius:15px;background:#09090b;}
+    @media(max-width:639px){
+      .social-composer{padding:9px 10px;border-radius:20px;}
+      .social-composer-main{grid-template-columns:36px minmax(0,1fr);gap:9px;}
+      .social-composer-prompt{min-height:36px;padding:0 12px;}
+      .social-composer-actions{
+        grid-column:1 / -1;
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        width:100%;
+        gap:4px;
+        padding-top:7px;
+        margin-top:1px;
+        border-top:1px solid rgba(255,255,255,.055);
+      }
+      .social-composer-btn{
+        height:32px;width:100%;min-width:0;
+        border-radius:9px;
+        padding:0 8px;
+        background:transparent;
+      }
+      .social-composer-btn svg{width:14px;height:14px;}
+      .social-composer-btn.launch{background:rgba(57,255,20,.075);}
+      .app-tab-page[data-tab-page="1"] .page-inner{padding-top:122px;}
+    }
+
     .profile-action-btn { height:42px; min-width:42px; padding:0 11px; border:1px solid rgba(57,255,20,.24); border-radius:14px; background:linear-gradient(180deg,rgba(57,255,20,.07),rgba(57,255,20,.025)); color:#e5e7eb; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:'Rajdhani',sans-serif; font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
     .profile-action-btn:hover { transform:translateY(-1px); border-color:rgba(57,255,20,.65); background:rgba(57,255,20,.11); box-shadow:0 0 20px rgba(57,255,20,.12); color:#fff; }
     .profile-action-btn svg { color:#39ff14; }
