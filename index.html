@@ -4096,6 +4096,12 @@
         const isPinned=entry.id===pinnedId;
         const reactions=entry.reactions||{};
         const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
+        const likes=entry.likes||{};
+        const liked=!!currentUser&&!!likes[currentUser.uid];
+        const likeCount=Object.keys(likes).length;
+        const reactionTotal=emojis.reduce((sum,emoji)=>sum+(counts[emoji]||0),0);
+        const engagementTotal=likeCount+reactionTotal;
+        const selectedReaction=currentUser?(entry.reactions?.[currentUser.uid]||''):'';
         const body=isAchievement
           ? '<div class="mt-3 rounded-2xl border border-[#39ff14]/18 bg-gradient-to-br from-[#39ff14]/[.06] to-transparent p-3"><div class="flex items-start gap-3">'+
             (entry.achievementAsset?'<img src="'+escapeHtml(entry.achievementAsset)+'" alt="'+escapeHtml(entry.achievementName||'Conquista')+'" class="w-16 h-16 rounded-2xl object-cover border border-[#39ff14]/20 shrink-0">':'<div class="w-16 h-16 rounded-2xl bg-[#0b0b0c] flex items-center justify-center text-2xl shrink-0">🏆</div>')+
@@ -5549,7 +5555,7 @@
         const label=isRedBull?`Red Bull · ${entry.flavor||'Original'}`:(entry.flavor||'Monster');
         const sizeLabel=entry.sizeMl?` · ${entry.sizeMl} ml`:'';
         return `
-          <div class="feed-card-compact feed-entry-card bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5" style="--flavor-color:${fColor};">
+          <div class="feed-card-compact feed-entry-card bg-[#0b0b0c] border border-[#26262b] rounded-xl p-2.5" data-feed-entry-id="${escapeHtml(entry.id)}" style="--flavor-color:${fColor};">
             <div class="flex items-start gap-2.5">
               <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" data-open-profile-uid="${escapeHtml(entry.uid)}" class="w-8 h-8 rounded-full object-cover border border-[#26262b] shrink-0 cursor-pointer">
               <div class="flex-1 min-w-0">
@@ -6434,8 +6440,16 @@
                 </div>
               </div>
               ${body}
-              <div class="feed-reactions mt-3" aria-label="Reações">
-                ${emojis.map(emoji=>`<button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}" aria-label="Reagir com ${emoji}">${emoji} <span>${counts[emoji]||0}</span></button>`).join('')}
+              <div class="feed-reactions mt-3 flex flex-wrap items-center gap-2" aria-label="Ações da publicação">
+                <div class="feed-like-wrap">
+                  <button type="button" class="feed-like-btn feed-like-hold ${liked?'is-liked':''}" data-feed-like="${escapeHtml(entry.id)}" aria-label="${liked?'Descurtir':'Curtir'}">
+                    <span class="feed-like-icon">${liked?'♥':'♡'}</span><span data-like-count>${likeCount}</span>
+                  </button>
+                  <div class="feed-reaction-picker" data-reaction-picker="${escapeHtml(entry.id)}" aria-label="Escolher reação">
+                    ${emojis.map(emoji=>`<button type="button" class="feed-reaction-option ${selectedReaction===emoji?'is-selected':''}" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="${emoji}">${emoji}</button>`).join('')}
+                  </div>
+                </div>
+                ${engagementTotal?`<button type="button" class="feed-reaction-summary" data-reaction-summary="${escapeHtml(entry.id)}" aria-label="Ver quem curtiu ou reagiu"><span class="feed-reaction-summary-icons">${(likeCount?['♥']:[]).concat(emojis.filter(emoji=>(counts[emoji]||0)>0)).slice(0,4).map(icon=>`<span>${icon}</span>`).join('')}</span><span>${engagementTotal}</span></button>`:''}
               </div>
             </div>
           </div>
