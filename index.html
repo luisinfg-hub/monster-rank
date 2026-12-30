@@ -6404,6 +6404,12 @@
       container.innerHTML=posts.slice(0,12).map(entry=>{
         const reactions=entry.reactions||{};
         const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
+        const likes=entry.likes||{};
+        const liked=!!currentUser&&!!likes[currentUser.uid];
+        const likeCount=Object.keys(likes).length;
+        const reactionTotal=emojis.reduce((sum,emoji)=>sum+(counts[emoji]||0),0);
+        const engagementTotal=likeCount+reactionTotal;
+        const selectedReaction=currentUser?(entry.reactions?.[currentUser.uid]||''):'';
         const isPinned=entry.id===pinnedId;
         const isAchievement=entry.type==='achievement';
         const body=isAchievement
