@@ -3261,6 +3261,7 @@
     let profileMediaItems = [];
     let profileMediaUid = '';
     let profileMediaLoading = false;
+    let profileMediaSourceSignature = '';
 
     // =========================================================================
     // 3. UTILITÁRIOS DE INTERFACE (TOAST, MODAL, FORMATAÇÃO)
@@ -4662,8 +4663,6 @@
         const list=[];
         snapshot.forEach(d=>list.push({id:d.id,...d.data()}));
         allEntries=list;
-        profileMediaUid='';
-        profileMediaItems=[];
         renderAll();
 
         if(currentUser&&achievementSnapshotReady){
@@ -5852,10 +5851,25 @@
       if(!allEntries.length){
         profileMediaItems=[];
         profileMediaUid='';
+        profileMediaSourceSignature='';
         renderProfileMedia();
         return;
       }
-      if(!force&&profileMediaUid===uid) return;
+
+      const sourceSignature=allEntries
+        .filter(entry=>entry?.uid===uid)
+        .map(entry=>[
+          entry.id,
+          entry.createdAt||0,
+          entry.commentCount||0,
+          entry.postImage?'1':'0',
+          entry.postMediaData?'1':'0',
+          entry.postMediaStickerId||''
+        ].join(':'))
+        .sort()
+        .join('|');
+
+      if(!force&&profileMediaUid===uid&&profileMediaSourceSignature===sourceSignature) return;
 
       profileMediaLoading=true;
       const grid=document.getElementById('profile-media-grid');
@@ -5919,6 +5933,7 @@
 
         profileMediaItems=items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
         profileMediaUid=uid;
+        profileMediaSourceSignature=sourceSignature;
       }catch(err){
         console.error('Erro ao carregar mídias do perfil:',err);
         profileMediaItems=allEntries
@@ -5932,6 +5947,7 @@
             entryId:entry.id
           }));
         profileMediaUid=uid;
+        profileMediaSourceSignature=sourceSignature;
       }finally{
         profileMediaLoading=false;
         renderProfileMedia();
@@ -6397,6 +6413,7 @@
         feedHasMore = false;
         profileMediaItems = [];
         profileMediaUid = '';
+        profileMediaSourceSignature = '';
         notifications = [];
         if(unsubscribeNotifications) unsubscribeNotifications();
         document.getElementById('notifications-panel')?.classList.remove('is-open');
