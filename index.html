@@ -810,19 +810,47 @@
     }
     .login-grid-bg{background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:32px 32px;}
     /* Nova experiência de autenticação */
-    .auth-banner{position:relative;min-height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:26px 16px 42px;background:radial-gradient(circle at 12% 20%,rgba(57,255,20,.16) 0,transparent 25%),radial-gradient(circle at 90% 78%,rgba(57,255,20,.12) 0,transparent 28%),linear-gradient(145deg,#020303 0%,#070907 45%,#020302 100%);}
-    .auth-banner::before,.auth-banner::after{content:'';position:absolute;pointer-events:none;border-radius:999px;filter:blur(2px);}
-    .auth-banner::before{width:260px;height:520px;left:-130px;top:17%;background:linear-gradient(180deg,rgba(11,15,12,.95),rgba(20,25,20,.18));box-shadow:40px 80px 0 -34px rgba(57,255,20,.34),78px 160px 0 -53px rgba(57,255,20,.22);transform:rotate(-8deg);}
-    .auth-banner::after{width:260px;height:460px;right:-150px;bottom:-60px;background:linear-gradient(160deg,rgba(13,16,13,.92),rgba(57,255,20,.08));box-shadow:-40px -70px 0 -35px rgba(57,255,20,.28),-72px -120px 0 -54px rgba(57,255,20,.17);transform:rotate(22deg);}
-    .auth-bg-glow{position:absolute;border-radius:999px;pointer-events:none;filter:blur(36px);}
-    .auth-bg-glow-left{width:250px;height:250px;left:-100px;top:-80px;background:rgba(57,255,20,.12);}
-    .auth-bg-glow-right{width:330px;height:330px;right:-150px;bottom:-140px;background:rgba(57,255,20,.11);}
-    .auth-shell{position:relative;z-index:2;width:min(100%,560px);display:flex;flex-direction:column;align-items:center;}
+    .auth-banner{
+      position:relative;
+      min-height:100svh;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px 16px 34px;
+      background-color:#000;
+      background-image:url('/assets/login-bg-desktop.webp');
+      background-size:cover;
+      background-position:center;
+      background-repeat:no-repeat;
+    }
+    .auth-banner::before,.auth-banner::after,
+    .auth-bg-glow,.auth-bg-glow-left,.auth-bg-glow-right{display:none!important;}
+    .auth-shell{
+      position:relative;
+      z-index:2;
+      width:min(100%,640px);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
     .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;}
-    .auth-logo{width:min(78vw,410px);height:auto;filter:drop-shadow(0 0 22px rgba(57,255,20,.18));}
-    .auth-tagline{margin:16px 0 0;color:#d8d8db;font-size:15px;line-height:1.45;font-weight:500;text-wrap:balance;}
-    .auth-card{width:min(100%,410px);margin-top:22px;}
-    .auth-google-btn,.auth-primary-btn{width:100%;min-height:56px;border-radius:18px;font-weight:900;font-size:16px;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .18s ease;}
+    .auth-logo{
+      width:min(74vw,500px);
+      height:auto;
+      filter:drop-shadow(0 0 20px rgba(57,255,20,.16));
+    }
+    .auth-tagline{
+      margin:14px 0 0;
+      color:#e2e2e5;
+      font-size:15px;
+      line-height:1.45;
+      font-weight:500;
+      text-wrap:balance;
+      text-shadow:0 2px 12px rgba(0,0,0,.65);
+    }
+    .auth-card{width:min(100%,620px);margin-top:24px;}
+    .auth-google-btn,.auth-primary-btn{width:100%;min-height:60px;border-radius:18px;font-weight:900;font-size:16px;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .18s ease;}
     .auth-google-btn{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#111827;box-shadow:0 14px 34px rgba(0,0,0,.35);}
     .auth-google-btn:hover{transform:translateY(-1px);box-shadow:0 16px 40px rgba(0,0,0,.42);}
     .auth-google-icon{width:26px;height:26px;display:flex;align-items:center;justify-content:center;}
@@ -833,10 +861,10 @@
     .auth-form{display:grid;gap:12px;}
     .auth-field{display:grid;gap:6px;}
     .auth-field>span{color:#b9bbc1;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;}
-    .auth-input-wrap{position:relative;display:flex;align-items:center;min-height:56px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(5,7,5,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
+    .auth-input-wrap{position:relative;display:flex;align-items:center;min-height:58px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(5,7,5,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
     .auth-input-wrap:focus-within{border-color:rgba(57,255,20,.75);box-shadow:0 0 0 3px rgba(57,255,20,.07);}
     .auth-input-wrap>svg{width:22px;height:22px;margin-left:15px;color:#a7a9af;flex:0 0 auto;}
-    .auth-input-wrap input{min-width:0;flex:1;height:54px;border:0;outline:0;background:transparent;color:#fff;padding:0 14px;font-size:15px;}
+    .auth-input-wrap input{min-width:0;flex:1;height:56px;border:0;outline:0;background:transparent;color:#fff;padding:0 14px;font-size:15px;}
     .auth-input-wrap input::placeholder{color:#70727a;}
     .auth-password-toggle{border:0;background:transparent;color:#8b8d94;padding:10px 13px;cursor:pointer;}
     .auth-form-row{display:flex;justify-content:flex-end;}
@@ -850,12 +878,32 @@
     .auth-panel-subtitle{text-align:center;color:#8b8e96;font-size:12px;line-height:1.5;margin:2px 0 18px;}
     .auth-check{display:flex;align-items:flex-start;gap:9px;color:#92959d;font-size:11px;line-height:1.45;}
     .auth-check input{accent-color:#39ff14;margin-top:2px;}
-    .auth-features{display:flex;align-items:flex-start;justify-content:center;gap:18px;width:min(100%,520px);margin-top:28px;}
+    .auth-features{display:none!important;/* removido da tela de login */display:flex;align-items:flex-start;justify-content:center;gap:18px;width:min(100%,520px);margin-top:28px;}
     .auth-features>div{display:flex;flex-direction:column;align-items:center;text-align:center;color:#d7d8dc;min-width:72px;}
     .auth-feature-icon{color:#39ff14;font-size:30px;line-height:1;margin-bottom:8px;text-shadow:0 0 12px rgba(57,255,20,.22);}
     .auth-features strong{font-size:11px;line-height:1.25;font-weight:600;}
     .auth-features i{width:1px;height:52px;background:rgba(255,255,255,.18);margin-top:4px;}
-    @media(max-width:639px){.auth-banner{padding:18px 13px 28px;align-items:flex-start;}.auth-shell{padding-top:12px;}.auth-logo{width:min(84vw,360px);}.auth-tagline{font-size:13px;margin-top:10px;}.auth-card{width:min(100%,390px);margin-top:18px;}.auth-features{gap:8px;margin-top:24px;}.auth-features>div{min-width:58px;}.auth-features strong{font-size:9px;}.auth-feature-icon{font-size:24px;}.auth-features i{height:42px;}}
+    @media(max-width:639px){
+      .auth-banner{
+        min-height:100svh;
+        padding:22px 14px 30px;
+        align-items:center;
+        background-image:url('/assets/login-bg-mobile.webp');
+        background-size:cover;
+        background-position:center;
+      }
+      .auth-shell{width:min(100%,420px);}
+      .auth-logo{width:min(88vw,360px);}
+      .auth-tagline{font-size:13px;margin-top:9px;}
+      .auth-card{width:100%;margin-top:19px;}
+      .auth-google-btn,.auth-primary-btn{min-height:54px;font-size:15px;border-radius:17px;}
+      .auth-divider{margin:18px 0;font-size:14px;}
+      .auth-form{gap:10px;}
+      .auth-input-wrap{min-height:54px;border-radius:15px;}
+      .auth-input-wrap input{height:52px;font-size:15px;}
+      .auth-field>span{font-size:10px;}
+      .auth-switch{margin-top:13px;}
+    }
 
     .login-logo-wrap{box-shadow:0 0 45px rgba(57,255,20,.09),inset 0 0 28px rgba(57,255,20,.04);}
     .login-google-btn{min-height:56px;}    .login-google-btn:focus-visible{outline:2px solid #39ff14;outline-offset:3px;}
@@ -3122,12 +3170,12 @@
       <!-- Logo Monster Rank -->
       <a href="/" class="flex items-center shrink-0" aria-label="Monster Rank">
         <img
-          src="/assets/monster-rank-logo.webp"
+          src="/assets/monster-rank-logo.png"
           alt="Monster Rank"
           class="block sm:hidden h-10 w-[84px] object-contain"
         />
         <img
-          src="/assets/monster-rank-logo.webp"
+          src="/assets/monster-rank-logo.png"
           alt="Monster Rank"
           class="hidden sm:block h-10 sm:h-12 w-[170px] sm:w-[215px] object-contain object-left"
         />
@@ -3173,11 +3221,9 @@
   <main class="min-h-screen pb-24">
     <!-- Tela de Login / Cadastro -->
     <section id="auth-banner" class="auth-banner">
-      <div class="auth-bg-glow auth-bg-glow-left"></div>
-      <div class="auth-bg-glow auth-bg-glow-right"></div>
       <div class="auth-shell">
         <div class="auth-brand">
-          <img src="/assets/monster-rank-logo.webp" alt="Monster Rank" class="auth-logo">
+          <img src="/assets/monster-rank-logo.png" alt="Monster Rank" class="auth-logo">
           <p class="auth-tagline">Registre suas latas, acompanhe seu consumo,<br class="hidden sm:block"> conquiste conquistas e dispute o ranking.</p>
         </div>
 
@@ -3275,15 +3321,7 @@
           </div>
         </div>
 
-        <div class="auth-features">
-          <div><span class="auth-feature-icon">▣</span><strong>Registre<br>suas latas</strong></div>
-          <i></i>
-          <div><span class="auth-feature-icon">♛</span><strong>Conquiste<br>medalhas</strong></div>
-          <i></i>
-          <div><span class="auth-feature-icon">▥</span><strong>Acompanhe<br>estatísticas</strong></div>
-          <i></i>
-          <div><span class="auth-feature-icon">♙</span><strong>Dispute o<br>ranking</strong></div>
-        </div>
+
       </div>
       <span id="banner-year" class="sr-only">2026</span>
     </section>
