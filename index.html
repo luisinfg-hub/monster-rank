@@ -5585,7 +5585,7 @@
         const reactions=entry.reactions||{};
         const order=['🔥','😂','🤢'];
         const total=Object.values(reactions).filter(function(v){ return order.includes(v); }).length;
-        const icons=order.filter(function(emoji){ return reactions[emoji]!==undefined; });
+        const icons=order.filter(function(emoji){ return Object.values(reactions).includes(emoji); });
 
         const wrap=document.createElement('div');
         wrap.className='feed-like-wrap';
