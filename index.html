@@ -2749,6 +2749,9 @@
       }
     }
 
+    .notification-target-highlight{animation:notificationTargetPulse 900ms cubic-bezier(.2,.8,.2,1) 2;box-shadow:0 0 0 2px rgba(57,255,20,.35),0 0 28px rgba(57,255,20,.12)!important;}
+    @keyframes notificationTargetPulse{0%,100%{background-color:#0b0b0c;}45%{background-color:rgba(57,255,20,.08);}}
+
 </style>
 <script>if(location.pathname===" /".trim() && !location.search.includes("v=4")){location.replace("/?v=4");}</script>
 </head>
@@ -4953,31 +4956,111 @@
       return `<strong class="text-white">${actor}</strong> interagiu com você.`;
     }
 
+    function buildNotificationGroups(){
+      const groups=[];
+      const groupMap=new Map();
+      notifications.forEach(item=>{
+        const isEngagement=(item.type==='like'||item.type==='reaction')&&item.entryId;
+        const key=isEngagement?'engagement_'+item.entryId:'single_'+item.id;
+        if(!groupMap.has(key)){
+          const group={key,entryId:isEngagement?item.entryId:'',items:[],latest:item.createdAt||0};
+          groupMap.set(key,group);
+          groups.push(group);
+        }
+        const group=groupMap.get(key);
+        group.items.push(item);
+        group.latest=Math.max(group.latest,item.createdAt||0);
+      });
+      return groups.sort((a,b)=>b.latest-a.latest);
+    }
+
+    function notificationGroupText(group){
+      const engagementItems=group.items.filter(item=>item.type==='like'||item.type==='reaction');
+      if(engagementItems.length){
+        const unique=[]; const seen=new Set();
+        engagementItems.forEach(item=>{
+          const uid=item.actorUid||item.id;
+          if(seen.has(uid)) return;
+          seen.add(uid); unique.push(item);
+        });
+        if(unique.length===1) return '<strong class="text-white">'+escapeHtml(unique[0].actorName||'Alguém')+'</strong> reagiu à sua publicação.';
+        if(unique.length===2) return '<strong class="text-white">'+escapeHtml(unique[0].actorName||'Alguém')+'</strong> e <strong class="text-white">'+escapeHtml(unique[1].actorName||'alguém')+'</strong> reagiram à sua publicação.';
+        return '<strong class="text-white">'+escapeHtml(unique[0].actorName||'Alguém')+'</strong> e outras <strong class="text-white">'+(unique.length-1)+'</strong> pessoas reagiram à sua publicação.';
+      }
+      return notificationText(group.items[0]);
+    }
+
+    async function markNotificationGroupRead(items){
+      const unreadItems=items.filter(item=>!item.read);
+      if(!unreadItems.length) return;
+      try{
+        await Promise.all(unreadItems.map(item=>{
+          const ref=doc(db,'artifacts',appId,'public','data','notifications',item.id);
+          return updateDoc(ref,{read:true,readAt:Date.now()});
+        }));
+      }catch(err){ console.error('Erro ao marcar grupo de notificações:',err); }
+    }
+
+    async function openNotificationTarget(entryId){
+      if(!entryId) return;
+      const entry=allEntries.find(item=>item.id===entryId);
+      if(entry?.year&&String(entry.year)!==String(selectedYear)){
+        selectedYear=String(entry.year);
+        const selector=document.getElementById('year-selector');
+        if(selector) selector.value=selectedYear;
+      }
+      window.__activateAppTab?.(1);
+      resetFeedPagination({render:true});
+      await loadFeedPage({reset:true});
+      let target=document.querySelector('[data-feed-entry-id="'+CSS.escape(entryId)+'"]');
+      let safety=0;
+      while(!target&&feedHasMore&&safety<20){
+        safety++;
+        await loadFeedPage();
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        target=document.querySelector('[data-feed-entry-id="'+CSS.escape(entryId)+'"]');
+      }
+      if(!target){ showToast('Essa publicação não está mais disponível no feed.','info'); return; }
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      target.scrollIntoView({behavior:'smooth',block:'center'});
+      target.classList.remove('notification-target-highlight');
+      void target.offsetWidth;
+      target.classList.add('notification-target-highlight');
+      setTimeout(()=>target.classList.remove('notification-target-highlight'),2200);
+    }
+
     function renderNotifications(){
       const list=document.getElementById('notifications-list');
       if(!list) return;
-      if(!notifications.length){
+      const groups=buildNotificationGroups();
+      if(!groups.length){
         list.innerHTML='<div class="notification-empty">Nenhuma notificação por enquanto. Quando alguém interagir com você, aparece aqui.</div>';
         return;
       }
-      list.innerHTML=notifications.slice(0,50).map(item=>`
-        <button type="button" class="notification-item w-full text-left ${item.read?'':'unread'}" data-notification-entry="${escapeHtml(item.entryId||'')}">
-          ${item.read?'<span class="w-[7px] shrink-0"></span>':'<span class="notification-dot"></span>'}
-          <img src="${escapeHtml(item.actorPhoto||getAvatarFallback(item.actorName||'A'))}" onerror="this.src='${getAvatarFallback(item.actorName||'A')}'" alt="" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
-          <span class="min-w-0 flex-1">
-            <span class="block text-xs leading-5 text-gray-300">${notificationText(item)}</span>
-            <span class="block text-[9px] text-gray-600 mt-1">${escapeHtml(formatRelativeDate(item))}</span>
-          </span>
-        </button>
-      `).join('');
-
-      list.querySelectorAll('[data-notification-entry]').forEach(btn=>btn.addEventListener('click',()=>{
-        notificationsPanelOpen=false;
-        document.getElementById('notifications-panel')?.classList.remove('is-open');
-        window.__activateAppTab?.(1);
-      }));
+      list.innerHTML=groups.slice(0,50).map(group=>{
+        const unread=group.items.some(item=>!item.read);
+        const first=group.items[0]||{};
+        const avatar=first.actorPhoto||getAvatarFallback(first.actorName||'A');
+        return '<button type="button" class="notification-item w-full text-left '+(unread?'unread':'')+'" data-notification-group-key="'+escapeHtml(group.key)+'">'+
+          (unread?'<span class="notification-dot"></span>':'<span class="w-[7px] shrink-0"></span>')+
+          '<img src="'+escapeHtml(avatar)+'" onerror="this.src=\''+getAvatarFallback(first.actorName||'A')+'\'" alt="" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">'+
+          '<span class="min-w-0 flex-1"><span class="block text-xs leading-5 text-gray-300">'+notificationGroupText(group)+'</span><span class="block text-[9px] text-gray-600 mt-1">'+escapeHtml(formatRelativeDate(first))+'</span></span></button>';
+      }).join('');
+      list.querySelectorAll('[data-notification-group-key]').forEach((btn,index)=>{
+        const group=groups[index];
+        btn.addEventListener('click',async()=>{
+          await markNotificationGroupRead(group.items);
+          notifications=notifications.map(item=>group.items.some(groupItem=>groupItem.id===item.id)?{...item,read:true,readAt:Date.now()}:item);
+          updateNotificationsBadge();
+          renderNotifications();
+          notificationsPanelOpen=false;
+          document.getElementById('notifications-panel')?.classList.remove('is-open');
+          if(group.entryId) await openNotificationTarget(group.entryId);
+          else if(group.items[0]?.entryId) await openNotificationTarget(group.items[0].entryId);
+          else window.__activateAppTab?.(1);
+        });
+      });
     }
-
     async function markAllNotificationsRead(){
       if(!currentUser) return;
       const unread=notifications.filter(item=>!item.read);
