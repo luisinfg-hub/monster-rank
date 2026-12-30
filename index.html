@@ -2786,6 +2786,19 @@
       .single-post-view-header{height:60px;}
     }
 
+    .ranking-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;}
+    .ranking-kpi-strip-top{width:min(720px,65%);min-height:54px;padding:8px 10px;border:1px solid rgba(255,255,255,.06);border-radius:16px;background:rgba(255,255,255,.015);}
+    .ranking-kpi-strip-top .ranking-kpi{padding:0 10px;}
+    .ranking-kpi-strip-top .ranking-kpi-value{margin-top:4px;font-size:20px;}
+    .ranking-kpi-strip-top .ranking-kpi-flavor-value{font-size:18px;}
+    @media(max-width:639px){
+      .ranking-page-heading{align-items:flex-start;flex-direction:column;gap:9px;}
+      .ranking-kpi-strip-top{width:100%;min-height:58px;padding:8px 5px;border-radius:14px;}
+      .ranking-kpi-strip-top .ranking-kpi{padding:0 7px;}
+      .ranking-kpi-strip-top .ranking-kpi-value{font-size:18px;}
+      .ranking-kpi-strip-top .ranking-kpi-flavor-value{font-size:16px;}
+    }
+
 </style>
 <script>if(location.pathname===" /".trim() && !location.search.includes("v=4")){location.replace("/?v=4");}</script>
 </head>
@@ -3134,8 +3147,24 @@
         <!-- ABA 1 — RANKING -->
         <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="0" aria-label="Ranking">
           <div class="page-inner max-w-6xl mx-auto space-y-4 sm:space-y-5">
-            <div class="page-heading">
-              <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
+            <div class="page-heading ranking-page-heading">
+              <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white shrink-0">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
+              <div class="ranking-kpi-strip ranking-kpi-strip-top" aria-label="Resumo do ranking">
+                <div class="ranking-kpi">
+                  <span class="ranking-kpi-label">Litros</span>
+                  <strong class="ranking-kpi-value"><span id="stat-total-liters">0,0</span> <span class="ranking-kpi-unit">L</span></strong>
+                </div>
+                <div class="ranking-kpi-sep"></div>
+                <div class="ranking-kpi ranking-kpi-flavor">
+                  <span class="ranking-kpi-label">Sabor mais bebido</span>
+                  <strong id="stat-top-flavor" class="ranking-kpi-value ranking-kpi-flavor-value">—</strong>
+                </div>
+                <div class="ranking-kpi-sep"></div>
+                <div class="ranking-kpi">
+                  <span class="ranking-kpi-label">Latas</span>
+                  <strong id="stat-total-cans" class="ranking-kpi-value">0</strong>
+                </div>
+              </div>
             </div>
 
             <section class="social-composer" data-social-composer>
@@ -3158,24 +3187,6 @@
   </div>
   <div class="social-composer-photo" data-social-photo-preview></div>
 </section>
-
-            <!-- Estatísticas gerais -->
-            <section class="ranking-kpi-strip" aria-label="Estatísticas do ranking">
-              <div class="ranking-kpi">
-                <span class="ranking-kpi-label">Litros</span>
-                <strong class="ranking-kpi-value"><span id="stat-total-liters">0,0</span> <span class="ranking-kpi-unit">L</span></strong>
-              </div>
-              <div class="ranking-kpi-sep"></div>
-              <div class="ranking-kpi ranking-kpi-flavor">
-                <span class="ranking-kpi-label">Sabor mais bebido</span>
-                <strong id="stat-top-flavor" class="ranking-kpi-value ranking-kpi-flavor-value">—</strong>
-              </div>
-              <div class="ranking-kpi-sep"></div>
-              <div class="ranking-kpi">
-                <span class="ranking-kpi-label">Latas</span>
-                <strong id="stat-total-cans" class="ranking-kpi-value">0</strong>
-              </div>
-            </section>
 
             <!-- Pódio -->
             <section class="glass-panel p-4 sm:p-6">
@@ -5944,8 +5955,8 @@
       document.getElementById('stat-total-cans').textContent = totalCans;
       document.getElementById('stat-total-liters').textContent = totalLiters;
       document.getElementById('stat-top-flavor').textContent = topFlavorEntry ? topFlavorEntry[0] : '—';
-      document.getElementById('participants-count').textContent =
-        `${ranking.length} ${ranking.length === 1 ? 'competidor' : 'competidores'}`;
+      const participantsCountEl=document.getElementById('participants-count');
+      if(participantsCountEl) participantsCountEl.textContent=`${ranking.length} ${ranking.length === 1 ? 'competidor' : 'competidores'}`;
 
       // Atualizar dados do card do usuário logado
       if (currentUser) {
@@ -5961,7 +5972,6 @@
         document.getElementById('profile-stat-spent').textContent = formatBRL(personalStats.spent);
         document.getElementById('profile-stat-achievements').textContent = `${achievementCount}/38`;
         renderProfilePosts();
-        loadProfileMedia(currentUser.uid);
       }
 
       renderPodium(ranking);
@@ -6710,6 +6720,7 @@
       const activate=(index)=>{
         const next=Math.max(0,Math.min(pages.length-1,index));
         setActiveState(next);
+        if(next===2&&currentUser) loadProfileMedia(currentUser.uid);
 
         if(isMobile()){
           window.scrollTo({top:0,behavior:'smooth'});
