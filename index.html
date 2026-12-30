@@ -835,8 +835,51 @@
       justify-content:center;
     }
     .auth-banner.signup-mode .auth-shell{
-      padding-top:12px;
-      padding-bottom:28px;
+      padding-top:4px;
+      padding-bottom:18px;
+    }
+    .auth-banner.signup-mode .auth-logo{
+      width:min(62vw,380px);
+    }
+    .auth-banner.signup-mode .auth-tagline{
+      margin-top:7px;
+      font-size:13px;
+      line-height:1.3;
+    }
+    .auth-banner.signup-mode .auth-card{
+      margin-top:12px;
+    }
+    .auth-banner.signup-mode .auth-panel-title{
+      font-size:25px;
+      line-height:1;
+    }
+    .auth-banner.signup-mode .auth-panel-subtitle{
+      margin:2px 0 10px;
+      font-size:11px;
+    }
+    .auth-banner.signup-mode .auth-form{
+      gap:8px;
+    }
+    .auth-banner.signup-mode .auth-signup-grid{
+      gap:8px;
+    }
+    .auth-banner.signup-mode .auth-input-wrap{
+      min-height:50px;
+      border-radius:14px;
+    }
+    .auth-banner.signup-mode .auth-input-wrap input{
+      height:48px;
+      font-size:14px;
+    }
+    .auth-banner.signup-mode .auth-captcha-wrap{
+      min-height:72px;
+      margin-top:0;
+    }
+    .auth-banner.signup-mode .auth-primary-btn{
+      min-height:52px;
+    }
+    .auth-banner.signup-mode .auth-switch{
+      margin-top:9px;
     }
     .auth-banner.signup-mode::-webkit-scrollbar{width:0;height:0;}
     .auth-banner::before,.auth-banner::after,
@@ -5543,26 +5586,21 @@
       try {
         await authPersistenceReady;
 
-        // Se Authentication estiver com App Check em enforcement,
-        // garante um token fresco antes do OAuth do Google.
-        if(appCheck){
-          try{
-            await getToken(appCheck,true);
-          }catch(appCheckErr){
-            console.error('Falha ao preparar App Check para o Google:',appCheckErr);
-            if(String(appCheckErr?.code||'').includes('app-check')){
-              showToast('A proteção do Google ainda não foi validada. Recarregue a página e tente novamente.','error');
-              return;
-            }
-          }
-        }
-
+        // Não bloqueia o OAuth antes de abrir o Google.
+        // O SDK do Firebase anexa o App Check quando ele estiver pronto.
+        // Fazer um getToken() obrigatório aqui criava um falso bloqueio no login.
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
         await saveUserProfile(user);
         showToast(`Bem-vindo, ${user.displayName || 'Competidor'}!`, 'success');
       } catch (err) {
         console.error('Erro no login Google:', err);
+
+        const appCheckCode=String(err?.code||'');
+        if(appCheckCode.includes('app-check-token-is-invalid') || appCheckCode.includes('app-check-token-is-missing')){
+          showToast('A proteção anti-robô do Google não foi validada. Atualize a página e tente novamente.','error');
+          return;
+        }
 
         // Se o navegador bloquear a janela pop-up, tenta automaticamente
         // o fluxo por redirecionamento, que não depende de uma nova janela.
