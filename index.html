@@ -3621,6 +3621,7 @@
       browserLocalPersistence,
       GoogleAuthProvider,
       EmailAuthProvider,
+      fetchSignInMethodsForEmail,
       linkWithCredential,
       signInWithPopup,
       signInWithRedirect,
@@ -3636,7 +3637,8 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       initializeAppCheck,
-      ReCaptchaEnterpriseProvider
+      ReCaptchaEnterpriseProvider,
+      getToken
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
     import {
       getFirestore,
@@ -3676,7 +3678,7 @@
 
     // Proteção anti-bot: reCAPTCHA Enterprise via Firebase App Check.
     // A chave é pública e deve ser cadastrada no Firebase/Google Cloud.
-    const RECAPTCHA_ENTERPRISE_SITE_KEY = '';
+    const RECAPTCHA_ENTERPRISE_SITE_KEY = ''; // Cole aqui a chave Web score-based do reCAPTCHA Enterprise
     let appCheck = null;
     if (RECAPTCHA_ENTERPRISE_SITE_KEY) {
       try {
@@ -5035,16 +5037,67 @@
         'auth/provider-already-linked':'Esse método de login já está conectado à conta.',
         'auth/credential-already-in-use':'Esse acesso já está conectado a outra conta.',
         'auth/user-not-found':'Não encontrei uma conta com esse e-mail.',
-        'auth/email-already-in-use':'Esse e-mail já está cadastrado.',
+        'auth/email-already-in-use':'Esse e-mail já está cadastrado. Entre na sua conta ou use outro e-mail.',
         'auth/weak-password':'Escolha uma senha mais forte.',
-        'auth/password-does-not-meet-requirements':'A senha não atende aos requisitos.',
         'auth/too-many-requests':'Muitas tentativas. Tente novamente em alguns instantes.',
+        'app-check-missing':'A proteção anti-robô ainda não foi configurada. O cadastro foi bloqueado por segurança.',
+        'auth/password-does-not-meet-requirements':'A senha não atende aos requisitos.',
         'auth/network-request-failed':'Falha de conexão. Verifique a internet.',
         'auth/operation-not-allowed':'O login por e-mail ainda não foi ativado no Firebase.',
         'permission-denied':'Não foi possível verificar o @usuário agora. Tente novamente.',
         'failed-precondition':'O Firebase recusou esta operação. Verifique a configuração do projeto.'
       };
       return map[code]||'Não foi possível concluir a operação. Tente novamente.';
+    }
+
+    async function requireAppCheckForSignup(){
+      if(!appCheck) {
+        const error=new Error('App Check não configurado');
+        error.code='app-check-missing';
+        throw error;
+      }
+      try{
+        await getToken(appCheck,true);
+        return true;
+      }catch(err){
+        console.error('Falha na validação anti-robô/App Check:',err);
+        const error=new Error('Falha na validação anti-robô');
+        error.code='app-check-invalid';
+        throw error;
+      }
+    }
+
+    function getEmailLocalPart(email=''){
+      return String(email||'').trim().toLowerCase().split('@')[0]||'';
+    }
+
+    function isUsernameTooCloseToEmail(username,email){
+      const normalizedUser=normalizeUsername(username);
+      const normalizedEmail=normalizeUsername(email);
+      const normalizedLocal=normalizeUsername(getEmailLocalPart(email));
+      return normalizedUser===normalizedEmail || (normalizedLocal.length>=3 && normalizedUser===normalizedLocal);
+    }
+
+    async function validateSignupIdentity(email,username){
+      if(isUsernameTooCloseToEmail(username,email)){
+        const error=new Error('O @usuário não pode ser igual ao e-mail.');
+        error.code='username-equals-email';
+        throw error;
+      }
+
+      // Checagem antecipada do e-mail quando a proteção de enumeração estiver
+      // desativada. Com enumeração ativada, o Firebase pode retornar [] de propósito.
+      try{
+        const methods=await fetchSignInMethodsForEmail(auth,email);
+        if(Array.isArray(methods) && methods.length){
+          const error=new Error('E-mail já cadastrado');
+          error.code='auth/email-already-in-use';
+          throw error;
+        }
+      }catch(err){
+        if(err?.code==='auth/email-already-in-use') throw err;
+        // Não interrompe o cadastro se o Firebase estiver usando Email Enumeration Protection.
+      }
     }
 
     const PENDING_GOOGLE_CREDENTIAL_KEY = 'monster-rank-pending-google-credential-v1';
@@ -5136,7 +5189,7 @@
       const name=document.getElementById('signup-name')?.value.trim();
       const username=normalizeUsername(document.getElementById('signup-username')?.value||'');
       const birthDate=document.getElementById('signup-birthdate')?.value||'';
-      const email=document.getElementById('signup-email')?.value.trim();
+      const email=document.getElementById('signup-email')?.value.trim().toLowerCase();
       const password=document.getElementById('signup-password')?.value||'';
       const confirm=document.getElementById('signup-password-confirm')?.value||'';
       const terms=document.getElementById('signup-terms')?.checked;
@@ -5148,6 +5201,16 @@
       }
       if(username.length<3){
         showToast('O @usuário precisa ter pelo menos 3 caracteres.','error');
+        document.getElementById('signup-username')?.focus();
+        return;
+      }
+      if(!/^[a-z0-9._]{3,24}$/.test(username)){
+        showToast('O @usuário só pode ter letras, números, ponto e _.','error');
+        document.getElementById('signup-username')?.focus();
+        return;
+      }
+      if(isUsernameTooCloseToEmail(username,email)){
+        showToast('O @usuário não pode ser igual ao e-mail ou à parte antes do @. Escolha outro.','error');
         document.getElementById('signup-username')?.focus();
         return;
       }
@@ -5171,9 +5234,24 @@
       }
 
       let createdUser=null;
+      let createdNewAuthUser=false;
       try{
-        setAuthButtonBusy(button,true,'Criando…');
+        setAuthButtonBusy(button,true,'Validando…');
         await authPersistenceReady;
+        await validateSignupIdentity(email,username);
+
+        setAuthButtonBusy(button,true,'Verificando segurança…');
+        await requireAppCheckForSignup();
+
+        setAuthButtonBusy(button,true,'Verificando @…');
+        const availableBeforeCreate=await isUsernameAvailable(username);
+        if(!availableBeforeCreate){
+          showToast('@'+username+' já está em uso. Escolha outro. Nenhuma conta foi criada.','error');
+          document.getElementById('signup-username')?.focus();
+          return;
+        }
+
+        setAuthButtonBusy(button,true,'Criando…');
 
         // Se o usuário já estiver autenticado com Google e estiver
         // adicionando senha ao mesmo e-mail, vinculamos a senha à conta existente.
@@ -5185,38 +5263,36 @@
           );
           credential={user:linked.user};
         }else{
-          // Criamos a conta normalmente. Com "Uma conta por e-mail" ativo
-          // no Firebase, o mesmo e-mail não poderá virar outra conta.
+          // "Uma conta por e-mail" impede duas identidades para o mesmo endereço.
           credential=await createUserWithEmailAndPassword(auth,email,password);
+          createdNewAuthUser=true;
         }
         createdUser=credential.user;
-        createdUser=credential.user;
-
-        setAuthButtonBusy(button,true,'Verificando @…');
-        const available=await isUsernameAvailable(username);
-        if(!available){
-          try{ await deleteUser(createdUser); }catch(cleanupErr){ console.warn('Não foi possível remover o cadastro duplicado:',cleanupErr); }
-          showToast('@'+username+' já está em uso. Escolha outro.','error');
-          document.getElementById('signup-username')?.focus();
-          return;
-        }
 
         setAuthButtonBusy(button,true,'Finalizando…');
         await updateProfile(createdUser,{displayName:name});
-        await saveUserProfile(createdUser,{displayName:name,username,birthDate});
+        await saveUserProfile(createdUser,{displayName:name,username,birthDate},{strict:true});
+
         try{
           await sendEmailVerification(createdUser);
         }catch(verificationErr){
           console.warn('Não foi possível enviar verificação de e-mail:',verificationErr);
         }
+
         showToast('Conta criada! Bem-vindo ao Monster Rank.','success');
       }catch(err){
         console.error('Erro no cadastro:',err);
-        if(createdUser && auth.currentUser?.uid===createdUser.uid){
+        if(createdNewAuthUser && createdUser && auth.currentUser?.uid===createdUser.uid){
           try{ await deleteUser(createdUser); }catch(cleanupErr){ console.warn('Falha ao limpar usuário após erro:',cleanupErr); }
         }
-        if(err?.code==='permission-denied'){
-          showToast('Não foi possível verificar o @usuário. Tente novamente.','error');
+        if(err?.code==='permission-denied' || err?.code==='failed-precondition'){
+          showToast('Não foi possível validar o @usuário agora. Tente novamente.','error');
+        }else if(err?.code==='username-equals-email'){
+          showToast('O @usuário não pode ser igual ao e-mail ou à parte antes do @.','error');
+        }else if(err?.code==='app-check-missing'){
+          showToast('Proteção anti-robô ainda não configurada. O cadastro foi bloqueado por segurança.','error');
+        }else if(err?.code==='app-check-invalid'){
+          showToast('Não foi possível confirmar que a solicitação é legítima. Tente novamente.','error');
         }else{
           showToast(authErrorMessage(err?.code),'error');
         }
@@ -5298,7 +5374,7 @@
       }
     }
 
-    async function saveUserProfile(user, overrides = {}) {
+    async function saveUserProfile(user, overrides = {}, options = {}) {
       if (!user) return;
       try {
         const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', user.uid);
@@ -5314,8 +5390,11 @@
           birthDate: overrides.birthDate ?? existing.birthDate ?? '',
           updatedAt: Date.now()
         }, { merge: true });
+        return true;
       } catch (err) {
         console.error('Erro ao salvar perfil:', err);
+        if(options.strict) throw err;
+        return false;
       }
     }
 
