@@ -5157,6 +5157,7 @@
           email: user.email || existing.email || '',
           photoURL: overrides.photoURL ?? existing.photoURL ?? user.photoURL ?? '',
           bio: overrides.bio ?? existing.bio ?? '',
+          birthDate: overrides.birthDate ?? existing.birthDate ?? '',
           updatedAt: Date.now()
         }, { merge: true });
       } catch (err) {
@@ -7153,6 +7154,9 @@
     // =========================================================================
     // 8. EVENTOS E INICIALIZAÇÃO
     // =========================================================================
+    const birthdateInput=document.getElementById('signup-birthdate');
+    if(birthdateInput) birthdateInput.max=new Date().toISOString().slice(0,10);
+
     document.getElementById('google-login-btn')?.addEventListener('click', handleGoogleLogin);
     document.getElementById('email-login-form')?.addEventListener('submit',(event)=>{event.preventDefault();handleEmailLogin();});
     document.getElementById('email-signup-form')?.addEventListener('submit',(event)=>{event.preventDefault();handleEmailSignup();});
