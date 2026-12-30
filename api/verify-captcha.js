@@ -56,24 +56,38 @@ module.exports = async function handler(req, res) {
 
     const tokenProperties = assessment?.tokenProperties || {};
     const hostname = String(tokenProperties.hostname || '').toLowerCase();
+    const requestHost = String(
+      req.headers['x-forwarded-host'] ||
+      req.headers.host ||
+      ''
+    ).split(',')[0].trim().split(':')[0].toLowerCase();
 
+    // O token precisa ser válido e vir do domínio que está servindo a aplicação.
+    // Mantemos os aliases oficiais como fallback para evitar quebrar previews/aliases
+    // antigos, mas não aceitamos um hostname arbitrário.
     const allowedHosts = new Set([
       'monster-rank-two.vercel.app',
       'monster-rank-luisin2.vercel.app'
     ]);
-
-    const hostValid = allowedHosts.has(hostname);
+    const hostValid = allowedHosts.has(hostname) || (
+      Boolean(requestHost) &&
+      hostname === requestHost &&
+      hostname.endsWith('.vercel.app')
+    );
     const valid = tokenProperties.valid === true;
 
     if (!valid || !hostValid) {
+      const reason = String(tokenProperties.invalidReason || '');
       console.warn('reCAPTCHA rejected:', {
         valid,
         hostname,
-        invalidReason: tokenProperties.invalidReason || ''
+        requestHost,
+        invalidReason: reason
       });
       return res.status(403).json({
         success: false,
-        error: 'recaptcha_rejected'
+        error: 'recaptcha_rejected',
+        reason: reason || (!hostValid ? 'hostname_mismatch' : 'invalid_token')
       });
     }
 
