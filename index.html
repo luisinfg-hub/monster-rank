@@ -2798,7 +2798,7 @@
       background:transparent;
       color:#f4f4f5;
       font-family:'Rajdhani',sans-serif;
-      font-size:22px;
+      font-size:25px;
       font-weight:800;
       letter-spacing:.02em;
       line-height:1;
@@ -2809,7 +2809,10 @@
       cursor:default;
       transition:color .2s cubic-bezier(.2,.8,.2,1),opacity .2s ease;
     }
-    .header-page-context span{color:#39ff14;}
+    .header-page-context > #header-page-context-label{display:inline-flex;align-items:center;min-width:0;}
+    .header-page-context > #header-page-context-label > span{color:#39ff14;}
+    .header-page-context-chevron{width:18px;height:18px;flex:0 0 auto;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s ease;}
+    .header-page-context.is-open .header-page-context-chevron{transform:rotate(180deg);}
     .header-page-context.is-clickable{cursor:pointer;}
     .header-page-context.is-clickable:hover{color:#fff;}
     .header-page-context.is-open{color:#39ff14;}
@@ -2838,7 +2841,7 @@
     .profile-settings-logout:active{transform:translateY(1px);}
     .profile-settings-logout svg{width:17px;height:17px;}
     @media(max-width:639px){
-      .header-page-context{margin-left:4px;font-size:18px;}
+      .header-page-context{margin-left:4px;font-size:20px;}
     }
 
 
@@ -3082,7 +3085,12 @@
         />
       </a>
 
-      <button id="header-page-context" type="button" class="header-page-context" aria-live="polite" aria-label="Abrir opções do meu perfil" aria-expanded="false">Ranking <span>2026</span></button>
+      <button id="header-page-context" type="button" class="header-page-context" aria-live="polite" aria-label="Abrir opções do meu perfil" aria-expanded="false">
+        <span id="header-page-context-label">Ranking <span>2026</span></span>
+        <svg id="header-page-context-chevron" class="header-page-context-chevron hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
 
       <!-- Controles do Cabeçalho -->
       <div class="flex items-center gap-2 sm:gap-3 ml-auto">
@@ -3164,22 +3172,7 @@
         <!-- ABA 1 — RANKING -->
         <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="0" aria-label="Ranking">
           <div class="page-inner max-w-6xl mx-auto space-y-4 sm:space-y-5">
-            <section class="ranking-kpi-strip" aria-label="Estatísticas do ranking">
-              <div class="ranking-kpi">
-                <span class="ranking-kpi-label">Litros</span>
-                <strong class="ranking-kpi-value"><span id="stat-total-liters">0,0</span> <span class="ranking-kpi-unit">L</span></strong>
-              </div>
-              <div class="ranking-kpi-sep"></div>
-              <div class="ranking-kpi ranking-kpi-flavor">
-                <span class="ranking-kpi-label">Sabor mais bebido</span>
-                <strong id="stat-top-flavor" class="ranking-kpi-value ranking-kpi-flavor-value">—</strong>
-              </div>
-              <div class="ranking-kpi-sep"></div>
-              <div class="ranking-kpi">
-                <span class="ranking-kpi-label">Latas</span>
-                <strong id="stat-total-cans" class="ranking-kpi-value">0</strong>
-              </div>
-            </section>
+
 
             <section class="social-composer" data-social-composer>
   <div class="social-composer-main">
@@ -3201,6 +3194,23 @@
   </div>
   <div class="social-composer-photo" data-social-photo-preview></div>
 </section>
+
+            <section class="ranking-kpi-strip" aria-label="Estatísticas do ranking">
+              <div class="ranking-kpi">
+                <span class="ranking-kpi-label">Litros</span>
+                <strong class="ranking-kpi-value"><span id="stat-total-liters">0,0</span> <span class="ranking-kpi-unit">L</span></strong>
+              </div>
+              <div class="ranking-kpi-sep"></div>
+              <div class="ranking-kpi ranking-kpi-flavor">
+                <span class="ranking-kpi-label">Sabor mais bebido</span>
+                <strong id="stat-top-flavor" class="ranking-kpi-value ranking-kpi-flavor-value">—</strong>
+              </div>
+              <div class="ranking-kpi-sep"></div>
+              <div class="ranking-kpi">
+                <span class="ranking-kpi-label">Latas</span>
+                <strong id="stat-total-cans" class="ranking-kpi-value">0</strong>
+              </div>
+            </section>
 
             <!-- Pódio -->
             <section class="glass-panel p-4 sm:p-6">
@@ -6680,21 +6690,24 @@
 
     function updateHeaderPageContext(index){
       const el=document.getElementById('header-page-context');
-      if(!el) return;
+      const label=document.getElementById('header-page-context-label');
+      const chevron=document.getElementById('header-page-context-chevron');
+      if(!el||!label) return;
       if(index===0){
-        el.innerHTML='Ranking <span>'+escapeHtml(selectedYear||'2026')+'</span>';
+        label.innerHTML='Ranking <span>'+escapeHtml(selectedYear||'2026')+'</span>';
       }else if(index===1){
-        el.textContent='Feed';
+        label.textContent='Feed';
       }else{
-        el.textContent='Meu perfil';
+        label.textContent='Meu perfil';
       }
       const clickable=index===2;
       el.disabled=!clickable;
       el.classList.toggle('is-clickable',clickable);
+      chevron?.classList.toggle('hidden',!clickable);
       const open=document.querySelector('.profile-page-inner')?.classList.contains('profile-settings-mode');
       el.classList.toggle('is-open',clickable&&!!open);
       el.setAttribute('aria-expanded',clickable&&open?'true':'false');
-      el.setAttribute('aria-label',clickable ? 'Abrir ou fechar opções do meu perfil' : el.textContent);
+      el.setAttribute('aria-label',clickable ? 'Abrir ou fechar opções do meu perfil' : label.textContent);
     }
 
     function initAppTabs(){
