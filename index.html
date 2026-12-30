@@ -5052,9 +5052,11 @@
 
     async function requireAppCheckForSignup(){
       if(!appCheck) {
-        const error=new Error('App Check não configurado');
-        error.code='app-check-missing';
-        throw error;
+        // O fluxo continua enquanto a chave ainda não foi cadastrada.
+        // Assim o deploy não quebra o cadastro existente; a proteção passa a
+        // ser obrigatória assim que RECAPTCHA_ENTERPRISE_SITE_KEY for preenchida
+        // e o App Check for imposto no Firebase.
+        return false;
       }
       try{
         await getToken(appCheck,true);
@@ -5243,14 +5245,6 @@
         setAuthButtonBusy(button,true,'Verificando segurança…');
         await requireAppCheckForSignup();
 
-        setAuthButtonBusy(button,true,'Verificando @…');
-        const availableBeforeCreate=await isUsernameAvailable(username);
-        if(!availableBeforeCreate){
-          showToast('@'+username+' já está em uso. Escolha outro. Nenhuma conta foi criada.','error');
-          document.getElementById('signup-username')?.focus();
-          return;
-        }
-
         setAuthButtonBusy(button,true,'Criando…');
 
         // Se o usuário já estiver autenticado com Google e estiver
@@ -5268,6 +5262,17 @@
           createdNewAuthUser=true;
         }
         createdUser=credential.user;
+
+        setAuthButtonBusy(button,true,'Verificando @…');
+        const available=await isUsernameAvailable(username);
+        if(!available){
+          if(createdNewAuthUser && auth.currentUser?.uid===createdUser.uid){
+            try{ await deleteUser(createdUser); }catch(cleanupErr){ console.warn('Falha ao desfazer cadastro com @ em uso:',cleanupErr); }
+          }
+          showToast('@'+username+' já está em uso. O cadastro foi cancelado e nenhuma conta nova ficou criada.','error');
+          document.getElementById('signup-username')?.focus();
+          return;
+        }
 
         setAuthButtonBusy(button,true,'Finalizando…');
         await updateProfile(createdUser,{displayName:name});
@@ -5290,7 +5295,7 @@
         }else if(err?.code==='username-equals-email'){
           showToast('O @usuário não pode ser igual ao e-mail ou à parte antes do @.','error');
         }else if(err?.code==='app-check-missing'){
-          showToast('Proteção anti-robô ainda não configurada. O cadastro foi bloqueado por segurança.','error');
+          showToast('Proteção anti-robô ainda não configurada.','error');
         }else if(err?.code==='app-check-invalid'){
           showToast('Não foi possível confirmar que a solicitação é legítima. Tente novamente.','error');
         }else{
