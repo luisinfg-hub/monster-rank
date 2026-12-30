@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=explicit"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -877,6 +878,11 @@
     .auth-input-wrap input::placeholder{color:#70727a;}
     .auth-password-toggle{border:0;background:transparent;color:#8b8d94;padding:10px 13px;cursor:pointer;}
     .auth-username-status{min-height:15px;padding:0 4px;font-size:10px;line-height:1.35;color:#8b8e96;transition:color .18s ease,opacity .18s ease;}
+    .auth-captcha-wrap{margin-top:2px;display:flex;justify-content:center;min-height:78px;}
+    .auth-captcha-status{font-size:10px;line-height:1.35;color:#8b8e96;text-align:center;margin-top:4px;min-height:15px;}
+    .auth-captcha-status.ok{color:#39ff14;}
+    .auth-captcha-status.error{color:#ff6b6b;}
+
     .auth-username-status.ok{color:#39ff14;}
     .auth-username-status.error{color:#ff6b6b;}
     .auth-username-status.checking{color:#a1a1aa;}
@@ -3355,6 +3361,13 @@
                 <span>Li e aceito os termos de uso e a política de privacidade.</span>
               </label>
 
+              <div class="auth-captcha-wrap" aria-label="Verificação de segurança">
+                <div>
+                  <div id="signup-captcha-widget"></div>
+                  <div id="signup-captcha-status" class="auth-captcha-status" aria-live="polite"></div>
+                </div>
+              </div>
+
               <button id="email-signup-btn" type="submit" class="auth-primary-btn">Criar conta</button>
             </form>
 
@@ -5034,6 +5047,7 @@
         window.setTimeout(()=>{
           banner?.scrollTo({top:0,behavior:'auto'});
           document.getElementById('signup-username-status')?.replaceChildren();
+          initSignupCaptcha();
         },0);
       }
       window.setTimeout(()=>document.getElementById(isSignup?'signup-name':'login-email')?.focus(),60);
@@ -5151,24 +5165,112 @@
       setSignupUsernameStatus('Verificando…','checking');
 
       signupUsernameCheckTimer=setTimeout(async()=>{
-        // A consulta real de disponibilidade depende da autenticação pelas
-        // regras atuais do Firestore. Ainda assim, a validação local acima
-        // funciona enquanto a pessoa digita e evita o erro mais comum.
-        if(auth.currentUser){
-          try{
-            const available=await isUsernameAvailable(username);
-            if(token!==signupUsernameCheckToken) return;
-            setSignupUsernameStatus(
-              available ? '✓ @usuário disponível' : 'Esse @usuário já está em uso.',
-              available ? 'ok' : 'error'
-            );
-          }catch(_){
-            if(token===signupUsernameCheckToken) setSignupUsernameStatus('');
-          }
-        }else{
-          setSignupUsernameStatus('');
+        try{
+          const available=await isUsernameAvailable(username);
+          if(token!==signupUsernameCheckToken) return;
+          setSignupUsernameStatus(
+            available ? '✓ @usuário disponível' : '✕ @usuário já está em uso.',
+            available ? 'ok' : 'error'
+          );
+        }catch(_){
+          if(token===signupUsernameCheckToken) setSignupUsernameStatus('Não foi possível verificar agora.','checking');
         }
       },260);
+    }
+
+    const RECAPTCHA_CHECKBOX_SITE_KEY = '6Leu11QuAAAAAI76b4yCOf6u8e_KQEfpjOHsN4fJ';
+    let signupCaptchaWidgetId = null;
+    let signupCaptchaToken = '';
+    let signupCaptchaInitPromise = null;
+
+    function setSignupCaptchaStatus(message='',state=''){
+      const el=document.getElementById('signup-captcha-status');
+      if(!el)return;
+      el.className='auth-captcha-status'+(state?' '+state:'');
+      el.textContent=message;
+    }
+
+    function resetSignupCaptcha(){
+      signupCaptchaToken='';
+      setSignupCaptchaStatus('');
+      try{
+        if(signupCaptchaWidgetId!==null && window.grecaptcha?.enterprise?.reset){
+          window.grecaptcha.enterprise.reset(signupCaptchaWidgetId);
+        }
+      }catch(err){ console.warn('Não foi possível resetar o reCAPTCHA:',err); }
+    }
+
+    async function initSignupCaptcha(){
+      if(signupCaptchaWidgetId!==null) return true;
+      if(signupCaptchaInitPromise) return signupCaptchaInitPromise;
+      signupCaptchaInitPromise=new Promise((resolve)=>{
+        const deadline=Date.now()+10000;
+        const tryRender=()=>{
+          if(window.grecaptcha?.enterprise?.render){
+            try{
+              signupCaptchaWidgetId=window.grecaptcha.enterprise.render('signup-captcha-widget',{
+                sitekey:RECAPTCHA_CHECKBOX_SITE_KEY,
+                theme:'dark',
+                callback:(token)=>{
+                  signupCaptchaToken=String(token||'');
+                  setSignupCaptchaStatus('✓ Verificação concluída.','ok');
+                },
+                'expired-callback':()=>{
+                  signupCaptchaToken='';
+                  setSignupCaptchaStatus('A verificação expirou. Faça novamente.','error');
+                },
+                'error-callback':()=>{
+                  signupCaptchaToken='';
+                  setSignupCaptchaStatus('Não foi possível carregar a verificação.','error');
+                }
+              });
+              resolve(true);
+              return;
+            }catch(err){
+              console.error('Erro ao renderizar reCAPTCHA:',err);
+              setSignupCaptchaStatus('Não foi possível carregar a verificação.','error');
+              resolve(false);
+              return;
+            }
+          }
+          if(Date.now()<deadline){
+            setTimeout(tryRender,150);
+          }else{
+            setSignupCaptchaStatus('Não foi possível carregar a verificação.','error');
+            resolve(false);
+          }
+        };
+        tryRender();
+      }).finally(()=>{signupCaptchaInitPromise=null;});
+      return signupCaptchaInitPromise;
+    }
+
+    async function verifySignupCaptcha(){
+      await initSignupCaptcha();
+      let token=signupCaptchaToken;
+      try{
+        if(!token && signupCaptchaWidgetId!==null && window.grecaptcha?.enterprise?.getResponse){
+          token=String(window.grecaptcha.enterprise.getResponse(signupCaptchaWidgetId)||'');
+        }
+      }catch(_){}
+      if(!token){
+        const error=new Error('captcha-required');
+        error.code='captcha-required';
+        throw error;
+      }
+
+      const response=await fetch('/api/verify-captcha',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token,siteKey:RECAPTCHA_CHECKBOX_SITE_KEY})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok || !data?.success){
+        const error=new Error('captcha-invalid');
+        error.code='captcha-invalid';
+        throw error;
+      }
+      return true;
     }
 
     const PENDING_GOOGLE_CREDENTIAL_KEY = 'monster-rank-pending-google-credential-v1';
@@ -5310,6 +5412,21 @@
         setAuthButtonBusy(button,true,'Validando…');
         await authPersistenceReady;
         await validateSignupIdentity(email,username);
+
+        setAuthButtonBusy(button,true,'Confirmando CAPTCHA…');
+        try{
+          await verifySignupCaptcha();
+        }catch(captchaErr){
+          resetSignupCaptcha();
+          if(captchaErr?.code==='captcha-required'){
+            showToast('Confirme o “Não sou um robô” para continuar.','error');
+            setSignupCaptchaStatus('Marque a caixa acima para continuar.','error');
+          }else{
+            showToast('Não foi possível validar o CAPTCHA. Tente novamente.','error');
+            setSignupCaptchaStatus('Falha na verificação. Faça novamente.','error');
+          }
+          return;
+        }
 
         setAuthButtonBusy(button,true,'Verificando segurança…');
         await requireAppCheckForSignup();
