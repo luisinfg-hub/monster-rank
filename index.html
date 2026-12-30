@@ -810,6 +810,8 @@
     }
     .login-grid-bg{background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:32px 32px;}
     /* Nova experiência de autenticação */
+    html.auth-lock,body.auth-lock{overflow:hidden!important;height:100%;overscroll-behavior:none;}
+    body.auth-lock{position:fixed;width:100%;left:0;right:0;top:0;}
     .auth-banner{
       position:relative;
       min-height:100svh;
@@ -861,6 +863,11 @@
     .auth-form{display:grid;gap:12px;}
     .auth-field{display:grid;gap:6px;}
     .auth-field>span{color:#b9bbc1;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;}
+    .auth-field>span{display:none;}
+    .auth-signup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .auth-signup-full{grid-column:1 / -1;}
+    .auth-prefix{display:flex!important;align-items:center;justify-content:center;width:22px;height:22px;margin-left:14px;color:#a7a9af;font-size:20px;font-weight:800;}
+    .auth-input-wrap input[type="date"]{color-scheme:dark;}
     .auth-input-wrap{position:relative;display:flex;align-items:center;min-height:58px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(5,7,5,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
     .auth-input-wrap:focus-within{border-color:rgba(57,255,20,.75);box-shadow:0 0 0 3px rgba(57,255,20,.07);}
     .auth-input-wrap>svg{width:22px;height:22px;margin-left:15px;color:#a7a9af;flex:0 0 auto;}
@@ -899,6 +906,8 @@
       .auth-google-btn,.auth-primary-btn{min-height:54px;font-size:15px;border-radius:17px;}
       .auth-divider{margin:18px 0;font-size:14px;}
       .auth-form{gap:10px;}
+      .auth-signup-grid{grid-template-columns:1fr;}
+      .auth-signup-full{grid-column:auto;}
       .auth-input-wrap{min-height:54px;border-radius:15px;}
       .auth-input-wrap input{height:52px;font-size:15px;}
       .auth-field>span{font-size:10px;}
@@ -3245,7 +3254,6 @@
 
             <form id="email-login-form" class="auth-form" novalidate>
               <label class="auth-field">
-                <span>E-mail</span>
                 <div class="auth-input-wrap">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" d="m3 7 9 6 9-6"/></svg>
                   <input id="login-email" type="email" autocomplete="email" placeholder="seu@email.com" required>
@@ -3253,7 +3261,6 @@
               </label>
 
               <label class="auth-field">
-                <span>Senha</span>
                 <div class="auth-input-wrap">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                   <input id="login-password" type="password" autocomplete="current-password" placeholder="Sua senha" required minlength="6">
@@ -3275,39 +3282,51 @@
             <p class="auth-panel-subtitle">Entre para registrar suas latas e começar sua jornada.</p>
 
             <form id="email-signup-form" class="auth-form" novalidate>
-              <label class="auth-field">
-                <span>Nome</span>
-                <div class="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path stroke-linecap="round" d="M5 20a7 7 0 0 1 14 0"/></svg>
-                  <input id="signup-name" type="text" autocomplete="name" placeholder="Como você quer aparecer?" required maxlength="60">
-                </div>
-              </label>
+              <div class="auth-signup-grid">
+                <label class="auth-field">
+                  <div class="auth-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path stroke-linecap="round" d="M5 20a7 7 0 0 1 14 0"/></svg>
+                    <input id="signup-name" type="text" autocomplete="name" placeholder="Nome" required maxlength="60">
+                  </div>
+                </label>
 
-              <label class="auth-field">
-                <span>E-mail</span>
-                <div class="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" d="m3 7 9 6 9-6"/></svg>
-                  <input id="signup-email" type="email" autocomplete="email" placeholder="seu@email.com" required>
-                </div>
-              </label>
+                <label class="auth-field">
+                  <div class="auth-input-wrap">
+                    <span class="auth-prefix">@</span>
+                    <input id="signup-username" type="text" autocomplete="username" inputmode="text" placeholder="usuario" required maxlength="24" pattern="[A-Za-z0-9._]{3,24}">
+                  </div>
+                </label>
 
-              <label class="auth-field">
-                <span>Senha</span>
-                <div class="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-                  <input id="signup-password" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" required minlength="6">
-                  <button type="button" class="auth-password-toggle" data-password-toggle="signup-password" aria-label="Mostrar senha">◉</button>
-                </div>
-              </label>
+                <label class="auth-field">
+                  <div class="auth-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><calendar/></svg>
+                    <input id="signup-birthdate" type="date" autocomplete="bday" required aria-label="Data de nascimento">
+                  </div>
+                </label>
 
-              <label class="auth-field">
-                <span>Confirmar senha</span>
-                <div class="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-                  <input id="signup-password-confirm" type="password" autocomplete="new-password" placeholder="Repita sua senha" required minlength="6">
-                  <button type="button" class="auth-password-toggle" data-password-toggle="signup-password-confirm" aria-label="Mostrar senha">◉</button>
-                </div>
-              </label>
+                <label class="auth-field auth-signup-full">
+                  <div class="auth-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" d="m3 7 9 6 9-6"/></svg>
+                    <input id="signup-email" type="email" autocomplete="email" placeholder="E-mail" required>
+                  </div>
+                </label>
+
+                <label class="auth-field">
+                  <div class="auth-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    <input id="signup-password" type="password" autocomplete="new-password" placeholder="Senha" required minlength="6">
+                    <button type="button" class="auth-password-toggle" data-password-toggle="signup-password" aria-label="Mostrar senha">◉</button>
+                  </div>
+                </label>
+
+                <label class="auth-field">
+                  <div class="auth-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    <input id="signup-password-confirm" type="password" autocomplete="new-password" placeholder="Confirmar senha" required minlength="6">
+                    <button type="button" class="auth-password-toggle" data-password-toggle="signup-password-confirm" aria-label="Mostrar senha">◉</button>
+                  </div>
+                </label>
+              </div>
 
               <label class="auth-check">
                 <input id="signup-terms" type="checkbox" required>
@@ -5006,27 +5025,60 @@
 
     async function handleEmailSignup(){
       const name=document.getElementById('signup-name')?.value.trim();
+      const username=normalizeUsername(document.getElementById('signup-username')?.value||'');
+      const birthDate=document.getElementById('signup-birthdate')?.value||'';
       const email=document.getElementById('signup-email')?.value.trim();
       const password=document.getElementById('signup-password')?.value||'';
       const confirm=document.getElementById('signup-password-confirm')?.value||'';
       const terms=document.getElementById('signup-terms')?.checked;
       const button=document.getElementById('email-signup-btn');
-      if(!name||!email||!password||!confirm){showToast('Preencha todos os campos.','error');return;}
-      if(password!==confirm){showToast('As senhas não são iguais.','error');return;}
-      if(!terms){showToast('Aceite os termos para criar sua conta.','error');return;}
-      if(password.length<6){showToast('A senha precisa ter pelo menos 6 caracteres.','error');return;}
+
+      if(!name||!username||!birthDate||!email||!password||!confirm){
+        showToast('Preencha todos os campos.','error');
+        return;
+      }
+      if(username.length<3){
+        showToast('O @usuário precisa ter pelo menos 3 caracteres.','error');
+        return;
+      }
+      if(password!==confirm){
+        showToast('As senhas não são iguais.','error');
+        return;
+      }
+      if(!isValidBirthdate(birthDate)){
+        showToast('Informe uma data de nascimento válida.','error');
+        return;
+      }
+      if(!terms){
+        showToast('Aceite os termos para criar sua conta.','error');
+        return;
+      }
+      if(password.length<6){
+        showToast('A senha precisa ter pelo menos 6 caracteres.','error');
+        return;
+      }
+
       try{
-        setAuthButtonBusy(button,true,'Criando…');
+        setAuthButtonBusy(button,true,'Verificando…');
         await authPersistenceReady;
+        if(!(await isUsernameAvailable(username))){
+          showToast('@'+username+' já está em uso. Escolha outro.','error');
+          document.getElementById('signup-username')?.focus();
+          return;
+        }
+
+        setAuthButtonBusy(button,true,'Criando…');
         const credential=await createUserWithEmailAndPassword(auth,email,password);
         await updateProfile(credential.user,{displayName:name});
-        await saveUserProfile(credential.user,{displayName:name});
+        await saveUserProfile(credential.user,{displayName:name,username,birthDate});
         try{await sendEmailVerification(credential.user);}catch(verificationErr){console.warn('Não foi possível enviar verificação de e-mail:',verificationErr);}
         showToast('Conta criada! Bem-vindo ao Monster Rank.','success');
       }catch(err){
         console.error('Erro no cadastro:',err);
         showToast(authErrorMessage(err?.code),'error');
-      }finally{setAuthButtonBusy(button,false,'Criar conta');}
+      }finally{
+        setAuthButtonBusy(button,false,'Criar conta');
+      }
     }
 
     async function handlePasswordReset(){
@@ -5116,6 +5168,22 @@
       return String(value||'').trim().replace(/^@+/,'').toLowerCase().replace(/[^a-z0-9._]+/g,'').slice(0,24);
     }
 
+    async function isUsernameAvailable(username){
+      const normalized=normalizeUsername(username);
+      if(normalized.length<3) return false;
+      const profilesCol=collection(db,'artifacts',appId,'public','data','profiles');
+      const snap=await getDocs(query(profilesCol,where('username','==',normalized),limit(1)));
+      return snap.empty;
+    }
+
+    function isValidBirthdate(value){
+      if(!value)return false;
+      const date=new Date(value+'T00:00:00');
+      if(Number.isNaN(date.getTime()))return false;
+      const now=new Date();
+      return date<=now && date.getFullYear()>=1900;
+    }
+
     function usernameFromName(name=''){
       const base=normalizeUsername(String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,''));
       return base || 'competidor';
@@ -5131,6 +5199,8 @@
       document.querySelectorAll(selector).forEach(img=>{img.src=photoURL;img.alt=name;img.onerror=()=>{img.src=getAvatarFallback(name);};});
     }
     function updateUserUI(user) {
+      document.documentElement.classList.toggle('auth-lock',!user);
+      document.body.classList.toggle('auth-lock',!user);
       const authBanner = document.getElementById('auth-banner');
       const heroCard = document.getElementById('user-hero-card');
       const appHeader = document.getElementById('app-header');
