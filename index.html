@@ -826,6 +826,8 @@
       background-position:center;
       background-repeat:no-repeat;
     }
+    .auth-banner.signup-mode{scrollbar-width:none;}
+    .auth-banner.signup-mode::-webkit-scrollbar{width:0;height:0;}
     .auth-banner::before,.auth-banner::after,
     .auth-bg-glow,.auth-bg-glow-left,.auth-bg-glow-right{display:none!important;}
     .auth-shell{
@@ -893,13 +895,27 @@
     @media(max-width:639px){
       .auth-banner{
         min-height:100svh;
-        padding:22px 14px 30px;
+        height:100svh;
+        padding:18px 14px calc(24px + env(safe-area-inset-bottom));
         align-items:center;
         background-image:url('/assets/login-bg-mobile.webp');
         background-size:cover;
         background-position:center;
+        overflow-y:auto;
+        overflow-x:hidden;
+        -webkit-overflow-scrolling:touch;
       }
-      .auth-shell{width:min(100%,420px);}
+      .auth-banner.signup-mode{
+        align-items:flex-start;
+        justify-content:flex-start;
+        padding-top:max(18px,env(safe-area-inset-top));
+      }
+      .auth-shell{
+        width:min(100%,420px);
+        flex:0 0 auto;
+        padding-bottom:8px;
+      }
+      .auth-banner.signup-mode .auth-shell{padding-bottom:18px;}
       .auth-logo{width:min(88vw,360px);}
       .auth-tagline{font-size:13px;margin-top:9px;}
       .auth-card{width:100%;margin-top:19px;}
@@ -911,7 +927,8 @@
       .auth-input-wrap{min-height:54px;border-radius:15px;}
       .auth-input-wrap input{height:52px;font-size:15px;}
       .auth-field>span{font-size:10px;}
-      .auth-switch{margin-top:13px;}
+      .auth-check{padding-bottom:2px;}
+      .auth-switch{margin-top:13px;padding-bottom:4px;}
     }
 
     .login-logo-wrap{box-shadow:0 0 45px rgba(57,255,20,.09),inset 0 0 28px rgba(57,255,20,.04);}
@@ -3603,6 +3620,8 @@
       setPersistence,
       browserLocalPersistence,
       GoogleAuthProvider,
+      EmailAuthProvider,
+      linkWithCredential,
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
@@ -3615,6 +3634,10 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      initializeAppCheck,
+      ReCaptchaEnterpriseProvider
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
     import {
       getFirestore,
       collection,
@@ -3650,6 +3673,22 @@
     };
 
     const app = initializeApp(firebaseConfig);
+
+    // Proteção anti-bot: reCAPTCHA Enterprise via Firebase App Check.
+    // A chave é pública e deve ser cadastrada no Firebase/Google Cloud.
+    const RECAPTCHA_ENTERPRISE_SITE_KEY = '';
+    let appCheck = null;
+    if (RECAPTCHA_ENTERPRISE_SITE_KEY) {
+      try {
+        appCheck = initializeAppCheck(app, {
+          provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
+          isTokenAutoRefreshEnabled: true
+        });
+      } catch (err) {
+        console.error('Não foi possível iniciar o reCAPTCHA Enterprise/App Check:', err);
+      }
+    }
+
     const auth = getAuth(app);
     const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch((err) => {
       console.error('Não foi possível ativar a persistência local do login:', err);
@@ -4978,6 +5017,11 @@
       const isSignup=mode==='signup';
       login.classList.toggle('hidden',isSignup);
       signup.classList.toggle('hidden',!isSignup);
+      document.getElementById('auth-banner')?.classList.toggle('signup-mode',isSignup);
+      const banner=document.getElementById('auth-banner');
+      if(isSignup){
+        window.setTimeout(()=>banner?.scrollTo({top:0,behavior:'auto'}),0);
+      }
       window.setTimeout(()=>document.getElementById(isSignup?'signup-name':'login-email')?.focus(),60);
     }
 
@@ -4987,6 +5031,9 @@
         'auth/missing-password':'Digite sua senha.',
         'auth/invalid-credential':'E-mail ou senha incorretos.',
         'auth/wrong-password':'E-mail ou senha incorretos.',
+        'auth/account-exists-with-different-credential':'Esse e-mail já possui uma conta com outro método de login. Entre por ele primeiro para conectar os métodos.',
+        'auth/provider-already-linked':'Esse método de login já está conectado à conta.',
+        'auth/credential-already-in-use':'Esse acesso já está conectado a outra conta.',
         'auth/user-not-found':'Não encontrei uma conta com esse e-mail.',
         'auth/email-already-in-use':'Esse e-mail já está cadastrado.',
         'auth/weak-password':'Escolha uma senha mais forte.',
@@ -4998,6 +5045,64 @@
         'failed-precondition':'O Firebase recusou esta operação. Verifique a configuração do projeto.'
       };
       return map[code]||'Não foi possível concluir a operação. Tente novamente.';
+    }
+
+    const PENDING_GOOGLE_CREDENTIAL_KEY = 'monster-rank-pending-google-credential-v1';
+
+    function rememberPendingGoogleCredential(error){
+      try{
+        const credential=GoogleAuthProvider.credentialFromError(error);
+        const email=error?.customData?.email || error?.email || '';
+        if(!credential) return false;
+        sessionStorage.setItem(PENDING_GOOGLE_CREDENTIAL_KEY,JSON.stringify({
+          idToken:credential.idToken || '',
+          accessToken:credential.accessToken || '',
+          email
+        }));
+        return true;
+      }catch(err){
+        console.warn('Não foi possível guardar a credencial Google pendente:',err);
+        return false;
+      }
+    }
+
+    function readPendingGoogleCredential(){
+      try{
+        const raw=sessionStorage.getItem(PENDING_GOOGLE_CREDENTIAL_KEY);
+        if(!raw) return null;
+        const data=JSON.parse(raw);
+        if(!data?.idToken && !data?.accessToken) return null;
+        return data;
+      }catch(_){ return null; }
+    }
+
+    function clearPendingGoogleCredential(){
+      try{ sessionStorage.removeItem(PENDING_GOOGLE_CREDENTIAL_KEY); }catch(_){}
+    }
+
+    async function linkPendingGoogleCredential(user){
+      const pending=readPendingGoogleCredential();
+      if(!pending || !user?.email) return false;
+      if(pending.email && pending.email.toLowerCase() !== user.email.toLowerCase()){
+        return false;
+      }
+      try{
+        const googleCredential=GoogleAuthProvider.credential(
+          pending.idToken || null,
+          pending.accessToken || null
+        );
+        await linkWithCredential(user,googleCredential);
+        clearPendingGoogleCredential();
+        showToast('Google conectado à sua conta. Agora você pode usar os dois métodos para entrar.','success');
+        return true;
+      }catch(err){
+        if(err?.code==='auth/provider-already-linked'){
+          clearPendingGoogleCredential();
+          return true;
+        }
+        console.warn('Não foi possível conectar o Google à conta:',err);
+        return false;
+      }
     }
 
     function setAuthButtonBusy(button,busy,label){
@@ -5018,6 +5123,7 @@
         setAuthButtonBusy(button,true,'Entrando…');
         await authPersistenceReady;
         const credential=await signInWithEmailAndPassword(auth,email,password);
+        await linkPendingGoogleCredential(credential.user);
         await saveUserProfile(credential.user);
         showToast('Bem-vindo, '+(credential.user.displayName||'Competidor')+'!','success');
       }catch(err){
@@ -5069,9 +5175,21 @@
         setAuthButtonBusy(button,true,'Criando…');
         await authPersistenceReady;
 
-        // Primeiro criamos o usuário no Auth. Assim a consulta de
-        // disponibilidade do @ roda já autenticada e respeita as regras do Firestore.
-        const credential=await createUserWithEmailAndPassword(auth,email,password);
+        // Se o usuário já estiver autenticado com Google e estiver
+        // adicionando senha ao mesmo e-mail, vinculamos a senha à conta existente.
+        let credential=null;
+        if(auth.currentUser?.email && auth.currentUser.email.toLowerCase()===email.toLowerCase()){
+          const linked=await linkWithCredential(
+            auth.currentUser,
+            EmailAuthProvider.credential(email,password)
+          );
+          credential={user:linked.user};
+        }else{
+          // Criamos a conta normalmente. Com "Uma conta por e-mail" ativo
+          // no Firebase, o mesmo e-mail não poderá virar outra conta.
+          credential=await createUserWithEmailAndPassword(auth,email,password);
+        }
+        createdUser=credential.user;
         createdUser=credential.user;
 
         setAuthButtonBusy(button,true,'Verificando @…');
@@ -5140,6 +5258,16 @@
             showToast(`Erro no Google: ${redirectErr?.code || redirectErr?.message || 'desconhecido'}`, 'error');
             return;
           }
+        }
+
+        if(err?.code==='auth/account-exists-with-different-credential'){
+          rememberPendingGoogleCredential(err);
+          const email=err?.customData?.email || err?.email || '';
+          setAuthPanel('login');
+          const emailInput=document.getElementById('login-email');
+          if(emailInput && email) emailInput.value=email;
+          showToast('Essa conta já existe. Entre com e-mail e senha e eu conecto o Google automaticamente.','info');
+          return;
         }
 
         showToast(`Erro no login Google: ${err?.code || err?.message || 'desconhecido'}`, 'error');
@@ -7183,6 +7311,7 @@
     const birthdateInput=document.getElementById('signup-birthdate');
     if(birthdateInput) birthdateInput.max=new Date().toISOString().slice(0,10);
 
+    document.getElementById('auth-banner')?.classList.remove('signup-mode');
     document.getElementById('google-login-btn')?.addEventListener('click', handleGoogleLogin);
     document.getElementById('email-login-form')?.addEventListener('submit',(event)=>{event.preventDefault();handleEmailLogin();});
     document.getElementById('email-signup-form')?.addEventListener('submit',(event)=>{event.preventDefault();handleEmailSignup();});
