@@ -3678,7 +3678,7 @@
 
     // Proteção anti-bot: reCAPTCHA Enterprise via Firebase App Check.
     // A chave é pública e deve ser cadastrada no Firebase/Google Cloud.
-    const RECAPTCHA_ENTERPRISE_SITE_KEY = ''; // Cole aqui a chave Web score-based do reCAPTCHA Enterprise
+    const RECAPTCHA_ENTERPRISE_SITE_KEY = '6LdcwFQuAAAAAPKoJtVH0-MUK-3KCvqCOl19Wr0d';
     let appCheck = null;
     if (RECAPTCHA_ENTERPRISE_SITE_KEY) {
       try {
@@ -5052,17 +5052,21 @@
 
     async function requireAppCheckForSignup(){
       if(!appCheck) {
-        // O fluxo continua enquanto a chave ainda não foi cadastrada.
-        // Assim o deploy não quebra o cadastro existente; a proteção passa a
-        // ser obrigatória assim que RECAPTCHA_ENTERPRISE_SITE_KEY for preenchida
-        // e o App Check for imposto no Firebase.
-        return false;
+        const error=new Error('App Check não inicializado');
+        error.code='app-check-missing';
+        throw error;
       }
       try{
-        await getToken(appCheck,true);
+        const tokenResult=await getToken(appCheck,true);
+        if(!tokenResult?.token){
+          const error=new Error('Token App Check ausente');
+          error.code='app-check-invalid';
+          throw error;
+        }
         return true;
       }catch(err){
         console.error('Falha na validação anti-robô/App Check:',err);
+        if(err?.code==='app-check-missing' || err?.code==='app-check-invalid') throw err;
         const error=new Error('Falha na validação anti-robô');
         error.code='app-check-invalid';
         throw error;
