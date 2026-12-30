@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img" aria-labelledby="title desc">
+  <title id="title">Monster Rank</title>
+  <desc id="desc">Logotipo Monster Rank com coroa neon.</desc>
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#glow)">
+    <path d="M390 35c-35 19-42 52-23 72-27-8-42-2-53 21 34-6 57 11 76 33-5-44-3-85 0-126z" fill="#39ff14"/>
+    <path d="M454 22c-13 34-7 80 2 125 15-36 28-59 52-77-10-17-27-30-54-48z" fill="#39ff14"/>
+    <path d="M525 35c-3 40-2 74 5 112 18-21 37-38 71-43-9-24-27-34-55-28 12-20 7-33-21-41z" fill="#39ff14"/>
+  </g>
+  <text x="450" y="210" text-anchor="middle" fill="#ffffff" font-family="Impact, Haettenschweiler, 'Arial Black', sans-serif" font-size="114" font-weight="900" letter-spacing="2">MONSTER</text>
+  <path d="M680 55l34 14 36-26 30 6 28-17 42 12-20 35 21 36-54-11-34 18-41-20z" fill="none" stroke="#39ff14" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M290 270c65-44 177-68 290-46 72 14 127 43 179 71-65-16-117-18-164-7-112 26-216 12-305-18z" fill="#39ff14" opacity=".9"/>
+  <text x="450" y="350" text-anchor="middle" fill="#39ff14" font-family="Impact, Haettenschweiler, 'Arial Black', sans-serif" font-size="150" font-style="italic" font-weight="900" letter-spacing="-6">RANK</text>
+  <path d="M278 404c90-23 196-27 310-12 44 6 92 5 129-1-58 28-154 34-247 24-75-8-131-7-192 7z" fill="#39ff14"/>
+</svg>
