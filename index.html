@@ -3662,6 +3662,7 @@
       orderBy,
       limit,
       startAfter,
+      runTransaction,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -5315,6 +5316,16 @@
 
         setAuthButtonBusy(button,true,'Criando…');
 
+        // A disponibilidade é conferida novamente logo antes de criar.
+        // O índice público será a fonte rápida para as próximas tentativas.
+        const availableBeforeCreate=await isUsernameAvailable(username);
+        if(!availableBeforeCreate){
+          showToast('@'+username+' já está em uso. Escolha outro. Nenhuma conta foi criada.','error');
+          setSignupUsernameStatus('Esse @usuário já está em uso. Escolha outro.','error');
+          document.getElementById('signup-username')?.focus();
+          return;
+        }
+
         // Se o usuário já estiver autenticado com Google e estiver
         // adicionando senha ao mesmo e-mail, vinculamos a senha à conta existente.
         let credential=null;
@@ -5331,9 +5342,10 @@
         }
         createdUser=credential.user;
 
-        setAuthButtonBusy(button,true,'Verificando @…');
-        const available=await isUsernameAvailable(username);
-        if(!available){
+        setAuthButtonBusy(button,true,'Confirmando @…');
+        try{
+          await claimUsername(createdUser,username,{strict:true});
+        }catch(usernameErr){
           preserveSignupAfterSignupFailure=true;
           if(createdNewAuthUser && auth.currentUser?.uid===createdUser.uid){
             try{ await deleteUser(createdUser); }catch(cleanupErr){ console.warn('Falha ao desfazer cadastro com @ em uso:',cleanupErr); }
@@ -5457,16 +5469,20 @@
         const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', user.uid);
         const snap = await getDoc(profileRef);
         const existing = snap.exists() ? snap.data() : {};
+        const profileUsername=normalizeUsername(overrides.username ?? existing.username ?? usernameFromName(overrides.displayName ?? existing.displayName ?? user.displayName ?? 'competidor'));
         await setDoc(profileRef, {
           uid: user.uid,
           displayName: overrides.displayName ?? existing.displayName ?? user.displayName ?? 'Primo Competidor',
-          username: normalizeUsername(overrides.username ?? existing.username ?? usernameFromName(overrides.displayName ?? existing.displayName ?? user.displayName ?? 'competidor')),
+          username: profileUsername,
           email: user.email || existing.email || '',
           photoURL: overrides.photoURL ?? existing.photoURL ?? user.photoURL ?? '',
           bio: overrides.bio ?? existing.bio ?? '',
           birthDate: overrides.birthDate ?? existing.birthDate ?? '',
           updatedAt: Date.now()
         }, { merge: true });
+
+        // Mantém o índice público sincronizado sem expor o perfil.
+        await claimUsername(user,profileUsername,{strict:!!options.strict});
         return true;
       } catch (err) {
         console.error('Erro ao salvar perfil:', err);
@@ -5479,12 +5495,59 @@
       return String(value||'').trim().replace(/^@+/,'').toLowerCase().replace(/[^a-z0-9._]+/g,'').slice(0,24);
     }
 
+    function usernameIndexRef(username){
+      return doc(db,'artifacts',appId,'public','data','usernames',normalizeUsername(username));
+    }
+
     async function isUsernameAvailable(username){
       const normalized=normalizeUsername(username);
       if(normalized.length<3) return false;
-      const profilesCol=collection(db,'artifacts',appId,'public','data','profiles');
-      const snap=await getDocs(query(profilesCol,where('username','==',normalized),limit(1)));
-      return snap.empty;
+
+      // O índice de usernames é público e não expõe dados do perfil.
+      const indexedSnap=await getDoc(usernameIndexRef(normalized));
+      if(indexedSnap.exists()){
+        return indexedSnap.data()?.uid===currentUser?.uid;
+      }
+
+      // Compatibilidade com perfis antigos que ainda não tenham sido
+      // adicionados ao índice público.
+      if(currentUser){
+        const profilesCol=collection(db,'artifacts',appId,'public','data','profiles');
+        const snap=await getDocs(query(profilesCol,where('username','==',normalized),limit(1)));
+        return snap.empty;
+      }
+
+      return true;
+    }
+
+    async function claimUsername(user,username,{strict=true}={}){
+      if(!user) return false;
+      const normalized=normalizeUsername(username);
+      if(normalized.length<3) return false;
+
+      const ref=usernameIndexRef(normalized);
+      try{
+        await runTransaction(db,async(transaction)=>{
+          const snap=await transaction.get(ref);
+          if(snap.exists()){
+            const existingUid=snap.data()?.uid||'';
+            if(existingUid===user.uid) return;
+            const error=new Error('username-taken');
+            error.code='username-taken';
+            throw error;
+          }
+          transaction.set(ref,{
+            username:normalized,
+            uid:user.uid,
+            createdAt:Date.now()
+          });
+        });
+        return true;
+      }catch(err){
+        if(strict) throw err;
+        console.warn('Não foi possível registrar o índice do @usuário:',err);
+        return false;
+      }
     }
 
     function isValidBirthdate(value){
