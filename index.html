@@ -2752,6 +2752,40 @@
     .notification-target-highlight{animation:notificationTargetPulse 900ms cubic-bezier(.2,.8,.2,1) 2;box-shadow:0 0 0 2px rgba(57,255,20,.35),0 0 28px rgba(57,255,20,.12)!important;}
     @keyframes notificationTargetPulse{0%,100%{background-color:#0b0b0c;}45%{background-color:rgba(57,255,20,.08);}}
 
+    .profile-page-heading{display:flex;align-items:center;min-height:38px;margin-bottom:6px;}
+    .profile-page-title{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:0;color:#fff;font-family:'Rajdhani',sans-serif;font-size:clamp(28px,4vw,36px);font-weight:800;letter-spacing:.02em;line-height:1;cursor:pointer;}
+    .profile-page-title-chevron{width:18px;height:18px;transition:transform 180ms cubic-bezier(.2,.8,.2,1);}
+    .profile-page-title.is-open .profile-page-title-chevron{transform:rotate(180deg);}
+    .profile-settings-screen{padding:2px 0 110px;}
+    .profile-settings-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 0 18px;border-bottom:1px solid rgba(255,255,255,.07);}
+    .profile-settings-header h2{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:800;color:#fff;margin:0;}
+    .profile-settings-back{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#9ca3af;font-size:12px;font-weight:800;padding:6px 0;cursor:pointer;}
+    .profile-settings-back svg{width:18px;height:18px;}
+    .profile-settings-list{display:grid;gap:7px;margin-top:16px;}
+    .profile-settings-item{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:15px 2px;border:0;border-bottom:1px solid rgba(255,255,255,.055);background:transparent;color:#fff;text-align:left;cursor:pointer;}
+    .profile-settings-item:hover{background:rgba(255,255,255,.025);}
+    .profile-settings-item strong{display:block;font-size:14px;font-weight:800;}
+    .profile-settings-item small{display:block;color:#686b74;font-size:11px;margin-top:3px;line-height:1.4;}
+    .profile-settings-item>span:last-child{color:#5b5e66;font-size:22px;line-height:1;}
+    .profile-settings-footer{margin:20px 0 0;color:#4f5259;font-size:11px;text-align:center;}
+    .profile-page-inner.profile-settings-mode > :not(.profile-page-heading):not(#profile-settings-screen){display:none!important;}
+    .single-post-view{position:fixed;inset:0;z-index:190;background:#08090a;overflow:auto;}
+    .single-post-view-inner{width:min(780px,100%);min-height:100%;margin:0 auto;padding:0 14px 100px;}
+    .single-post-view-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;height:66px;background:rgba(8,9,10,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06);}
+    .single-post-back{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#d1d5db;font-size:12px;font-weight:800;padding:8px 0;cursor:pointer;}
+    .single-post-back svg{width:18px;height:18px;}
+    .single-post-view-title{font-family:'Rajdhani',sans-serif;color:#fff;font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;}
+    .single-post-view-spacer{width:58px;}
+    .single-post-content{padding-top:22px;}
+    .single-post-content .feed-card-compact{margin:0!important;border-color:rgba(255,255,255,.075)!important;background:#0b0b0c!important;}
+    body.single-post-is-open #app-tabs-nav{display:none!important;}
+    @media(max-width:639px){
+      .profile-page-heading{margin-bottom:2px;}
+      .profile-settings-header h2{font-size:25px;}
+      .single-post-view-inner{padding-left:12px;padding-right:12px;}
+      .single-post-view-header{height:60px;}
+    }
+
 </style>
 <script>if(location.pathname===" /".trim() && !location.search.includes("v=4")){location.replace("/?v=4");}</script>
 </head>
@@ -2820,6 +2854,21 @@
       <div id="profile-hub-content" class="overflow-y-auto p-5 sm:p-7 space-y-6">
         <!-- Renderizado via JS -->
       </div>
+    </div>
+  </div>
+
+  <!-- Tela de publicação isolada -->
+  <div id="single-post-view" class="single-post-view hidden" aria-hidden="true">
+    <div class="single-post-view-inner">
+      <div class="single-post-view-header">
+        <button type="button" id="single-post-back" class="single-post-back" aria-label="Voltar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
+          <span>Voltar</span>
+        </button>
+        <span class="single-post-view-title">Publicação</span>
+        <span class="single-post-view-spacer"></span>
+      </div>
+      <div id="single-post-content" class="single-post-content"></div>
     </div>
   </div>
 
@@ -3086,10 +3135,7 @@
         <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="0" aria-label="Ranking">
           <div class="page-inner max-w-6xl mx-auto space-y-4 sm:space-y-5">
             <div class="page-heading">
-              <div>
-                <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
-              </div>
-              <span id="participants-count" class="glass-chip">0 competidores</span>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
             </div>
 
             <section class="social-composer" data-social-composer>
@@ -3191,8 +3237,7 @@
 
             <section class="glass-panel p-4 sm:p-5">
               <div class="flex items-center justify-between gap-3 mb-4">
-                <div><p class="eyebrow">Atualizações</p><h2 class="font-display text-2xl font-bold text-white">Feed recente</h2></div>
-                <span class="text-[10px] uppercase tracking-[.18em] text-gray-600">tempo real</span>
+                <h2 class="font-display text-2xl font-bold text-white">Feed recente</h2>
               </div>
               <div id="feed-list" class="feed-scroll space-y-2.5"></div>
             </section>
@@ -3202,6 +3247,14 @@
         <!-- ABA 3 — PERFIL -->
         <section class="app-tab-page liquid-page px-3 sm:px-4 profile-page" data-tab-page="2" aria-label="Perfil">
           <div class="page-inner max-w-4xl mx-auto profile-page-inner">
+            <div class="profile-page-heading">
+              <button type="button" id="profile-settings-toggle" class="profile-page-title" aria-label="Abrir configurações do perfil">
+                <span>Meu perfil</span>
+                <svg class="profile-page-title-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+            </div>
             <section id="user-hero-card" class="profile-hero-clean hidden">
               <div class="profile-hero-clean-main">
                 <div class="relative shrink-0">
@@ -3282,6 +3335,37 @@
                 <span id="profile-media-count" class="profile-clean-count">0 mídias</span>
               </div>
               <div id="profile-media-grid" class="profile-media-grid"></div>
+            </section>
+
+            <section id="profile-settings-screen" class="profile-settings-screen hidden" aria-label="Configurações">
+              <div class="profile-settings-header">
+                <button type="button" id="profile-settings-back" class="profile-settings-back" aria-label="Voltar ao meu perfil">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18 9 12l6-6"/></svg>
+                  <span>Meu perfil</span>
+                </button>
+                <h2>Configurações</h2>
+              </div>
+              <div class="profile-settings-list">
+                <button type="button" class="profile-settings-item" data-settings-placeholder="preferencias">
+                  <span><strong>Preferências</strong><small>Personalize sua experiência no Monster Rank.</small></span><span>›</span>
+                </button>
+                <button type="button" class="profile-settings-item" data-settings-placeholder="conta">
+                  <span><strong>Configurações da conta</strong><small>Perfil, login e dados da sua conta.</small></span><span>›</span>
+                </button>
+                <button type="button" class="profile-settings-item" data-settings-placeholder="privacidade">
+                  <span><strong>Privacidade e LGPD</strong><small>Dados pessoais, visibilidade e solicitações.</small></span><span>›</span>
+                </button>
+                <button type="button" class="profile-settings-item" data-settings-placeholder="notificacoes">
+                  <span><strong>Notificações</strong><small>Escolha o que deve aparecer para você.</small></span><span>›</span>
+                </button>
+                <button type="button" class="profile-settings-item" data-settings-placeholder="termos">
+                  <span><strong>Termos de uso</strong><small>Regras e condições de utilização da plataforma.</small></span><span>›</span>
+                </button>
+                <button type="button" class="profile-settings-item" data-settings-placeholder="sobre">
+                  <span><strong>Sobre o Monster Rank</strong><small>Informações da plataforma e versão.</small></span><span>›</span>
+                </button>
+              </div>
+              <p class="profile-settings-footer">Mais opções entram aqui nas próximas etapas.</p>
             </section>
 
             <section class="profile-clean-section profile-publications-section">
