@@ -827,7 +827,17 @@
       background-position:center;
       background-repeat:no-repeat;
     }
-    .auth-banner.signup-mode{scrollbar-width:none;}
+    .auth-banner.signup-mode{
+      scrollbar-width:none;
+      overflow-y:auto;
+      overflow-x:hidden;
+      align-items:flex-start;
+      justify-content:center;
+    }
+    .auth-banner.signup-mode .auth-shell{
+      padding-top:12px;
+      padding-bottom:28px;
+    }
     .auth-banner.signup-mode::-webkit-scrollbar{width:0;height:0;}
     .auth-banner::before,.auth-banner::after,
     .auth-bg-glow,.auth-bg-glow-left,.auth-bg-glow-right{display:none!important;}
@@ -5070,6 +5080,8 @@
         'auth/password-does-not-meet-requirements':'A senha não atende aos requisitos.',
         'auth/network-request-failed':'Falha de conexão. Verifique a internet.',
         'auth/operation-not-allowed':'O login por e-mail ainda não foi ativado no Firebase.',
+        'auth/app-check-token-is-invalid':'A proteção anti-robô do Google não foi validada. Recarregue a página e tente novamente.',
+        'auth/app-check-token-is-missing':'A proteção anti-robô do Google ainda não foi validada. Recarregue a página e tente novamente.',
         'permission-denied':'Não foi possível verificar o @usuário agora. Tente novamente.',
         'failed-precondition':'O Firebase recusou esta operação. Verifique a configuração do projeto.'
       };
@@ -5266,10 +5278,18 @@
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok || !data?.success){
+        setSignupCaptchaStatus('Não foi possível validar o CAPTCHA. Marque novamente.','error');
+        try{
+          if(signupCaptchaWidgetId!==null && window.grecaptcha?.enterprise?.reset){
+            window.grecaptcha.enterprise.reset(signupCaptchaWidgetId);
+          }
+        }catch(_){}
+        signupCaptchaToken='';
         const error=new Error('captcha-invalid');
         error.code='captcha-invalid';
         throw error;
       }
+      setSignupCaptchaStatus('✓ Verificação concluída.','ok');
       return true;
     }
 
@@ -5522,6 +5542,21 @@
     async function handleGoogleLogin(){
       try {
         await authPersistenceReady;
+
+        // Se Authentication estiver com App Check em enforcement,
+        // garante um token fresco antes do OAuth do Google.
+        if(appCheck){
+          try{
+            await getToken(appCheck,true);
+          }catch(appCheckErr){
+            console.error('Falha ao preparar App Check para o Google:',appCheckErr);
+            if(String(appCheckErr?.code||'').includes('app-check')){
+              showToast('A proteção do Google ainda não foi validada. Recarregue a página e tente novamente.','error');
+              return;
+            }
+          }
+        }
+
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
         await saveUserProfile(user);
