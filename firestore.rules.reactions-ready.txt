@@ -3,21 +3,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Índice público de usernames: não expõe dados do perfil.
+    // Índice público de usernames.
+    // Só permitimos consultar um username específico; não liberamos listagem
+    // da coleção inteira.
     match /artifacts/{appId}/public/data/usernames/{username} {
-      allow read: if true;
+      allow get: if true;
 
       allow create:
         if request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.username == username
         && request.resource.data.username is string;
-
-      allow update:
-        if request.auth != null
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.username == username;
 
       allow delete:
         if request.auth != null
