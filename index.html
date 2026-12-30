@@ -2553,6 +2553,26 @@
       }
     }
 
+    /* FINAL — avatar do composer sempre circular no mobile */
+    @media(max-width:639px){
+      .app-tab-page[data-tab-page="1"] .social-composer-avatar{
+        display:block!important;
+        width:33px!important;
+        height:33px!important;
+        min-width:33px!important;
+        min-height:33px!important;
+        max-width:33px!important;
+        max-height:33px!important;
+        aspect-ratio:1 / 1!important;
+        border-radius:50%!important;
+        overflow:hidden!important;
+        object-fit:cover!important;
+        object-position:center!important;
+        clip-path:circle(50% at 50% 50%)!important;
+        -webkit-clip-path:circle(50% at 50% 50%)!important;
+      }
+    }
+
 </style>
 <script>if(location.pathname===" /".trim() && !location.search.includes("v=4")){location.replace("/?v=4");}</script>
 </head>
