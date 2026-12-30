@@ -3521,6 +3521,7 @@
     let unsubscribeNotifications = null;
     let notifications = [];
     let notificationsPanelOpen = false;
+    let singlePostEntryId = '';
     let profileMediaItems = [];
     let profileMediaUid = '';
     let profileMediaLoading = false;
@@ -5145,8 +5146,8 @@
           renderNotifications();
           notificationsPanelOpen=false;
           document.getElementById('notifications-panel')?.classList.remove('is-open');
-          if(group.entryId) await openNotificationTarget(group.entryId);
-          else if(group.items[0]?.entryId) await openNotificationTarget(group.items[0].entryId);
+          if(group.entryId) openSinglePostView(group.entryId);
+          else if(group.items[0]?.entryId) openSinglePostView(group.items[0].entryId);
           else window.__activateAppTab?.(1);
         });
       });
@@ -5226,6 +5227,7 @@
           await createNotification(entry.uid,{type:'like',entryId,id:`like_${entryId}_${currentUser.uid}`});
         }
         renderFeed(feedEntries);
+        refreshSinglePostView();
       }catch(err){
         console.error('Erro ao curtir:',err);
         showToast('Não foi possível atualizar a curtida.','error');
@@ -6245,6 +6247,7 @@
       if (localProfileEntry) localProfileEntry.reactions = {...nextReactions};
       renderFeed(feedEntries);
       if (typeof renderProfilePosts === 'function') { try { renderProfilePosts(); } catch (_) {} }
+      refreshSinglePostView();
 
       try {
         if (removing) {
@@ -6268,6 +6271,7 @@
         if (rollbackProfileEntry) rollbackProfileEntry.reactions = {...previousReactions};
         renderFeed(feedEntries);
         if (typeof renderProfilePosts === 'function') { try { renderProfilePosts(); } catch (_) {} }
+        refreshSinglePostView();
         console.error('Erro ao reagir:', err);
         showToast(`Não foi possível reagir: ${err?.code || err?.message || 'erro desconhecido'}`, 'error');
       } finally {
@@ -6565,6 +6569,110 @@
     }
 
 
+
+    function setProfileSettingsOpen(open){
+      const inner=document.querySelector('.profile-page-inner');
+      const title=document.getElementById('profile-settings-toggle');
+      const screen=document.getElementById('profile-settings-screen');
+      if(!inner||!screen) return;
+      inner.classList.toggle('profile-settings-mode',!!open);
+      screen.classList.toggle('hidden',!open);
+      title?.classList.toggle('is-open',!!open);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function buildSinglePostMarkup(entry){
+      const prof=allProfiles[entry.uid]||{};
+      const name=prof.displayName||entry.userName||'Competidor';
+      const avatar=prof.photoURL||entry.userPhoto||getAvatarFallback(name);
+      const reactions=entry.reactions||{};
+      const likes=entry.likes||{};
+      const emojis=['🔥','😂','🤢'];
+      const counts=emojis.reduce((acc,emoji)=>{
+        acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;
+        return acc;
+      },{});
+      const liked=!!currentUser&&!!likes[currentUser.uid];
+      const likeCount=Object.keys(likes).length;
+      const reactionTotal=emojis.reduce((sum,emoji)=>sum+(counts[emoji]||0),0);
+      const total=likeCount+reactionTotal;
+      const selectedReaction=currentUser?(reactions[currentUser.uid]||''):'';
+      const icons=[];
+      if(likeCount) icons.push('♥');
+      emojis.forEach(emoji=>{if(counts[emoji]>0) icons.push(emoji);});
+
+      let body='';
+      if(entry.type==='post'){
+        body=(entry.postText?'<p class="text-sm leading-6 text-gray-200 whitespace-pre-wrap break-words mt-4">'+escapeHtml(entry.postText)+'</p>':'')+renderPostMedia(entry,name);
+      }else if(entry.type==='achievement'){
+        body='<div class="mt-4 rounded-2xl border border-[#39ff14]/18 bg-gradient-to-br from-[#39ff14]/[.06] to-transparent p-4"><div class="flex items-start gap-3">'+
+          (entry.achievementAsset?'<img src="'+escapeHtml(entry.achievementAsset)+'" alt="'+escapeHtml(entry.achievementName||'Conquista')+'" class="w-20 h-20 rounded-2xl object-cover border border-[#39ff14]/20 shrink-0">':'<div class="w-20 h-20 rounded-2xl bg-[#0b0b0c] flex items-center justify-center text-3xl shrink-0">🏆</div>')+
+          '<div class="min-w-0"><p class="text-[10px] uppercase tracking-[.16em] font-black text-[#39ff14]">Conquista desbloqueada</p><p class="font-display text-2xl font-bold text-white mt-1">'+escapeHtml(entry.achievementName||'Nova conquista')+'</p>'+
+          (entry.achievementDescription?'<p class="text-sm text-gray-400 leading-6 mt-2">'+escapeHtml(entry.achievementDescription)+'</p>':'')+
+          '</div></div></div>';
+      }else{
+        body='<div class="mt-4"><p class="text-sm font-semibold text-gray-200">'+escapeHtml(name)+' bebeu '+escapeHtml(entry.brand==='Red Bull'?'Red Bull · '+(entry.flavor||'Original'):(entry.flavor||'Monster'))+(entry.sizeMl?' · '+entry.sizeMl+' ml':'')+'</p>'+
+          (entry.note?'<p class="text-sm text-gray-400 mt-2 whitespace-pre-wrap break-words">“'+escapeHtml(entry.note)+'”</p>':'')+
+          '</div>';
+      }
+
+      return '<article class="feed-card-compact bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-4 sm:p-5">'+
+        '<div class="flex items-start gap-3">'+
+          '<img src="'+escapeHtml(avatar)+'" onerror="this.src=\''+getAvatarFallback(name)+'\'" alt="'+escapeHtml(name)+'" class="w-10 h-10 rounded-xl object-cover border border-[#26262b] shrink-0">'+
+          '<div class="min-w-0 flex-1">'+
+            '<div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-sm font-bold text-white">'+escapeHtml(name)+'</p><p class="text-[10px] text-gray-600 mt-0.5">'+escapeHtml(formatRelativeDate(entry))+'</p></div></div>'+
+            body+
+            '<div class="feed-reactions mt-4 flex flex-wrap items-center gap-2">'+
+              '<div class="feed-like-wrap">'+
+                '<button type="button" class="feed-like-btn feed-like-hold '+(liked?'is-liked':'')+'" data-feed-like="'+escapeHtml(entry.id)+'" aria-label="'+(liked?'Descurtir':'Curtir')+'"><span class="feed-like-icon">'+(liked?'♥':'♡')+'</span><span data-like-count>'+likeCount+'</span></button>'+
+                '<div class="feed-reaction-picker" data-reaction-picker="'+escapeHtml(entry.id)+'" aria-label="Escolher reação">'+
+                  emojis.map(emoji=>'<button type="button" class="feed-reaction-option '+(selectedReaction===emoji?'is-selected':'')+'" data-reaction-entry="'+escapeHtml(entry.id)+'" data-reaction-emoji="'+emoji+'">'+emoji+'</button>').join('')+
+                '</div>'+
+              '</div>'+
+              (total?'<button type="button" class="feed-reaction-summary" data-reaction-summary="'+escapeHtml(entry.id)+'" aria-label="Ver quem curtiu ou reagiu"><span class="feed-reaction-summary-icons">'+icons.slice(0,4).map(icon=>'<span>'+icon+'</span>').join('')+'</span><span>'+total+'</span></button>':'')+
+              '<button type="button" class="feed-comment-action" data-feed-comments="'+escapeHtml(entry.id)+'">💬 <span>'+Number(entry.commentCount||0)+'</span> comentários</button>'+
+            '</div>'+
+            '<div class="feed-comments-panel hidden" data-comments-panel="'+escapeHtml(entry.id)+'"></div>'+
+          '</div>'+
+        '</div>'+
+      '</article>';
+    }
+
+    function openSinglePostView(entryId){
+      const entry=getFeedEntryById(entryId);
+      const view=document.getElementById('single-post-view');
+      const content=document.getElementById('single-post-content');
+      if(!entry||!view||!content){
+        showToast('Essa publicação não está mais disponível.','info');
+        return;
+      }
+      singlePostEntryId=entryId;
+      content.innerHTML=buildSinglePostMarkup(entry);
+      view.classList.remove('hidden');
+      view.setAttribute('aria-hidden','false');
+      document.body.classList.add('single-post-is-open');
+      setupReactionUI(content);
+      content.querySelectorAll('[data-feed-comments]').forEach(btn=>btn.addEventListener('click',()=>toggleComments(btn.dataset.feedComments)));
+    }
+
+    function refreshSinglePostView(){
+      if(!singlePostEntryId) return;
+      const view=document.getElementById('single-post-view');
+      const content=document.getElementById('single-post-content');
+      const entry=getFeedEntryById(singlePostEntryId);
+      if(!view||!content||view.classList.contains('hidden')||!entry) return;
+      content.innerHTML=buildSinglePostMarkup(entry);
+      setupReactionUI(content);
+      content.querySelectorAll('[data-feed-comments]').forEach(btn=>btn.addEventListener('click',()=>toggleComments(btn.dataset.feedComments)));
+    }
+
+    function closeSinglePostView(){
+      document.getElementById('single-post-view')?.classList.add('hidden');
+      document.getElementById('single-post-view')?.setAttribute('aria-hidden','true');
+      document.body.classList.remove('single-post-is-open');
+      singlePostEntryId='';
+    }
+
     function initAppTabs(){
       const track=document.getElementById('app-tab-track');
       const buttons=[...document.querySelectorAll('.liquid-tab-btn')];
@@ -6722,6 +6830,15 @@
       const uid=target.dataset.openProfileUid||target.dataset.profileAvatarUid;
       if(uid) openProfileHub(uid);
     });
+    document.getElementById('profile-settings-toggle')?.addEventListener('click',()=>setProfileSettingsOpen(true));
+    document.getElementById('profile-settings-back')?.addEventListener('click',()=>setProfileSettingsOpen(false));
+    document.querySelectorAll('[data-settings-placeholder]').forEach(btn=>btn.addEventListener('click',()=>showToast('Essa seção está preparada para a próxima etapa.','info')));
+    document.getElementById('single-post-back')?.addEventListener('click',closeSinglePostView);
+    document.getElementById('single-post-view')?.addEventListener('click',(event)=>{
+      if(event.target.id==='single-post-view') closeSinglePostView();
+    });
+    document.addEventListener('keydown',(event)=>{ if(event.key==='Escape') closeSinglePostView(); });
+
     document.getElementById('edit-profile-btn')?.addEventListener('click', openEditProfileModal);
     document.getElementById('close-edit-profile-modal')?.addEventListener('click', closeEditProfileModal);
     document.getElementById('cancel-edit-profile-btn')?.addEventListener('click', closeEditProfileModal);
