@@ -4818,27 +4818,32 @@
     }
 
     async function createNotification(recipientUid,payload){
-      if(!recipientUid||!currentUser||recipientUid===currentUser.uid) return;
+      if(!recipientUid||!currentUser||recipientUid===currentUser.uid) return false;
       const notificationId=payload.id||`${payload.type}_${payload.entryId||payload.commentId||Date.now()}_${currentUser.uid}`;
-      try{
-        const ref=doc(db,'artifacts',appId,'public','data','notifications',notificationId);
-        await setDoc(ref,{
-          uid:recipientUid,
-          type:payload.type,
-          actorUid:currentUser.uid,
-          actorName:allProfiles[currentUser.uid]?.displayName||currentUser.displayName||'Competidor',
-          actorPhoto:allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'',
-          entryId:payload.entryId||'',
-          commentId:payload.commentId||'',
-          emoji:payload.emoji||'',
-          createdAt:Date.now(),
-          read:false
-        },{merge:true});
-      }catch(err){
-        console.error('Erro ao criar notificação:',err);
+      const data={
+        uid:recipientUid,
+        type:payload.type,
+        actorUid:currentUser.uid,
+        actorName:allProfiles[currentUser.uid]?.displayName||currentUser.displayName||'Competidor',
+        actorPhoto:allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'',
+        entryId:payload.entryId||'',
+        commentId:payload.commentId||'',
+        emoji:payload.emoji||'',
+        createdAt:Date.now(),
+        read:false
+      };
+      for(let attempt=1;attempt<=2;attempt++){
+        try{
+          const ref=doc(db,'artifacts',appId,'public','data','notifications',notificationId);
+          await setDoc(ref,data,{merge:true});
+          return true;
+        }catch(err){
+          console.error(`Erro ao criar notificação (tentativa ${attempt}/2):`,err);
+          if(attempt<2) await new Promise(resolve=>setTimeout(resolve,220));
+        }
       }
+      return false;
     }
-
     function getFeedEntryById(entryId){
       return feedEntries.find(entry=>entry.id===entryId) || allEntries.find(entry=>entry.id===entryId) || null;
     }
@@ -5778,40 +5783,48 @@
       if (lastReactionAction && lastReactionAction.entryId === entryId && lastReactionAction.emoji === emoji) return;
       lastReactionAction = {entryId, emoji};
 
-      try {
-        const nextReactions = {...(currentEntry.reactions || {})};
+      const nextReactions = {...(currentEntry.reactions || {})};
+      const removing = currentReaction === emoji;
+      const previousReactions = {...nextReactions};
 
-        if (currentReaction === emoji) {
+      if (removing) delete nextReactions[currentUser.uid];
+      else nextReactions[currentUser.uid] = emoji;
+
+      // UI otimista: a reação aparece imediatamente, sem esperar o Firestore.
+      updateFeedEntryLocal(entryId, next => { next.reactions = {...nextReactions}; });
+      const localProfileEntry = allEntries.find(e => e.id === entryId);
+      if (localProfileEntry) localProfileEntry.reactions = {...nextReactions};
+      renderFeed(feedEntries);
+      if (typeof renderProfilePosts === 'function') { try { renderProfilePosts(); } catch (_) {} }
+
+      try {
+        if (removing) {
           await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: deleteField() });
-          delete nextReactions[currentUser.uid];
           await deleteDoc(doc(db,'artifacts',appId,'public','data','notifications',`reaction_${entryId}_${currentUser.uid}`)).catch(()=>{});
         } else {
           await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: emoji });
-          nextReactions[currentUser.uid] = emoji;
-          await createNotification(currentEntry.uid,{type:'reaction',entryId,emoji,id:`reaction_${entryId}_${currentUser.uid}`});
-        }
-
-        updateFeedEntryLocal(entryId, next => {
-          next.reactions = nextReactions;
-        });
-
-        renderFeed(feedEntries);
-
-        // O perfil usa o mesmo documento, então atualizamos também a cópia local.
-        const localProfileEntry = allEntries.find(e => e.id === entryId);
-        if (localProfileEntry) localProfileEntry.reactions = {...nextReactions};
-
-        if (typeof renderProfilePosts === 'function') {
-          try { renderProfilePosts(); } catch (_) {}
+          const recipientUid=currentEntry.uid||currentEntry.userUid||'';
+          if(recipientUid && recipientUid!==currentUser.uid){
+            await createNotification(recipientUid,{
+              type:'reaction',
+              entryId,
+              emoji,
+              id:`reaction_${entryId}_${currentUser.uid}`
+            });
+          }
         }
       } catch (err) {
+        updateFeedEntryLocal(entryId, next => { next.reactions = {...previousReactions}; });
+        const rollbackProfileEntry = allEntries.find(e => e.id === entryId);
+        if (rollbackProfileEntry) rollbackProfileEntry.reactions = {...previousReactions};
+        renderFeed(feedEntries);
+        if (typeof renderProfilePosts === 'function') { try { renderProfilePosts(); } catch (_) {} }
         console.error('Erro ao reagir:', err);
         showToast(`Não foi possível reagir: ${err?.code || err?.message || 'erro desconhecido'}`, 'error');
       } finally {
         lastReactionAction = null;
       }
     }
-
 
     async function togglePinnedProfilePost(postId){
       if(!currentUser || !postId) return;
