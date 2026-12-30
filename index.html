@@ -3611,6 +3611,7 @@
       sendPasswordResetEmail,
       updateProfile,
       sendEmailVerification,
+      deleteUser,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -4992,7 +4993,9 @@
         'auth/password-does-not-meet-requirements':'A senha não atende aos requisitos.',
         'auth/too-many-requests':'Muitas tentativas. Tente novamente em alguns instantes.',
         'auth/network-request-failed':'Falha de conexão. Verifique a internet.',
-        'auth/operation-not-allowed':'O login por e-mail ainda não foi ativado no Firebase.'
+        'auth/operation-not-allowed':'O login por e-mail ainda não foi ativado no Firebase.',
+        'permission-denied':'Não foi possível verificar o @usuário agora. Tente novamente.',
+        'failed-precondition':'O Firebase recusou esta operação. Verifique a configuração do projeto.'
       };
       return map[code]||'Não foi possível concluir a operação. Tente novamente.';
     }
@@ -5039,14 +5042,17 @@
       }
       if(username.length<3){
         showToast('O @usuário precisa ter pelo menos 3 caracteres.','error');
-        return;
-      }
-      if(password!==confirm){
-        showToast('As senhas não são iguais.','error');
+        document.getElementById('signup-username')?.focus();
         return;
       }
       if(!isValidBirthdate(birthDate)){
         showToast('Informe uma data de nascimento válida.','error');
+        document.getElementById('signup-birthdate')?.focus();
+        return;
+      }
+      if(password!==confirm){
+        showToast('As senhas não são iguais.','error');
+        document.getElementById('signup-password-confirm')?.focus();
         return;
       }
       if(!terms){
@@ -5058,24 +5064,44 @@
         return;
       }
 
+      let createdUser=null;
       try{
-        setAuthButtonBusy(button,true,'Verificando…');
+        setAuthButtonBusy(button,true,'Criando…');
         await authPersistenceReady;
-        if(!(await isUsernameAvailable(username))){
+
+        // Primeiro criamos o usuário no Auth. Assim a consulta de
+        // disponibilidade do @ roda já autenticada e respeita as regras do Firestore.
+        const credential=await createUserWithEmailAndPassword(auth,email,password);
+        createdUser=credential.user;
+
+        setAuthButtonBusy(button,true,'Verificando @…');
+        const available=await isUsernameAvailable(username);
+        if(!available){
+          try{ await deleteUser(createdUser); }catch(cleanupErr){ console.warn('Não foi possível remover o cadastro duplicado:',cleanupErr); }
           showToast('@'+username+' já está em uso. Escolha outro.','error');
           document.getElementById('signup-username')?.focus();
           return;
         }
 
-        setAuthButtonBusy(button,true,'Criando…');
-        const credential=await createUserWithEmailAndPassword(auth,email,password);
-        await updateProfile(credential.user,{displayName:name});
-        await saveUserProfile(credential.user,{displayName:name,username,birthDate});
-        try{await sendEmailVerification(credential.user);}catch(verificationErr){console.warn('Não foi possível enviar verificação de e-mail:',verificationErr);}
+        setAuthButtonBusy(button,true,'Finalizando…');
+        await updateProfile(createdUser,{displayName:name});
+        await saveUserProfile(createdUser,{displayName:name,username,birthDate});
+        try{
+          await sendEmailVerification(createdUser);
+        }catch(verificationErr){
+          console.warn('Não foi possível enviar verificação de e-mail:',verificationErr);
+        }
         showToast('Conta criada! Bem-vindo ao Monster Rank.','success');
       }catch(err){
         console.error('Erro no cadastro:',err);
-        showToast(authErrorMessage(err?.code),'error');
+        if(createdUser && auth.currentUser?.uid===createdUser.uid){
+          try{ await deleteUser(createdUser); }catch(cleanupErr){ console.warn('Falha ao limpar usuário após erro:',cleanupErr); }
+        }
+        if(err?.code==='permission-denied'){
+          showToast('Não foi possível verificar o @usuário. Tente novamente.','error');
+        }else{
+          showToast(authErrorMessage(err?.code),'error');
+        }
       }finally{
         setAuthButtonBusy(button,false,'Criar conta');
       }
