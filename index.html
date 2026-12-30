@@ -876,6 +876,10 @@
     .auth-input-wrap input{min-width:0;flex:1;height:56px;border:0;outline:0;background:transparent;color:#fff;padding:0 14px;font-size:15px;}
     .auth-input-wrap input::placeholder{color:#70727a;}
     .auth-password-toggle{border:0;background:transparent;color:#8b8d94;padding:10px 13px;cursor:pointer;}
+    .auth-username-status{min-height:15px;padding:0 4px;font-size:10px;line-height:1.35;color:#8b8e96;transition:color .18s ease,opacity .18s ease;}
+    .auth-username-status.ok{color:#39ff14;}
+    .auth-username-status.error{color:#ff6b6b;}
+    .auth-username-status.checking{color:#a1a1aa;}
     .auth-form-row{display:flex;justify-content:flex-end;}
     .auth-link-btn,.auth-switch button{border:0;background:transparent;color:#6dff29;font-weight:800;cursor:pointer;}
     .auth-link-btn{font-size:12px;}
@@ -3310,8 +3314,9 @@
                 <label class="auth-field">
                   <div class="auth-input-wrap">
                     <span class="auth-prefix">@</span>
-                    <input id="signup-username" type="text" autocomplete="username" inputmode="text" placeholder="usuario" required maxlength="24" pattern="[A-Za-z0-9._]{3,24}">
+                    <input id="signup-username" type="text" autocomplete="username" inputmode="text" placeholder="usuario" required maxlength="24" pattern="[A-Za-z0-9._]{3,24}" aria-describedby="signup-username-status">
                   </div>
+                  <div id="signup-username-status" class="auth-username-status" aria-live="polite"></div>
                 </label>
 
                 <label class="auth-field">
@@ -3751,6 +3756,9 @@
     const REDBULL_SIZES = [250, 355, 473];
 
     let currentUser = null;
+    let preserveSignupAfterSignupFailure = false;
+    let signupUsernameCheckTimer = null;
+    let signupUsernameCheckToken = 0;
     let selectedYear = '2026';
     let leaderboardExpanded = false;
     let flavorRankingExpanded = false;
@@ -5022,7 +5030,10 @@
       document.getElementById('auth-banner')?.classList.toggle('signup-mode',isSignup);
       const banner=document.getElementById('auth-banner');
       if(isSignup){
-        window.setTimeout(()=>banner?.scrollTo({top:0,behavior:'auto'}),0);
+        window.setTimeout(()=>{
+          banner?.scrollTo({top:0,behavior:'auto'});
+          document.getElementById('signup-username-status')?.replaceChildren();
+        },0);
       }
       window.setTimeout(()=>document.getElementById(isSignup?'signup-name':'login-email')?.focus(),60);
     }
@@ -5091,8 +5102,6 @@
         throw error;
       }
 
-      // Checagem antecipada do e-mail quando a proteção de enumeração estiver
-      // desativada. Com enumeração ativada, o Firebase pode retornar [] de propósito.
       try{
         const methods=await fetchSignInMethodsForEmail(auth,email);
         if(Array.isArray(methods) && methods.length){
@@ -5102,8 +5111,63 @@
         }
       }catch(err){
         if(err?.code==='auth/email-already-in-use') throw err;
-        // Não interrompe o cadastro se o Firebase estiver usando Email Enumeration Protection.
       }
+    }
+
+    function setSignupUsernameStatus(message='',state=''){
+      const el=document.getElementById('signup-username-status');
+      if(!el) return;
+      el.className='auth-username-status'+(state?' '+state:'');
+      el.textContent=message;
+    }
+
+    async function checkSignupUsernameLive(){
+      const input=document.getElementById('signup-username');
+      const emailInput=document.getElementById('signup-email');
+      const raw=String(input?.value||'');
+      const username=normalizeUsername(raw);
+      const email=String(emailInput?.value||'').trim().toLowerCase();
+      const token=++signupUsernameCheckToken;
+
+      clearTimeout(signupUsernameCheckTimer);
+      if(!raw){
+        setSignupUsernameStatus('');
+        return;
+      }
+      if(username.length<3){
+        setSignupUsernameStatus('Use pelo menos 3 caracteres.','error');
+        return;
+      }
+      if(!/^[a-z0-9._]{3,24}$/.test(username)){
+        setSignupUsernameStatus('Use apenas letras, números, ponto e _.','error');
+        return;
+      }
+      if(email && isUsernameTooCloseToEmail(username,email)){
+        setSignupUsernameStatus('Esse @ não pode ser igual ao seu e-mail.','error');
+        return;
+      }
+
+      setSignupUsernameStatus('Verificando…','checking');
+
+      signupUsernameCheckTimer=setTimeout(async()=>{
+        // A consulta real de disponibilidade depende da autenticação pelas
+        // regras atuais do Firestore. Ainda assim, a validação local acima
+        // funciona enquanto a pessoa digita e evita o erro mais comum.
+        if(auth.currentUser){
+          try{
+            const available=await isUsernameAvailable(username);
+            if(token!==signupUsernameCheckToken) return;
+            setSignupUsernameStatus(
+              available ? '✓ @usuário disponível' : 'Esse @usuário já está em uso.',
+              available ? 'ok' : 'error'
+            );
+          }catch(_){
+            if(token===signupUsernameCheckToken) setSignupUsernameStatus('');
+          }
+        }else{
+          setSignupUsernameStatus('');
+        }
+      },260);
     }
 
     const PENDING_GOOGLE_CREDENTIAL_KEY = 'monster-rank-pending-google-credential-v1';
@@ -5270,11 +5334,15 @@
         setAuthButtonBusy(button,true,'Verificando @…');
         const available=await isUsernameAvailable(username);
         if(!available){
+          preserveSignupAfterSignupFailure=true;
           if(createdNewAuthUser && auth.currentUser?.uid===createdUser.uid){
             try{ await deleteUser(createdUser); }catch(cleanupErr){ console.warn('Falha ao desfazer cadastro com @ em uso:',cleanupErr); }
           }
-          showToast('@'+username+' já está em uso. O cadastro foi cancelado e nenhuma conta nova ficou criada.','error');
+          setAuthPanel('signup');
+          setSignupUsernameStatus('Esse @usuário já está em uso. Escolha outro.','error');
+          showToast('@'+username+' já está em uso. Escolha outro.','error');
           document.getElementById('signup-username')?.focus();
+          preserveSignupAfterSignupFailure=false;
           return;
         }
 
@@ -5485,7 +5553,7 @@
         appHeader?.classList.add('hidden');
         installAppBtn?.classList.add('hidden');
         installAppBtn?.classList.remove('flex');
-        setAuthPanel('login');
+        if(!preserveSignupAfterSignupFailure) setAuthPanel('login');
       }
     }
 
@@ -7406,6 +7474,8 @@
     document.getElementById('forgot-password-btn')?.addEventListener('click',handlePasswordReset);
     document.getElementById('open-signup-btn')?.addEventListener('click',()=>setAuthPanel('signup'));
     document.getElementById('back-to-login-btn')?.addEventListener('click',()=>setAuthPanel('login'));
+    document.getElementById('signup-username')?.addEventListener('input',checkSignupUsernameLive);
+    document.getElementById('signup-email')?.addEventListener('input',checkSignupUsernameLive);
     document.querySelectorAll('[data-password-toggle]').forEach(btn=>btn.addEventListener('click',()=>{
       const input=document.getElementById(btn.dataset.passwordToggle);
       if(!input)return;
