@@ -2786,51 +2786,28 @@
       .single-post-view-header{height:60px;}
     }
 
-    .header-ranking-stats{
+    .header-page-context{
       display:flex;
-      align-items:center;
-      gap:0;
+      align-items:baseline;
+      gap:4px;
       min-width:0;
       flex:1 1 auto;
-      margin-left:12px;
-      overflow:hidden;
-    }
-    .header-ranking-stat{
-      min-width:82px;
-      padding:0 14px;
-      border-left:1px solid rgba(255,255,255,.07);
-    }
-    .header-ranking-stat:first-child{border-left:0;}
-    .header-ranking-stat span{
-      display:block;
-      color:#62656d;
-      font-size:8px;
-      line-height:1;
-      letter-spacing:.14em;
-      text-transform:uppercase;
-      font-weight:900;
-      white-space:nowrap;
-    }
-    .header-ranking-stat strong{
-      display:block;
-      margin-top:5px;
+      margin-left:10px;
       color:#f4f4f5;
       font-family:'Rajdhani',sans-serif;
-      font-size:19px;
-      line-height:1;
+      font-size:18px;
       font-weight:800;
+      letter-spacing:.02em;
+      line-height:1;
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
     }
-    .header-ranking-stat-flavor{min-width:145px;max-width:210px;}
+    .header-page-context span{color:#39ff14;}
     @media(max-width:639px){
-      .header-ranking-stats{margin-left:3px;}
-      .header-ranking-stat{min-width:0;padding:0 6px;}
-      .header-ranking-stat span{font-size:6px;letter-spacing:.07em;}
-      .header-ranking-stat strong{font-size:14px;margin-top:4px;}
-      .header-ranking-stat-flavor{min-width:60px;max-width:88px;flex:1.2 1 0;}
+      .header-page-context{margin-left:4px;font-size:15px;}
     }
+
 
 </style>
 <script>if(location.pathname===" /".trim() && !location.search.includes("v=4")){location.replace("/?v=4");}</script>
@@ -3072,20 +3049,7 @@
         />
       </a>
 
-      <div class="header-ranking-stats" aria-label="Resumo do ranking">
-        <div class="header-ranking-stat">
-          <span>Litros</span>
-          <strong><span id="stat-total-liters">0,0</span> L</strong>
-        </div>
-        <div class="header-ranking-stat header-ranking-stat-flavor">
-          <span>Sabor mais bebido</span>
-          <strong id="stat-top-flavor">—</strong>
-        </div>
-        <div class="header-ranking-stat">
-          <span>Latas</span>
-          <strong id="stat-total-cans">0</strong>
-        </div>
-      </div>
+      <div id="header-page-context" class="header-page-context" aria-live="polite">Ranking <span>2026</span></div>
 
       <!-- Controles do Cabeçalho: Seletor de Ano + Perfil -->
       <div class="flex items-center gap-2 sm:gap-3">
@@ -3198,6 +3162,23 @@
             <div class="page-heading">
               <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
             </div>
+
+            <section class="ranking-kpi-strip" aria-label="Estatísticas do ranking">
+              <div class="ranking-kpi">
+                <span class="ranking-kpi-label">Litros</span>
+                <strong class="ranking-kpi-value"><span id="stat-total-liters">0,0</span> <span class="ranking-kpi-unit">L</span></strong>
+              </div>
+              <div class="ranking-kpi-sep"></div>
+              <div class="ranking-kpi ranking-kpi-flavor">
+                <span class="ranking-kpi-label">Sabor mais bebido</span>
+                <strong id="stat-top-flavor" class="ranking-kpi-value ranking-kpi-flavor-value">—</strong>
+              </div>
+              <div class="ranking-kpi-sep"></div>
+              <div class="ranking-kpi">
+                <span class="ranking-kpi-label">Latas</span>
+                <strong id="stat-total-cans" class="ranking-kpi-value">0</strong>
+              </div>
+            </section>
 
             <section class="social-composer" data-social-composer>
   <div class="social-composer-main">
@@ -6714,6 +6695,18 @@
       singlePostEntryId='';
     }
 
+    function updateHeaderPageContext(index){
+      const el=document.getElementById('header-page-context');
+      if(!el) return;
+      if(index===0){
+        el.innerHTML='Ranking <span>'+escapeHtml(selectedYear||'2026')+'</span>';
+      }else if(index===1){
+        el.textContent='Feed';
+      }else{
+        el.textContent='Meu perfil';
+      }
+    }
+
     function initAppTabs(){
       const track=document.getElementById('app-tab-track');
       const buttons=[...document.querySelectorAll('.liquid-tab-btn')];
@@ -6745,6 +6738,7 @@
         nav?.style.setProperty('--tab-index',String(activeIndex));
         buttons.forEach((btn,i)=>btn.classList.toggle('is-active',i===activeIndex));
         pages.forEach((page,i)=>page.classList.toggle('is-active',i===activeIndex));
+        updateHeaderPageContext(activeIndex);
         syncTrackHeight();
       };
 
@@ -6992,6 +6986,7 @@
       selectedYear = e.target.value;
       profileChartMonth = null;
       profileChartUid = null;
+      updateHeaderPageContext(0);
       renderAll();
       resetFeedPagination({render:true});
       loadFeedPage();
