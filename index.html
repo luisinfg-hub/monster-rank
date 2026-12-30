@@ -5616,59 +5616,55 @@
       const entry=getFeedEntryById(entryId);
       if(!entry) return;
       const reactions=entry.reactions||{};
-      const rows=Object.entries(reactions)
-        .filter(function(item){ return ['🔥','😂','🤢'].includes(item[1]); })
-        .map(function(item){
-          const uid=item[0], emoji=item[1];
-          const profile=allProfiles[uid]||{};
-          const name=profile.displayName || (uid===currentUser?.uid ? (currentUser.displayName||'Você') : 'Competidor');
-          const photo=profile.photoURL || (uid===currentUser?.uid ? (currentUser.photoURL||'') : getAvatarFallback(name));
-          return {uid,emoji,name,photo};
-        })
-        .sort(function(a,b){ return a.name.localeCompare(b.name,'pt-BR'); });
-
+      const likes=entry.likes||{};
+      const rowsByUid=new Map();
+      Object.keys(likes).forEach(uid=>rowsByUid.set(uid,{uid,emoji:'♥'}));
+      Object.entries(reactions).forEach(item=>{
+        const uid=item[0], emoji=item[1];
+        if(['🔥','😂','🤢'].includes(emoji)) rowsByUid.set(uid,{uid,emoji});
+      });
+      const rows=[...rowsByUid.values()].map(row=>{
+        const profile=allProfiles[row.uid]||{};
+        const isMe=row.uid===currentUser?.uid;
+        const name=profile.displayName||(isMe?(currentUser?.displayName||'Você'):'Competidor');
+        const photo=profile.photoURL||(isMe?(currentUser?.photoURL||''):getAvatarFallback(name));
+        return {...row,name,photo};
+      }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
       closeReactionPeoplePopover();
       if(!rows.length) return;
-
       const pop=document.createElement('div');
       pop.id='reaction-people-popover';
       pop.className='reaction-people-popover';
-
-      let html='<div class="reaction-people-head"><span>Quem reagiu</span><button type="button" data-close-reaction-people aria-label="Fechar">×</button></div><div class="reaction-people-list">';
-      rows.forEach(function(row){
-        html+='<button type="button" class="reaction-person-row" data-open-profile-uid="'+escapeHtml(row.uid)+'"><img src="'+escapeHtml(row.photo||getAvatarFallback(row.name))+'" alt="" onerror="this.src=\''+getAvatarFallback(row.name)+'\'"><span class="reaction-person-name">'+escapeHtml(row.name)+'</span><span class="reaction-person-emoji">'+row.emoji+'</span></button>';
+      let html='<div class="reaction-people-head"><span>Quem curtiu / reagiu</span><button type="button" data-close-reaction-people aria-label="Fechar">×</button></div><div class="reaction-people-list">';
+      rows.forEach(row=>{
+        const photo=escapeHtml(row.photo||getAvatarFallback(row.name));
+        const fallback=getAvatarFallback(row.name);
+        html+='<button type="button" class="reaction-person-row" data-open-profile-uid="'+escapeHtml(row.uid)+'"><img src="'+photo+'" alt="" onerror="this.src=\''+fallback+'\'"><span class="reaction-person-name">'+escapeHtml(row.name)+'</span><span class="reaction-person-emoji">'+row.emoji+'</span></button>';
       });
       html+='</div>';
       pop.innerHTML=html;
       document.body.appendChild(pop);
-
       const rect=anchor.getBoundingClientRect();
       const width=pop.offsetWidth;
       const top=Math.max(10,Math.min(window.innerHeight-pop.offsetHeight-10,rect.bottom+8));
       const left=Math.max(10,Math.min(window.innerWidth-width-10,rect.left));
       pop.style.top=top+'px';
       pop.style.left=left+'px';
-
       pop.querySelector('[data-close-reaction-people]')?.addEventListener('click',closeReactionPeoplePopover);
-      pop.querySelectorAll('[data-open-profile-uid]').forEach(function(btn){
-        btn.addEventListener('click',function(event){
-          event.preventDefault();
-          event.stopPropagation();
-          const uid=btn.dataset.openProfileUid;
-          closeReactionPeoplePopover();
-          if(uid) openProfileHub(uid);
-        });
-      });
-
-      const closeOnOutside=function(event){
+      pop.querySelectorAll('[data-open-profile-uid]').forEach(btn=>btn.addEventListener('click',event=>{
+        event.preventDefault(); event.stopPropagation();
+        const uid=btn.dataset.openProfileUid;
+        closeReactionPeoplePopover();
+        if(uid) openProfileHub(uid);
+      }));
+      const closeOnOutside=event=>{
         if(!pop.contains(event.target)&&!anchor.contains(event.target)){
           closeReactionPeoplePopover();
           document.removeEventListener('pointerdown',closeOnOutside,true);
         }
       };
-      setTimeout(function(){ document.addEventListener('pointerdown',closeOnOutside,true); },0);
+      setTimeout(()=>document.addEventListener('pointerdown',closeOnOutside,true),0);
     }
-
     function setupReactionUI(container){
       if(!container) return;
       container.querySelectorAll('.feed-like-btn').forEach(btn=>{
