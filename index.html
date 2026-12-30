@@ -515,6 +515,182 @@
     .achievement-reveal-close:hover { color:#fff; border-color:rgba(57,255,20,.55); }
 
     /* Reações do feed */
+
+    /* Reações — seletor longo no curtir, estilo social clean */
+    .feed-reactions .feed-reaction-btn{display:none!important;}
+    .feed-like-wrap{position:relative;display:inline-flex;align-items:center;}
+    .feed-like-btn.feed-like-hold{
+      user-select:none;
+      -webkit-user-select:none;
+      -webkit-touch-callout:none;
+      touch-action:manipulation;
+    }
+    .feed-like-btn.feed-like-hold .feed-like-icon{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:17px;
+      line-height:1;
+      transition:transform 180ms var(--motion-ease),color 180ms var(--motion-ease);
+    }
+    .feed-like-btn.feed-like-hold:active .feed-like-icon{transform:scale(.92);}
+    .feed-reaction-picker{
+      position:absolute;
+      left:0;
+      bottom:calc(100% + 8px);
+      z-index:40;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      padding:7px;
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:999px;
+      background:rgba(13,13,15,.97);
+      backdrop-filter:blur(14px) saturate(145%);
+      -webkit-backdrop-filter:blur(14px) saturate(145%);
+      box-shadow:0 16px 34px rgba(0,0,0,.34);
+      opacity:0;
+      transform:translateY(7px) scale(.96);
+      transform-origin:left bottom;
+      pointer-events:none;
+      transition:opacity 180ms var(--motion-ease),transform 180ms var(--motion-ease);
+    }
+    .feed-reaction-picker.is-open{
+      opacity:1;
+      transform:translateY(0) scale(1);
+      pointer-events:auto;
+    }
+    .feed-reaction-option{
+      width:34px;
+      height:34px;
+      border:1px solid transparent;
+      border-radius:50%;
+      background:rgba(255,255,255,.035);
+      color:#fff;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      line-height:1;
+      cursor:pointer;
+      transition:transform 150ms var(--motion-ease),background 150ms var(--motion-ease),border-color 150ms var(--motion-ease);
+    }
+    .feed-reaction-option:hover,
+    .feed-reaction-option:focus-visible{
+      transform:translateY(-2px) scale(1.06);
+      background:rgba(57,255,20,.08);
+      border-color:rgba(57,255,20,.28);
+      outline:none;
+    }
+    .feed-reaction-option.is-selected{
+      background:rgba(57,255,20,.10);
+      border-color:rgba(57,255,20,.42);
+      box-shadow:0 0 0 1px rgba(57,255,20,.08) inset;
+    }
+    .feed-reaction-summary{
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      min-height:30px;
+      padding:0 8px 0 4px;
+      border:0;
+      border-radius:999px;
+      background:transparent;
+      color:#8f929b;
+      font-size:11px;
+      line-height:1;
+      cursor:pointer;
+      transition:color 180ms ease,background 180ms ease;
+    }
+    .feed-reaction-summary:hover{
+      color:#fff;
+      background:rgba(255,255,255,.045);
+    }
+    .feed-reaction-summary-icons{
+      display:flex;
+      align-items:center;
+      padding-left:2px;
+    }
+    .feed-reaction-summary-icons span{
+      width:19px;
+      height:19px;
+      margin-left:-3px;
+      border-radius:50%;
+      background:#111114;
+      border:2px solid #0b0b0c;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:12px;
+      line-height:1;
+    }
+    .feed-reaction-summary-icons span:first-child{margin-left:0;}
+    .reaction-people-popover{
+      position:fixed;
+      z-index:240;
+      width:min(320px,calc(100vw - 24px));
+      max-height:min(64vh,420px);
+      overflow:auto;
+      padding:10px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:18px;
+      background:rgba(13,13,15,.98);
+      backdrop-filter:blur(16px) saturate(145%);
+      -webkit-backdrop-filter:blur(16px) saturate(145%);
+      box-shadow:0 24px 70px rgba(0,0,0,.48);
+    }
+    .reaction-people-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:2px 2px 8px;
+      color:#fff;
+      font:800 15px/1.1 'Rajdhani',sans-serif;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+    .reaction-people-head button{
+      width:28px;height:28px;border:1px solid rgba(255,255,255,.08);border-radius:50%;
+      background:#111114;color:#8b8d96;font-size:18px;line-height:1;
+    }
+    .reaction-people-list{display:grid;gap:4px;}
+    .reaction-person-row{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      width:100%;
+      padding:7px 8px;
+      border-radius:12px;
+      background:transparent;
+    }
+    .reaction-person-row:hover{background:rgba(255,255,255,.045);}
+    .reaction-person-row img{
+      width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .reaction-person-name{
+      min-width:0;
+      flex:1;
+      color:#e5e7eb;
+      font-size:12px;
+      font-weight:700;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .reaction-person-emoji{font-size:16px;flex:0 0 auto;}
+    @media(max-width:639px){
+      .feed-reaction-picker{
+        left:50%;
+        transform:translate(-50%,7px) scale(.96);
+        transform-origin:center bottom;
+      }
+      .feed-reaction-picker.is-open{transform:translate(-50%,0) scale(1);}
+      .feed-reaction-option{width:36px;height:36px;font-size:19px;}
+      .reaction-people-popover{width:calc(100vw - 20px);max-height:58vh;}
+    }
+
     .feed-reactions { display:flex; gap:4px; flex-wrap:wrap; margin-top:8px; }
     .feed-reaction-btn { border:1px solid #26262b; background:#101012; color:#8b949e; border-radius:999px; padding:4px 8px; font-size:11px; line-height:1; display:inline-flex; align-items:center; gap:4px; transition:transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s cubic-bezier(.2,.8,.2,1), color .2s cubic-bezier(.2,.8,.2,1), background .2s cubic-bezier(.2,.8,.2,1); }
     .feed-reaction-btn:hover { border-color:rgba(57,255,20,.32); color:#e5e7eb; transform:translateY(-1px); }
@@ -5328,14 +5504,178 @@
         });
       });
       container.querySelectorAll('.delete-entry-btn').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.deleteId,btn.dataset.deleteFlavor)));
-      container.querySelectorAll('.feed-like-btn').forEach(btn=>btn.addEventListener('click',()=>toggleFeedLike(btn.dataset.feedLike)));
       container.querySelectorAll('[data-feed-comments]').forEach(btn=>btn.addEventListener('click',()=>toggleComments(btn.dataset.feedComments)));
-      container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
-        const entry=getFeedEntryById(btn.dataset.reactionEntry);
-        if(entry?.reactions?.[currentUser?.uid]===btn.dataset.reactionEmoji) btn.classList.add('active');
-        btn.addEventListener('click',()=>toggleReaction(btn.dataset.reactionEntry,btn.dataset.reactionEmoji));
-      });
+      setupReactionUI(container);
       setupFeedObserver();
+    }
+
+
+    function closeReactionPeoplePopover(){
+      document.getElementById('reaction-people-popover')?.remove();
+    }
+
+    function openReactionPeoplePopover(entryId,anchor){
+      const entry=getFeedEntryById(entryId);
+      if(!entry) return;
+      const reactions=entry.reactions||{};
+      const rows=Object.entries(reactions)
+        .filter(function(item){ return ['🔥','😂','🤢'].includes(item[1]); })
+        .map(function(item){
+          const uid=item[0], emoji=item[1];
+          const profile=allProfiles[uid]||{};
+          const name=profile.displayName || (uid===currentUser?.uid ? (currentUser.displayName||'Você') : 'Competidor');
+          const photo=profile.photoURL || (uid===currentUser?.uid ? (currentUser.photoURL||'') : getAvatarFallback(name));
+          return {uid,emoji,name,photo};
+        })
+        .sort(function(a,b){ return a.name.localeCompare(b.name,'pt-BR'); });
+
+      closeReactionPeoplePopover();
+      if(!rows.length) return;
+
+      const pop=document.createElement('div');
+      pop.id='reaction-people-popover';
+      pop.className='reaction-people-popover';
+
+      let html='<div class="reaction-people-head"><span>Quem reagiu</span><button type="button" data-close-reaction-people aria-label="Fechar">×</button></div><div class="reaction-people-list">';
+      rows.forEach(function(row){
+        html+='<button type="button" class="reaction-person-row" data-open-profile-uid="'+escapeHtml(row.uid)+'"><img src="'+escapeHtml(row.photo||getAvatarFallback(row.name))+'" alt="" onerror="this.src=\''+getAvatarFallback(row.name)+'\'"><span class="reaction-person-name">'+escapeHtml(row.name)+'</span><span class="reaction-person-emoji">'+row.emoji+'</span></button>';
+      });
+      html+='</div>';
+      pop.innerHTML=html;
+      document.body.appendChild(pop);
+
+      const rect=anchor.getBoundingClientRect();
+      const width=pop.offsetWidth;
+      const top=Math.max(10,Math.min(window.innerHeight-pop.offsetHeight-10,rect.bottom+8));
+      const left=Math.max(10,Math.min(window.innerWidth-width-10,rect.left));
+      pop.style.top=top+'px';
+      pop.style.left=left+'px';
+
+      pop.querySelector('[data-close-reaction-people]')?.addEventListener('click',closeReactionPeoplePopover);
+      pop.querySelectorAll('[data-open-profile-uid]').forEach(function(btn){
+        btn.addEventListener('click',function(event){
+          event.preventDefault();
+          event.stopPropagation();
+          const uid=btn.dataset.openProfileUid;
+          closeReactionPeoplePopover();
+          if(uid) openProfileHub(uid);
+        });
+      });
+
+      const closeOnOutside=function(event){
+        if(!pop.contains(event.target)&&!anchor.contains(event.target)){
+          closeReactionPeoplePopover();
+          document.removeEventListener('pointerdown',closeOnOutside,true);
+        }
+      };
+      setTimeout(function(){ document.addEventListener('pointerdown',closeOnOutside,true); },0);
+    }
+
+    function setupReactionUI(container){
+      if(!container) return;
+
+      const likeButtons=[...container.querySelectorAll('.feed-like-btn')];
+      likeButtons.forEach(function(btn){
+        if(btn.dataset.reactionUiReady==='1') return;
+
+        const entryId=btn.dataset.feedLike;
+        const entry=getFeedEntryById(entryId);
+        if(!entry) return;
+
+        const reactions=entry.reactions||{};
+        const order=['🔥','😂','🤢'];
+        const total=Object.values(reactions).filter(function(v){ return order.includes(v); }).length;
+        const icons=order.filter(function(emoji){ return reactions[emoji]!==undefined; });
+
+        const wrap=document.createElement('div');
+        wrap.className='feed-like-wrap';
+        btn.parentNode.insertBefore(wrap,btn);
+        wrap.appendChild(btn);
+        btn.classList.add('feed-like-hold');
+        btn.dataset.reactionUiReady='1';
+
+        const picker=document.createElement('div');
+        picker.className='feed-reaction-picker';
+        picker.dataset.reactionPicker=entryId;
+        picker.setAttribute('aria-label','Escolher reação');
+        order.forEach(function(emoji){
+          const option=document.createElement('button');
+          option.type='button';
+          option.className='feed-reaction-option'+((reactions[currentUser?.uid]||'')===emoji?' is-selected':'');
+          option.dataset.reactionEntry=entryId;
+          option.dataset.reactionEmoji=emoji;
+          option.setAttribute('aria-label','Reagir com '+emoji);
+          option.textContent=emoji;
+          picker.appendChild(option);
+        });
+        wrap.appendChild(picker);
+
+        if(total){
+          const summary=document.createElement('button');
+          summary.type='button';
+          summary.className='feed-reaction-summary';
+          summary.dataset.reactionSummary=entryId;
+          summary.setAttribute('aria-label','Ver quem reagiu');
+          const iconWrap=document.createElement('span');
+          iconWrap.className='feed-reaction-summary-icons';
+          icons.slice(0,3).forEach(function(emoji){
+            const icon=document.createElement('span');
+            icon.textContent=emoji;
+            iconWrap.appendChild(icon);
+          });
+          const count=document.createElement('span');
+          count.textContent=String(total);
+          summary.appendChild(iconWrap);
+          summary.appendChild(count);
+          wrap.parentNode.insertBefore(summary,wrap.nextSibling);
+          summary.dataset.reactionSummaryReady='1';
+        }
+
+        let timer=null;
+        let longPress=false;
+
+        const closePicker=function(){
+          picker.classList.remove('is-open');
+        };
+
+        btn.addEventListener('pointerdown',function(){
+          if(timer) clearTimeout(timer);
+          longPress=false;
+          timer=setTimeout(function(){
+            longPress=true;
+            picker.classList.add('is-open');
+          },420);
+        });
+
+        btn.addEventListener('pointerup',function(){
+          if(timer){ clearTimeout(timer); timer=null; }
+          if(!longPress){
+            toggleFeedLike(entryId);
+          }
+        });
+
+        btn.addEventListener('pointercancel',function(){
+          if(timer){ clearTimeout(timer); timer=null; }
+          closePicker();
+        });
+
+        btn.addEventListener('contextmenu',function(event){
+          event.preventDefault();
+        });
+
+        picker.querySelectorAll('.feed-reaction-option').forEach(function(option){
+          option.addEventListener('click',function(event){
+            event.preventDefault();
+            event.stopPropagation();
+            closePicker();
+            toggleReaction(option.dataset.reactionEntry,option.dataset.reactionEmoji);
+          });
+        });
+
+        if(summary){
+          summary.addEventListener('click',function(){ openReactionPeoplePopover(entryId,summary); });
+        }
+      });
     }
 
     function renderPostMedia(entry,name='publicação'){
@@ -6097,11 +6437,7 @@
       });
       container.querySelectorAll('[data-profile-pin-post]').forEach(btn=>btn.addEventListener('click',()=>togglePinnedProfilePost(btn.dataset.profilePinPost)));
       container.querySelectorAll('[data-profile-delete-post]').forEach(btn=>btn.addEventListener('click',()=>openConfirmModal(btn.dataset.profileDeletePost,'publicação')));
-      container.querySelectorAll('.feed-reaction-btn').forEach(btn=>{
-        const entry=getFeedEntryById(btn.dataset.reactionEntry);
-        if((entry?.reactions?.[currentUser.uid]||'')===btn.dataset.reactionEmoji) btn.classList.add('active');
-        btn.addEventListener('click',()=>toggleReaction(btn.dataset.reactionEntry,btn.dataset.reactionEmoji));
-      });
+      setupReactionUI(container);
     }
 
 
