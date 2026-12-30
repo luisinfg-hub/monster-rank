@@ -2786,17 +2786,50 @@
       .single-post-view-header{height:60px;}
     }
 
-    .ranking-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;}
-    .ranking-kpi-strip-top{width:min(720px,65%);min-height:54px;padding:8px 10px;border:1px solid rgba(255,255,255,.06);border-radius:16px;background:rgba(255,255,255,.015);}
-    .ranking-kpi-strip-top .ranking-kpi{padding:0 10px;}
-    .ranking-kpi-strip-top .ranking-kpi-value{margin-top:4px;font-size:20px;}
-    .ranking-kpi-strip-top .ranking-kpi-flavor-value{font-size:18px;}
+    .header-ranking-stats{
+      display:flex;
+      align-items:center;
+      gap:0;
+      min-width:0;
+      flex:1 1 auto;
+      margin-left:12px;
+      overflow:hidden;
+    }
+    .header-ranking-stat{
+      min-width:82px;
+      padding:0 14px;
+      border-left:1px solid rgba(255,255,255,.07);
+    }
+    .header-ranking-stat:first-child{border-left:0;}
+    .header-ranking-stat span{
+      display:block;
+      color:#62656d;
+      font-size:8px;
+      line-height:1;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      font-weight:900;
+      white-space:nowrap;
+    }
+    .header-ranking-stat strong{
+      display:block;
+      margin-top:5px;
+      color:#f4f4f5;
+      font-family:'Rajdhani',sans-serif;
+      font-size:19px;
+      line-height:1;
+      font-weight:800;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .header-ranking-stat-flavor{min-width:145px;max-width:210px;}
     @media(max-width:639px){
-      .ranking-page-heading{align-items:flex-start;flex-direction:column;gap:9px;}
-      .ranking-kpi-strip-top{width:100%;min-height:58px;padding:8px 5px;border-radius:14px;}
-      .ranking-kpi-strip-top .ranking-kpi{padding:0 7px;}
-      .ranking-kpi-strip-top .ranking-kpi-value{font-size:18px;}
-      .ranking-kpi-strip-top .ranking-kpi-flavor-value{font-size:16px;}
+      .header-ranking-stats{margin-left:3px;}
+      .header-ranking-stat{min-width:0;padding:0 6px;}
+      .header-ranking-stat span{font-size:6px;letter-spacing:.07em;}
+      .header-ranking-stat strong{font-size:14px;margin-top:4px;}
+      .header-ranking-stat-flavor{min-width:60px;max-width:88px;flex:1.2 1 0;}
     }
 
 </style>
@@ -3024,7 +3057,7 @@
 
   <!-- Cabeçalho Principal -->
   <header id="app-header" class="sticky top-0 z-30 bg-[#0b0b0c]/85 backdrop-blur-md border-b border-[#1f1f24]">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-3">
       <!-- Logo Monster Rank -->
       <a href="/" class="flex items-center shrink-0" aria-label="Monster Rank">
         <img
@@ -3038,6 +3071,21 @@
           class="hidden sm:block h-10 sm:h-12 w-[170px] sm:w-[215px] object-contain object-left"
         />
       </a>
+
+      <div class="header-ranking-stats" aria-label="Resumo do ranking">
+        <div class="header-ranking-stat">
+          <span>Litros</span>
+          <strong><span id="stat-total-liters">0,0</span> L</strong>
+        </div>
+        <div class="header-ranking-stat header-ranking-stat-flavor">
+          <span>Sabor mais bebido</span>
+          <strong id="stat-top-flavor">—</strong>
+        </div>
+        <div class="header-ranking-stat">
+          <span>Latas</span>
+          <strong id="stat-total-cans">0</strong>
+        </div>
+      </div>
 
       <!-- Controles do Cabeçalho: Seletor de Ano + Perfil -->
       <div class="flex items-center gap-2 sm:gap-3">
@@ -3147,24 +3195,8 @@
         <!-- ABA 1 — RANKING -->
         <section class="app-tab-page liquid-page px-3 sm:px-4" data-tab-page="0" aria-label="Ranking">
           <div class="page-inner max-w-6xl mx-auto space-y-4 sm:space-y-5">
-            <div class="page-heading ranking-page-heading">
-              <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white shrink-0">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
-              <div class="ranking-kpi-strip ranking-kpi-strip-top" aria-label="Resumo do ranking">
-                <div class="ranking-kpi">
-                  <span class="ranking-kpi-label">Litros</span>
-                  <strong class="ranking-kpi-value"><span id="stat-total-liters">0,0</span> <span class="ranking-kpi-unit">L</span></strong>
-                </div>
-                <div class="ranking-kpi-sep"></div>
-                <div class="ranking-kpi ranking-kpi-flavor">
-                  <span class="ranking-kpi-label">Sabor mais bebido</span>
-                  <strong id="stat-top-flavor" class="ranking-kpi-value ranking-kpi-flavor-value">—</strong>
-                </div>
-                <div class="ranking-kpi-sep"></div>
-                <div class="ranking-kpi">
-                  <span class="ranking-kpi-label">Latas</span>
-                  <strong id="stat-total-cans" class="ranking-kpi-value">0</strong>
-                </div>
-              </div>
+            <div class="page-heading">
+              <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">Ranking <span class="text-[#39ff14]" id="podium-year">2026</span></h1>
             </div>
 
             <section class="social-composer" data-social-composer>
@@ -5955,8 +5987,7 @@
       document.getElementById('stat-total-cans').textContent = totalCans;
       document.getElementById('stat-total-liters').textContent = totalLiters;
       document.getElementById('stat-top-flavor').textContent = topFlavorEntry ? topFlavorEntry[0] : '—';
-      const participantsCountEl=document.getElementById('participants-count');
-      if(participantsCountEl) participantsCountEl.textContent=`${ranking.length} ${ranking.length === 1 ? 'competidor' : 'competidores'}`;
+
 
       // Atualizar dados do card do usuário logado
       if (currentUser) {
