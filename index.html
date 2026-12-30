@@ -5321,7 +5321,13 @@
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok || !data?.success){
-        setSignupCaptchaStatus('Não foi possível validar o CAPTCHA. Marque novamente.','error');
+        const reason=String(data?.reason||'');
+        const message=reason==='hostname_mismatch'
+          ? 'O domínio atual não está autorizado no reCAPTCHA.'
+          : reason
+            ? 'O Google recusou esta verificação. Marque novamente.'
+            : 'Não foi possível validar o CAPTCHA. Marque novamente.';
+        setSignupCaptchaStatus(message,'error');
         try{
           if(signupCaptchaWidgetId!==null && window.grecaptcha?.enterprise?.reset){
             window.grecaptcha.enterprise.reset(signupCaptchaWidgetId);
@@ -5330,6 +5336,7 @@
         signupCaptchaToken='';
         const error=new Error('captcha-invalid');
         error.code='captcha-invalid';
+        error.reason=reason;
         throw error;
       }
       setSignupCaptchaStatus('✓ Verificação concluída.','ok');
