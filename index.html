@@ -4772,6 +4772,7 @@
     function notificationText(item){
       const actor=escapeHtml(item.actorName||'Alguém');
       if(item.type==='like') return `<strong class="text-white">${actor}</strong> curtiu sua publicação.`;
+      if(item.type==='reaction') return `<strong class="text-white">${actor}</strong> reagiu ${escapeHtml(item.emoji||'') } à sua publicação.`;
       if(item.type==='reply') return `<strong class="text-white">${actor}</strong> respondeu seu comentário.`;
       if(item.type==='comment') return `<strong class="text-white">${actor}</strong> comentou na sua publicação.`;
       return `<strong class="text-white">${actor}</strong> interagiu com você.`;
@@ -4829,6 +4830,7 @@
           actorPhoto:allProfiles[currentUser.uid]?.photoURL||currentUser.photoURL||'',
           entryId:payload.entryId||'',
           commentId:payload.commentId||'',
+          emoji:payload.emoji||'',
           createdAt:Date.now(),
           read:false
         },{merge:true});
@@ -5782,9 +5784,11 @@
         if (currentReaction === emoji) {
           await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: deleteField() });
           delete nextReactions[currentUser.uid];
+          await deleteDoc(doc(db,'artifacts',appId,'public','data','notifications',`reaction_${entryId}_${currentUser.uid}`)).catch(()=>{});
         } else {
           await updateDoc(entryRef, { [`reactions.${currentUser.uid}`]: emoji });
           nextReactions[currentUser.uid] = emoji;
+          await createNotification(currentEntry.uid,{type:'reaction',entryId,emoji,id:`reaction_${entryId}_${currentUser.uid}`});
         }
 
         updateFeedEntryLocal(entryId, next => {
