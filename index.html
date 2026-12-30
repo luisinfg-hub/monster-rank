@@ -5479,20 +5479,29 @@
       const emojis=['🔥','😂','🤢'];
       const socialActions=entry=>{
         const reactions=entry.reactions||{};
-        const counts=emojis.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
         const likes=entry.likes||{};
+        const reactionOrder=['🔥','😂','🤢'];
+        const counts=reactionOrder.reduce((acc,emoji)=>{acc[emoji]=Object.values(reactions).filter(v=>v===emoji).length;return acc;},{});
         const liked=!!currentUser&&!!likes[currentUser.uid];
         const likeCount=Object.keys(likes).length;
-        return `
-          <div class="feed-reactions mt-3 flex flex-wrap items-center gap-1.5" aria-label="Ações da publicação">
-            <button type="button" class="feed-like-btn ${liked?'is-liked':''}" data-feed-like="${escapeHtml(entry.id)}" aria-label="${liked?'Descurtir':'Curtir'}"><span>${liked?'♥':'♡'}</span><span data-like-count>${likeCount}</span></button>
-            <button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="🔥" aria-label="Reagir com 🔥">🔥 <span>${counts['🔥']||0}</span></button>
-            <button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="😂" aria-label="Reagir com 😂">😂 <span>${counts['😂']||0}</span></button>
-            <button type="button" class="feed-reaction-btn" data-reaction-entry="${escapeHtml(entry.id)}" data-reaction-emoji="🤢" aria-label="Reagir com 🤢">🤢 <span>${counts['🤢']||0}</span></button>
-            <button type="button" class="feed-comment-action ml-1" data-feed-comments="${escapeHtml(entry.id)}">💬 <span>${Number(entry.commentCount||0)}</span> comentários</button>
-          </div>
-          <div class="feed-comments-panel hidden" data-comments-panel="${escapeHtml(entry.id)}"></div>
-        `;
+        const reactionTotal=reactionOrder.reduce((sum,emoji)=>sum+(counts[emoji]||0),0);
+        const engagementTotal=likeCount+reactionTotal;
+        const summaryIcons=[];
+        if(likeCount) summaryIcons.push('♥');
+        reactionOrder.forEach(emoji=>{if(counts[emoji]>0) summaryIcons.push(emoji);});
+        const selectedReaction=currentUser?(reactions[currentUser.uid]||''):'';
+        return '<div class="feed-reactions mt-3 flex flex-wrap items-center gap-2" aria-label="Ações da publicação">'+
+          '<div class="feed-like-wrap">'+
+            '<button type="button" class="feed-like-btn feed-like-hold '+(liked?'is-liked':'')+'" data-feed-like="'+escapeHtml(entry.id)+'" aria-label="'+(liked?'Descurtir':'Curtir')+'">'+
+              '<span class="feed-like-icon">'+(liked?'♥':'♡')+'</span><span data-like-count>'+likeCount+'</span>'+
+            '</button>'+
+            '<div class="feed-reaction-picker" data-reaction-picker="'+escapeHtml(entry.id)+'" aria-label="Escolher reação">'+
+              reactionOrder.map(emoji=>'<button type="button" class="feed-reaction-option '+(selectedReaction===emoji?'is-selected':'')+'" data-reaction-entry="'+escapeHtml(entry.id)+'" data-reaction-emoji="'+emoji+'" aria-label="Reagir com '+emoji+'">'+emoji+'</button>').join('')+
+            '</div>'+
+          '</div>'+
+          (engagementTotal?'<button type="button" class="feed-reaction-summary" data-reaction-summary="'+escapeHtml(entry.id)+'" aria-label="Ver quem curtiu ou reagiu"><span class="feed-reaction-summary-icons">'+summaryIcons.slice(0,4).map(icon=>'<span>'+icon+'</span>').join('')+'</span><span>'+engagementTotal+'</span></button>':'')+
+          '<button type="button" class="feed-comment-action" data-feed-comments="'+escapeHtml(entry.id)+'">💬 <span>'+Number(entry.commentCount||0)+'</span> comentários</button>'+
+          '</div><div class="feed-comments-panel hidden" data-comments-panel="'+escapeHtml(entry.id)+'"></div>';
       };
 
       const cards=visibleEntries.map(entry=>{
@@ -5504,7 +5513,7 @@
 
         if(entry.type==='post'){
           return `
-            <article class="feed-card-compact manual-post bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5">
+            <article class="feed-card-compact manual-post bg-[#0b0b0c] border border-[#26262b] rounded-2xl p-3.5" data-feed-entry-id="${escapeHtml(entry.id)}">
               <div class="flex items-start gap-3">
                 <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" data-open-profile-uid="${escapeHtml(entry.uid)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0">
                 <div class="min-w-0 flex-1">
@@ -5522,7 +5531,7 @@
 
         if(entry.type==='achievement'){
           return `
-            <article class="feed-card-compact feed-event-card feed-achievement-post bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-3.5" data-achievement-post-id="${escapeHtml(entry.id)}" tabindex="0" role="button" aria-label="Ver detalhes da conquista ${escapeHtml(entry.achievementName||'')}" title="Clique para ver a conquista">
+            <article class="feed-card-compact feed-event-card feed-achievement-post bg-[#0b0b0c] border border-[#39ff14]/20 rounded-2xl p-3.5" data-feed-entry-id="${escapeHtml(entry.id)}" data-achievement-post-id="${escapeHtml(entry.id)}" tabindex="0" role="button" aria-label="Ver detalhes da conquista ${escapeHtml(entry.achievementName||'')}" title="Clique para ver a conquista">
               <div class="flex items-start gap-3">
                 <img src="${escapeHtml(avatar)}" onerror="this.src='${getAvatarFallback(name)}'" alt="${escapeHtml(name)}" loading="lazy" decoding="async" data-profile-avatar-uid="${escapeHtml(entry.uid)}" data-open-profile-uid="${escapeHtml(entry.uid)}" class="w-9 h-9 rounded-xl object-cover border border-[#26262b] shrink-0 cursor-pointer">
                 <div class="min-w-0 flex-1">
@@ -5656,111 +5665,43 @@
 
     function setupReactionUI(container){
       if(!container) return;
-
-      const likeButtons=[...container.querySelectorAll('.feed-like-btn')];
-      likeButtons.forEach(function(btn){
+      container.querySelectorAll('.feed-like-btn').forEach(btn=>{
         if(btn.dataset.reactionUiReady==='1') return;
-
         const entryId=btn.dataset.feedLike;
-        const entry=getFeedEntryById(entryId);
-        if(!entry) return;
-
-        const reactions=entry.reactions||{};
-        const order=['🔥','😂','🤢'];
-        const total=Object.values(reactions).filter(function(v){ return order.includes(v); }).length;
-        const icons=order.filter(function(emoji){ return Object.values(reactions).includes(emoji); });
-
-        const wrap=document.createElement('div');
-        wrap.className='feed-like-wrap';
-        btn.parentNode.insertBefore(wrap,btn);
-        wrap.appendChild(btn);
-        btn.classList.add('feed-like-hold');
+        const picker=container.querySelector('[data-reaction-picker="'+CSS.escape(entryId)+'"]');
+        if(!picker) return;
         btn.dataset.reactionUiReady='1';
-
-        const picker=document.createElement('div');
-        picker.className='feed-reaction-picker';
-        picker.dataset.reactionPicker=entryId;
-        picker.setAttribute('aria-label','Escolher reação');
-        order.forEach(function(emoji){
-          const option=document.createElement('button');
-          option.type='button';
-          option.className='feed-reaction-option'+((reactions[currentUser?.uid]||'')===emoji?' is-selected':'');
-          option.dataset.reactionEntry=entryId;
-          option.dataset.reactionEmoji=emoji;
-          option.setAttribute('aria-label','Reagir com '+emoji);
-          option.textContent=emoji;
-          picker.appendChild(option);
-        });
-        wrap.appendChild(picker);
-
-        if(total){
-          const summary=document.createElement('button');
-          summary.type='button';
-          summary.className='feed-reaction-summary';
-          summary.dataset.reactionSummary=entryId;
-          summary.setAttribute('aria-label','Ver quem reagiu');
-          const iconWrap=document.createElement('span');
-          iconWrap.className='feed-reaction-summary-icons';
-          icons.slice(0,3).forEach(function(emoji){
-            const icon=document.createElement('span');
-            icon.textContent=emoji;
-            iconWrap.appendChild(icon);
-          });
-          const count=document.createElement('span');
-          count.textContent=String(total);
-          summary.appendChild(iconWrap);
-          summary.appendChild(count);
-          wrap.parentNode.insertBefore(summary,wrap.nextSibling);
-          summary.dataset.reactionSummaryReady='1';
-        }
-
-        let timer=null;
-        let longPress=false;
-
-        const closePicker=function(){
-          picker.classList.remove('is-open');
-        };
-
-        btn.addEventListener('pointerdown',function(){
+        let timer=null; let longPress=false;
+        const closePicker=()=>picker.classList.remove('is-open');
+        btn.addEventListener('pointerdown',()=>{
           if(timer) clearTimeout(timer);
           longPress=false;
-          timer=setTimeout(function(){
-            longPress=true;
-            picker.classList.add('is-open');
-          },420);
+          timer=setTimeout(()=>{longPress=true;picker.classList.add('is-open');},420);
         });
-
-        btn.addEventListener('pointerup',function(){
-          if(timer){ clearTimeout(timer); timer=null; }
-          if(!longPress){
-            toggleFeedLike(entryId);
-          }
+        btn.addEventListener('pointerup',()=>{
+          if(timer){clearTimeout(timer);timer=null;}
+          if(longPress) setTimeout(closePicker,900);
+          else toggleFeedLike(entryId);
         });
-
-        btn.addEventListener('pointercancel',function(){
-          if(timer){ clearTimeout(timer); timer=null; }
-          closePicker();
-        });
-
-        btn.addEventListener('contextmenu',function(event){
-          event.preventDefault();
-        });
-
-        picker.querySelectorAll('.feed-reaction-option').forEach(function(option){
-          option.addEventListener('click',function(event){
-            event.preventDefault();
-            event.stopPropagation();
-            closePicker();
+        btn.addEventListener('pointercancel',()=>{if(timer){clearTimeout(timer);timer=null;}closePicker();});
+        btn.addEventListener('pointerleave',()=>{if(timer&&!longPress){clearTimeout(timer);timer=null;}});
+        btn.addEventListener('contextmenu',event=>event.preventDefault());
+        picker.querySelectorAll('.feed-reaction-option').forEach(option=>{
+          option.addEventListener('click',event=>{
+            event.preventDefault();event.stopPropagation();closePicker();
             toggleReaction(option.dataset.reactionEntry,option.dataset.reactionEmoji);
           });
         });
-
-        if(summary){
-          summary.addEventListener('click',function(){ openReactionPeoplePopover(entryId,summary); });
-        }
+      });
+      container.querySelectorAll('[data-reaction-summary]').forEach(btn=>{
+        if(btn.dataset.summaryUiReady==='1') return;
+        btn.dataset.summaryUiReady='1';
+        btn.addEventListener('click',event=>{
+          event.preventDefault();event.stopPropagation();
+          openReactionPeoplePopover(btn.dataset.reactionSummary,btn);
+        });
       });
     }
-
     function renderPostMedia(entry,name='publicação'){
       const mediaType=entry?.postMediaType||'';
       if(mediaType==='sticker'&&entry.postMediaStickerId){
